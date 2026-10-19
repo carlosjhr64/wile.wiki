@@ -1,0 +1,165 @@
+# Template Files
+
+The `cache/` directory in the Wile repo *is* the project standard. Every new
+project starts as a copy of it ([[wile mkdir|wile-mkdir]]), every project is
+measured against it ([[wile compare|wile-compare]]), and drift is repaired
+from it ([[wile cp|wile-cp]]).
+
+## How templating works
+
+`wile mkdir <dirname>` copies the whole `cache/` tree, then renders every
+`*.erb` file with the new project's `Info` (`lib/wile/autoloads/cache.rb`):
+
+- The `.erb` suffix is dropped.
+- A path segment named `project` becomes the project name:
+  `bin/project.erb` → `bin/mygem`, `lib/project.rb.erb` → `lib/mygem.rb`.
+- Template variables: `@project`, `@module` (PascalCase), `@username`,
+  `@email`, `@year`, `@date` (from `lib/wile/autoloads/info.rb`), plus
+  `RUBY_VERSION`.
+- Rendered files keep the template file's permission bits
+  (`erb_cp`, `cache.rb:88-91`).
+- `cache/git/` is renamed to `.git/` — the template ships a git repo
+  skeleton with hooks.
+
+`wile compare` diffs `.erb` files against their *rendered* form, so the
+comparison is "what would the template generate here", not the raw ERB.
+
+## Exclusions
+
+`.wileignore` is a regex (extended mode) matched against template-relative
+paths. It currently excludes `examples/`:
+
+```console
+^(
+examples
+)
+```
+
+Excluded files are invisible to `compare`, `cp`, and `tc` — but `mkdir`
+still copies them.
+
+## The files
+
+### Root dotfiles
+
+- **`.version`** — `0.0.0`. The seed version. `wile bump` rewrites it;
+  `tc_version` checks it matches the code.
+- **`.ruby-version.erb`** → `.ruby-version` — the Ruby that scaffolded the
+  project (`<%=RUBY_VERSION%>`). rbenv reads this.
+- **`.title.erb`** → `.title` — the project name in title case.
+- **`.greeting.erb`** → `.greeting` — `Welcome to <Title>!`
+- **`.prompt.erb`** → `.prompt` — `<Title>> ` shell prompt fragment.
+- **`.irbrc`** — IRB config: requires the project, prints
+  `### <Class>:<version> Ruby:<ruby> ###`, loads `colorize` and `irbtools`.
+- **`.config.fish`** — fish shell config: puts `bin` and `.bin` on the path,
+  sets `RUBYLIB=lib`.
+- **`.dictionary`** — empty seed for the accepted-words list. See
+  [[wile dictionary|wile-dictionary]] and `tc_dictionary`.
+- **`.lexicon`** — empty seed for the accepted-symbols list. See
+  [[wile lexicon|wile-lexicon]] and `tc_lexicon`.
+- **`.gemignore`** — regex of paths excluded from the gem package *and*
+  from runtime dependencies (matched files count as development): dotfiles,
+  the gemspec, `cucumber.*`, `examples/`, `features/`, `Gemfile`,
+  `History.*`, `img/`, `sig/`, `test/`, `tmp/`, `TODO.*`.
+- **`.gitignore`** — `TODO.*`, `*.swp`, `pkg`, `tags`, `tmp`,
+  `.git-backup-*`, `.solargraph.yml`.
+- **`.wileignore`** — the template exclusion regex (see above).
+- **`.rubocop.yml`** — `NewCops: enable`, line length 80. Enforced by
+  `tc_rubocop`.
+- **`.rubocop-strict.yml`** — identical to `.rubocop.yml` today; used by
+  `wile review --strict`.
+- **`.reek.yml` / `.reek-strict.yml`** — empty (`---`); reek defaults,
+  with a strict variant for `wile review --strict`.
+
+### Root project files
+
+- **`README.md.erb`** — the README skeleton: title, version badge,
+  DESCRIPTION, INSTALL, SYNOPSIS, HELP, LICENSE sections with TODO markers.
+  Its ```` ```console ```` blocks with `$ <project> ... #>>` markers are
+  executed and refreshed by `wile update`.
+- **`Gemfile.erb`** — seed Gemfile: `help_parser` runtime, `wile` dev.
+  Meant to be replaced by `wile gemfile` output.
+- **`Gemfile.lock`** — placeholder: `# TODO: use `bundle lock` to generate
+  this file`.
+- **`History.txt`** — empty. `wile publish` appends `# <version> /
+  <timestamp>` plus the gem's md5sum on every release.
+- **`TODO.md`** — `# TODO` with one bullet. Read by `wile todo`.
+- **`CREDITS.md`** — credits boilerplate.
+- **`cucumber.yml`** — `default: --publish-quiet`.
+
+### `bin/`
+
+- **`bin/project.erb`** → `bin/<project>` — executable skeleton using
+  `help_parser`. The pre-commit hook and `tc_version` expect a version
+  flag here.
+
+### `.bin/`
+
+- **`.bin/pane`** — tmux pane dashboard: shows git diff, git status,
+  lexicon/dictionary checks, rubocop, calendar, nvim file list, todos, or
+  git log depending on the pane number. On the path via `.config.fish`.
+- **`.bin/panes`** — broadcasts a command (default: `pane <n>`) to all
+  tmux panes running fish.
+
+### `lib/`
+
+- **`lib/project.rb.erb`** → `lib/<project>.rb` — the version constant:
+  `module <Module>; VERSION = '0.0.0'; end`. The canonical version source;
+  `tc_version` and `wile bump` key off it.
+
+### `git/`
+
+- **`git/hooks/pre-commit`** — installed to `.git/hooks/` by `mkdir`.
+  On commit it runs `ruby -c` over `lib/`, verifies the VERSION build
+  segment matches the last commit date (or today, if the tree is dirty),
+  and checks the README copyright year/author. A failing check aborts the
+  commit.
+
+### `test/`
+
+The project test suite. Every file is an executable `test-unit` script run
+by `wile test`. See [[Project Tests|Project-Tests]] for details.
+
+- **`test/tc_rubocop`** — all git-tracked Ruby files pass
+  `rubocop --config .rubocop.yml`.
+- **`test/tc_ruby_syntax`** — all git-tracked Ruby files pass `ruby -c`.
+- **`test/tc_version`** — `.version`, `data/VERSION`, `bin/* --version`,
+  the gemspec, and the README all agree on the version from `lib/*.rb`.
+- **`test/tc_dictionary`** — every word in README/`bin`/`lib` is a known
+  word (3-letter chunks against `test/cons.gz`) or listed in `.dictionary`.
+- **`test/tc_lexicon`** — every symbol in `bin`/`lib` (via `ruby-parse`)
+  is listed in `.lexicon`.
+- **`test/tc_comments`** — no trailing side-comments end with `'"/)\}]`
+  (Prism-based).
+- **`test/tc_long_chains`** — warns (never fails) on 4+ method chains in
+  `lib/`.
+- **`test/tc_cucumber`** — `cucumber -f progress` passes.
+- **`test/tc_readme_rocket_check`** — ` ```ruby ` blocks in README.md
+  with `#=>` / `#~>` / `#!>` markers are executed and their output
+  asserted.
+- **`test/tc_lib_tests`** — every `lib/**/*.rb` has a matching
+  `test/tc_*` file. (Excluded from Wile's own suite via `.wileignore`
+  semantics — Wile doesn't keep this one.)
+- **`test/test_module.rb`** — shared helpers: `TestModule::Coverage`
+  (warns about methods lacking tests), `rubocop`/`reek` runner helpers,
+  mock utilities.
+- **`test/cons.gz`** — gzipped word list backing the dictionary test.
+
+### `features/`
+
+Cucumber suite, run by `tc_cucumber`.
+
+- **`features/help.feature.erb`** — `--help`/`-h` exit `0` with empty
+  stderr.
+- **`features/version.feature.erb`** — `--version`/`-v` exit `0`, print
+  `\d+\.\d+\.\d+`.
+- **`features/support/env.rb`** — requires `open3`, `json`, `digest`.
+- **`features/step_definitions/command_steps.rb`** — generic command
+  steps: run, exit status, stdout/stderr assertions, JSON and digest
+  matchers.
+
+### `examples/`
+
+- **`examples/README.md`** — placeholder: "Examples scripts are placed
+  here." Excluded from `compare`/`cp`/`tc` by `.wileignore`, but shipped
+  by `mkdir`.

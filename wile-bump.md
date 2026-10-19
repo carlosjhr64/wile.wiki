@@ -1,0 +1,41 @@
+# wile bump
+
+Bumps the version number across `.version`, `lib/<project>.rb`, `README.md`,
+and `<project>.gemspec`.
+
+## Help
+
+```console
+$ wile help bump
+
+## wile bump ##
+Usage:
+  wile bump [major|minor|build] # Bump the version number
+```
+
+## How it works
+
+`lib/wile/tasks/bump.rb:18-26`. The new version is computed by `bumped`
+(`bump.rb:33-46`): the build segment is always today's date as `%y%m%d`;
+`major` increments major and zeroes minor; `minor` increments minor; `build`
+(and no argument) keeps major/minor and just re-stamps the date. The result is
+written to `.version`, then substituted into the first `\d+\.\d+\.\d+` match
+of `lib/<project>.rb`, `README.md`, and `<project>.gemspec`.
+
+## Examples
+
+```console
+$ wile bump build
+$ wile bump minor
+$ wile bump major
+```
+
+## Gotchas
+
+- Versions are dates: `0.0.261018` means October 18, 2026. Only use
+  `major`/`minor` when you mean a real version step.
+- Only the *first* version-looking string in each file is replaced.
+- The substitution uses `File.sub!` (`lib/wile/refinement.rb:41-44`), which
+  writes a blank line if the file has no version match — so `bump` assumes
+  those files already contain a version string. `bump` only skips files that
+  don't exist, not files without a match.

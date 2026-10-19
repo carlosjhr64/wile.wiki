@@ -1,0 +1,103 @@
+# Project Tests
+
+Every Wile project ships a `test/` suite from the template. The suite is
+mostly the project checking itself: style, syntax, version agreement,
+vocabulary, and README examples. `wile test` runs each `test/tc_*`
+executable with `--verbose=important-only`; the first failure aborts the
+run (`lib/wile/autoloads/test.rb:10-19`).
+
+Note the extensionless names: these are executable scripts, not `*_test.rb`
+files.
+
+## tc_rubocop
+
+`rubocop --format quiet --config .rubocop.yml` over every git-tracked Ruby
+file (plus extensionless ruby-shebang executables). Fails the suite on any
+offense. This is why Wile projects stay rubocop-clean: the test fails
+otherwise.
+
+## tc_ruby_syntax
+
+`ruby -c` over every git-tracked Ruby file. Catches syntax errors before
+anything else runs.
+
+## tc_version
+
+Checks that the version string agrees everywhere. The reference is the first
+`\d+\.\d+\.\d+` found in `lib/*.rb`:
+
+- `.version` equals it
+- `data/VERSION` equals it (if the file exists)
+- `bin/* --version` prints it (if a bin executable exists)
+- the gemspec's first version string equals it
+- the README's first version string equals it, *and* the README's
+  `Ruby version:` line matches the running Ruby's major.minor
+
+This is the automated half of the "hygiene is automated" rule — `wile bump`
+writes the version everywhere, `tc_version` proves it.
+
+## tc_dictionary
+
+Spelling hygiene for prose and identifiers. Extracts every word from
+`README.md`, `bin/*`, and `lib/**/*.rb` (egrep → strip escapes → split
+camelCase → lowercase → sort unique), then flags words whose 3-letter chunks
+are all missing from the compressed word list `test/cons.gz`. The survivors
+are written to `tmp/dictionary` and diffed against `.dictionary`. Any
+difference fails. `wile dictionary` shows the diff and offers to accept the
+new words.
+
+## tc_lexicon
+
+Vocabulary hygiene for code. Runs `ruby-parse` over `bin/*` and
+`lib/**/*.rb`, extracts every symbol, sorts and dedupes into `tmp/lexicon`,
+and diffs against `.lexicon`. New symbols fail the test until accepted via
+`wile lexicon`.
+
+## tc_comments
+
+Style rule, Prism-based: a trailing side-comment may not end with one of
+`'"/)\}]`. Such characters at the end of a side comment are flagged with
+file and line number, and the test fails. Full-line comments are exempt.
+
+## tc_long_chains
+
+Warns — never fails — on lines in `lib/**/*.rb` matching
+`\w+\.\w+\.\w+\.\w+`: four or more chained method calls. A nudge toward
+shorter chains, printed in red but non-blocking.
+
+## tc_cucumber
+
+Runs `cucumber -f progress`. Fails on "Rotten cucumber!" — i.e. any failing
+scenario. The template's features check `--help` and `--version` behavior.
+
+## tc_readme_rocket_check
+
+Tests the README's Ruby examples. Walks ```` ```ruby ```` blocks in
+`README.md`, evals the code up to each marker line, and asserts:
+
+- `#=>` — exact string equality with the evaluated result
+- `#~>` — regex match against the result
+- `#!>` — a declaration line; prints it in yellow, and stops the walk if
+  it starts with `TODO`
+
+Failures report the README line number. This keeps documentation examples
+honest — the README is executable.
+
+## tc_lib_tests
+
+Requires every `lib/**/*.rb` to have a corresponding `test/tc_*` unit test
+(`lib/a/b.rb` → `test/tc_a_b`). Missing files are listed in red and fail
+the test. Wile itself does not keep this file (it's the one template test
+Wile excludes), which is why `wile tc` reports no custom tests in the Wile
+repo.
+
+## test_module.rb
+
+Not a test — shared helpers required by the `tc_*` scripts:
+
+- `TestModule::Coverage` — given a class and a test context, warns about
+  every method lacking a corresponding `test_*` method (color-coded by
+  visibility; refinements included).
+- `TestModule#rubocop` / `#reek` — run the linters on a file (no-fail).
+- `MissingCalls` / `MockUp` — mock utilities that record calls via
+  `method_missing`.
