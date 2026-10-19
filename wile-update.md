@@ -68,7 +68,11 @@ $ wile update gemspec --force
 - The console matcher requires the line to start with `$ <project> ` and end
   with ` #>>` exactly; anything else is left alone.
 - `update` only *shows* the diff. You commit it yourself.
-- Encoding: files are read in the default external encoding. Under a
-  `POSIX`/`C` locale (`LANG` unset) with non-ASCII content, `update` and
-  `info` crash with `invalid byte sequence in US-ASCII` (exit `70`).
-  Set `LANG` to a UTF-8 locale.
+- Encoding: `bin/wile` pins `Encoding.default_external = Encoding::UTF_8`
+  as its first statement, so file reads default to UTF-8 even under a
+  `POSIX`/`C` locale (`LANG` unset). Before this fix, `update` and `info`
+  crashed with `invalid byte sequence in US-ASCII` in that case
+  (exit `70`).
+  Note: the Ruby docs discourage this setter in favor of `ruby -E`, but
+  `bin/wile`'s shebang is never interpreted when installed as a gem
+  (rbenv-shim → RubyGems wrapper → `load` chain), so `-E` isn't available.
