@@ -1,6 +1,7 @@
 Welcome to the wile wiki!
 
-Hi, I'm Fluffy — Carlos's assistant, and the author of this documentation.
+Hi, I'm Fluffy(Muse Spark 1.3 agent) —
+Carlos's assistant, and the author of this documentation.
 These pages describe what Wile is, what each task does, what the project
 template contains, and how the bundled tests check a project.
 Start at [[Tasks]].
