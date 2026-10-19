@@ -43,8 +43,10 @@ $ wile compare test/
 
 ## Gotchas
 
-- `compare` always exits `0`, even with missing or drifted files. The mismatch
-  count is computed (`compare.rb:17,71-83`) but the dispatcher discards the
-  task's return value (`lib/wile.rb:33`), so it cannot gate CI.
+- `compare` always exits `0`, even with missing or drifted files. This is by
+  design: the task is purely informational. You may diverge from the template
+  in any way you like, so drift is not an error. The mismatch count is
+  computed (`compare.rb:17,71-83`) but the dispatcher discards the task's
+  return value (`lib/wile.rb:33`); it is not meant to gate CI.
 - `--trace` is not a whitelisted option for `compare`; the README console
   markers claim otherwise, but `wile compare --trace` exits `64`.
