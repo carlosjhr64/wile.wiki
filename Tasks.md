@@ -24,33 +24,33 @@ name, and calls the matching task method (`lib/wile.rb:29-35`).
 
 | Task | Purpose |
 |------|---------|
-| [[wile build\|wile-build]] | Build the gem package. |
-| [[wile bump\|wile-bump]] | Bump the version number. |
-| [[wile compare\|wile-compare]] | Compare the project with the template. |
-| [[wile content\|wile-content]] | Show a file's methods and names. |
-| [[wile cp\|wile-cp]] | Copy template files into the project. |
-| [[wile dependencies\|wile-dependencies]] | List Ruby and system dependencies. |
-| [[wile dictionary\|wile-dictionary]] | Check and update the spelling dictionary. |
-| [[wile gemcheck\|wile-gemcheck]] | Find gems missing under the current rbenv Ruby. |
-| [[wile gemfile\|wile-gemfile]] | Print a Gemfile from scraped dependencies. |
-| [[wile help\|wile-help]] | Show a task's help. |
-| [[wile info\|wile-info]] | Show project info. |
-| [[wile install\|wile-install]] | Install the current local project. |
-| [[wile lexicon\|wile-lexicon]] | Check and update the code lexicon. |
-| [[wile list\|wile-list]] | List tasks, optionally filtered. |
-| [[wile mkdir\|wile-mkdir]] | Scaffold a new project from the template. |
-| [[wile note\|wile-note]] | Scrape `# NOTE` comments from Ruby files. |
-| [[wile nvim\|wile-nvim]] | Open project files in nvim. |
-| [[wile order\|wile-order]] | Suggest a method ordering. |
-| [[wile publish\|wile-publish]] | Build, push, archive, commit, tag. |
-| [[wile requirements\|wile-requirements]] | Check required system commands. |
-| [[wile review\|wile-review]] | Walk files through content/order/reek/rubocop. |
-| [[wile ruby\|wile-ruby]] | List all Ruby files. |
-| [[wile smell\|wile-smell]] | Classify methods (unused, undefined, ...). |
-| [[wile tc\|wile-tc]] | List the project's custom unit tests. |
-| [[wile test\|wile-test]] | Run the test suite. |
-| [[wile todo\|wile-todo]] | Show TODO items. |
-| [[wile update\|wile-update]] | Update README and gemspec. |
+| [[wile build|wile-build]] | Build the gem package. |
+| [[wile bump|wile-bump]] | Bump the version number. |
+| [[wile compare|wile-compare]] | Compare the project with the template. |
+| [[wile content|wile-content]] | Show a file's methods and names. |
+| [[wile cp|wile-cp]] | Copy template files into the project. |
+| [[wile dependencies|wile-dependencies]] | List Ruby and system dependencies. |
+| [[wile dictionary|wile-dictionary]] | Check and update the spelling dictionary. |
+| [[wile gemcheck|wile-gemcheck]] | Find gems missing under the current rbenv Ruby. |
+| [[wile gemfile|wile-gemfile]] | Print a Gemfile from scraped dependencies. |
+| [[wile help|wile-help]] | Show a task's help. |
+| [[wile info|wile-info]] | Show project info. |
+| [[wile install|wile-install]] | Install the current local project. |
+| [[wile lexicon|wile-lexicon]] | Check and update the code lexicon. |
+| [[wile list|wile-list]] | List tasks, optionally filtered. |
+| [[wile mkdir|wile-mkdir]] | Scaffold a new project from the template. |
+| [[wile note|wile-note]] | Scrape `# NOTE` comments from Ruby files. |
+| [[wile nvim|wile-nvim]] | Open project files in nvim. |
+| [[wile order|wile-order]] | Suggest a method ordering. |
+| [[wile publish|wile-publish]] | Build, push, archive, commit, tag. |
+| [[wile requirements|wile-requirements]] | Check required system commands. |
+| [[wile review|wile-review]] | Walk files through content/order/reek/rubocop. |
+| [[wile ruby|wile-ruby]] | List all Ruby files. |
+| [[wile smell|wile-smell]] | Classify methods (unused, undefined, ...). |
+| [[wile tc|wile-tc]] | List the project's custom unit tests. |
+| [[wile test|wile-test]] | Run the test suite. |
+| [[wile todo|wile-todo]] | Show TODO items. |
+| [[wile update|wile-update]] | Update README and gemspec. |
 
 ## First run
 

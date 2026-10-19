@@ -35,7 +35,7 @@ $ wile bump major
 - Versions are dates: `0.0.261018` means October 18, 2026. Only use
   `major`/`minor` when you mean a real version step.
 - Only the *first* version-looking string in each file is replaced.
-- The substitution uses `File.sub!` (`lib/wile/refinement.rb:41-44`), which
-  writes a blank line if the file has no version match — so `bump` assumes
-  those files already contain a version string. `bump` only skips files that
-  don't exist, not files without a match.
+- The substitution uses `File.sub!` (`lib/wile/refinement.rb:43-45`), which
+  returns `nil` and leaves the file untouched when there's no version
+  match — consistent with `String#sub!` semantics. `bump` skips files that
+  don't exist; files without a matching version string are left unchanged.
