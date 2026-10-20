@@ -46,9 +46,9 @@ $ wile publish 0.0.261019
 
 - `publish` does not call `bump` or `update` — stamp the version and refresh
   the gemspec first, or `project_ready!` will refuse.
-- `Project.archive` renames the gem into `pkg/`, but the template has no
-  `pkg/` directory and nothing creates it. The gem is already pushed to
-  RubyGems before the archive step runs, so a missing `pkg/` aborts
-  *after* the push — publish, tag, and commit never happen. Create `pkg/`
-  first (or expect to repair by hand).
+- `Project.archive` renames the gem into `pkg/`. The template ships
+  `cache/pkg/README.md` (upstream `f63f3c2`), and `.gitignore` only
+  ignores `pkg/*.gem`, so fresh clones and `wile mkdir` projects have a
+  tracked `pkg/` and the rename no longer hits `Errno::ENOENT` after
+  the push.
 - `git push` pushes the current branch with no remote/branch arguments.

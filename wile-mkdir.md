@@ -44,3 +44,10 @@ $ cd mygem
   [[wile compare|wile-compare]], [[wile cp|wile-cp]], and [[wile tc|wile-tc]],
   but *not* by `mkdir` itself — `make` copies the whole cache tree, so
   `examples/` ships in new projects.
+- The scaffold includes `tmp/README.md` (template `cache/tmp/`,
+  upstream `0268ffa`), so `tmp/` exists for `wile test`,
+  [[wile dictionary|wile-dictionary]], and [[wile lexicon|wile-lexicon]]
+  on disk. But the project's `.gitignore` ignores `tmp` as a whole, so
+  the README is not tracked by a normal `git add` — force-add it
+  (`git add -f tmp/README.md`), as Wile itself does, if a clone of the
+  new project must keep `tmp/` too.
