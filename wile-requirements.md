@@ -30,6 +30,70 @@ match, **blue** newer than expected (`2.1 > 2.0`), **magenta** older,
 **red** `-` missing. This is the executable form of the wiki's "the
 environment is part of the project".
 
+## What each requirement is, and how to install it (Debian/Ubuntu)
+
+The list mixes three things: commands Wile itself invokes, commands invoked
+only by the test files Wile generates into new projects, and commands that
+are just part of Carlos's workstation inventory (checked, but no Wile code
+ever runs them). The tables below say which is which, so you know what a
+red `-` really costs you.
+
+### Invoked by Wile
+
+| Command | What it is | Used by | Install |
+|---|---|---|---|
+| `fish` | The shell. Wile assumes fish, not bash. | The whole environment system (below) | Ubuntu: `ppa:fish-shell/release-4`; Debian: the `deb.griffo.io` `bookworm`/`trixie` suite. Distro archives carry old 3.x builds. |
+| `jorgebucaran/fisher` | Fish plugin manager | Installs the two plugins below | `curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish \| source && fisher install jorgebucaran/fisher` |
+| `carlosjhr64/goto` | Directory jumper (the repo is `carlosjhr64/pkg-goto`). Pattern-matches paths, `cd`s, then runs `fish_greeting`. | The environment system: jumping to a project applies its env | `fisher install carlosjhr64/pkg-goto` |
+| `carlosjhr64/theme-local` | Provides `fish_greeting`: sources `./.config/fish` on arrival if present | Applies per-project env (`fish_user_paths bin .bin`, `RUBYLIB lib`, …) | `fisher install carlosjhr64/theme-local` |
+| `tmux` | Terminal multiplexer. Wile assumes the 11-pane layout defined in `.bin/pane`. | `.bin/pane` | `sudo apt install tmux` |
+| `colora` | Carlos's own gem ([carlosjhr64/colora](https://github.com/carlosjhr64/colora)): colorizes terminal output via Rouge's `Terminal256` formatter; color-codes git diff | `wile todo` (`todo.rb:24`), `.bin/pane` | `gem install colora` |
+| `colordiff` | Colorized diff | `wile compare` (when a matcher is given), `wile dictionary`, `wile lexicon` | `sudo apt install colordiff` |
+| `ncal` | Calendar | `.bin/pane` calendar pane (`ncal -B 1 -A 1`) | `sudo apt install ncal` |
+| `reek` | Ruby code-smell detector | `wile review` (`review.rb:135`) | `gem install reek` |
+| `rubocop` | Ruby linter/formatter | `wile review` (`review.rb:145`), `.bin/pane` | `gem install rubocop` |
+| `ruby`, `gem`, `irb` | The Ruby toolchain (Wile targets Ruby 4.0) | Everything | Via `rbenv` (below) |
+| `rbenv` | Ruby version manager | Installing/managing the toolchain | `sudo apt install rbenv`, or from GitHub |
+| `git` | Version control | `build`, `publish`, `compare`, `update`, … | `sudo apt install git` |
+| `nvim` | Neovim editor | `wile nvim` exec's it with the matching files (`nvim.rb:21`) | `sudo apt install neovim` |
+| `bash`, `cat`, `clear`, `diff`, `egrep`, `grep`, `head`, `ls`, `md5sum`, `sort`, `tr`, `tput`, `which` | Base system utilities | Various tasks and refinements (`dependencies.rb:99` shells out to `which`) | Present on any reasonable Linux install (`coreutils`, `diffutils`, `grep`, `ncurses-bin`, `debianutils`) |
+| `man` | Manual pages (probed by year, not version) | Help-adjacent checks | `sudo apt install man-db` |
+
+### Invoked by generated projects, not by Wile itself
+
+Wile's `mkdir` template ships test files that shell out to these, so they
+matter when you run `wile test` inside a *generated* project — not for
+Wile's own tasks. Dropping them from `wile requirements` would break test
+setup on fresh `wile mkdir` projects.
+
+| Command | What it is | Used by | Install |
+|---|---|---|---|
+| `cucumber` | BDD test runner | `cache/test/tc_cucumber:12` (`system 'cucumber -f progress'`); the template also ships `cache/cucumber.yml` + `cache/features/` | `gem install cucumber` |
+| `ruby-parse` | Ruby AST inspector | `cache/test/tc_lexicon:14`; provided by the `parser` gem (see the comment at `tc_lexicon:6`) | `gem install parser` |
+
+Note: `cache/Gemfile.erb` — the template's Gemfile — declares only
+`help_parser` and `wile`, so these two gems are undeclared anywhere in the
+template. Whether to add them there is Carlos's call.
+
+### Workstation inventory — checked, never invoked
+
+A red `-` here costs you nothing unless you personally use the tool. These
+appear only in the `COMMAND_VERSION` check table itself — no code under
+`lib/`, `bin/`, `.bin/`, or `cache/` ever runs them. Six of them (`GET`,
+`ripper-tags`, `stree`, `tmuxinator`, `todo.sh`, `xdg-open`) are
+review-flagged as candidates for removal from the check; `kill` is in the
+same boat (only `:man`-probed, never invoked).
+
+| Command | What it is | Install |
+|---|---|---|
+| `GET` | HTTP client from `libwww-perl` | `sudo apt install libwww-perl` |
+| `ripper-tags` | ctags for Ruby | `gem install ripper-tags` |
+| `stree` | SyntaxTree Ruby formatter | `gem install syntax_tree` |
+| `tmuxinator` | tmux session manager | `gem install tmuxinator` |
+| `todo.sh` | todo.txt command-line client | From GitHub: [todotxt/todo.txt-cli](https://github.com/todotxt/todo.txt-cli) |
+| `xdg-open` | Opens files/URLs with the default app | `sudo apt install xdg-utils` |
+| `kill` | Probed via its man page (`:man` probe) | Base system (`procps`) |
+
 ## Examples
 
 ```console
@@ -42,3 +106,10 @@ $ wile requirements
   fine; magenta (older) and red (missing) are the signals to act on.
 - A command that exists but whose probe fails to parse a version reports
   missing with `-`, even though it's installed.
+- Wile is Linux-only. The probes assume GNU userland (`--version`
+  semantics, `man-db`, apt-style package names above); macOS/BSD will
+  report noise.
+- The task itself needs no install: from a fresh clone run
+  `ruby -Ilib bin/wile requirements`. (Plain `./bin/wile` only works once
+  `RUBYLIB=lib` is set, which on Carlos's machine happens via
+  `.config/fish` on `goto` arrival.)
