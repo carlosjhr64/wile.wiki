@@ -145,13 +145,12 @@ against upstream `a1b6e6c` on 2026-10-21.)
   `bootstrap_fish` (done) → `bootstrap_fisher_plugins` (**TODO** —
   fisher plus `carlosjhr64/pkg-goto` and `carlosjhr64/theme-local`) →
   more TBD → `wile install`.
-- **`bootstrap_ruby_gems` review residue (2026-10-21).** Two
-  possible TODOs from the landing review, both detailed on
+- **`bootstrap_ruby_gems` review residue (2026-10-21).** One
+  possible TODO remains from the landing review, detailed on
   [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]]: no end verification
-  that the installed gems actually load (`help_parser` above all),
-  and `--version` reads `.version` without the project-root gate
-  guarding it, so a missing `.version` backtraces instead of
-  aborting cleanly.
+  that the installed gems actually load (`help_parser` above all).
+  The second finding — `--version` reading `.version` without the
+  project-root gate guarding it — was closed in `3591e3f`.
 - **The final `wile install` still has friction.** The sequence above
   now ends in a plain `wile install`, but the step itself gates on
   `Git.clean!` and `GemUtils#ready!` (gemspec touched within

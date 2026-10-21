@@ -81,13 +81,13 @@ under `bundle exec`.
   exit status but never loads anything, so exit-0 commands that
   installed the wrong thing (or nothing) would still print
   "setup complete".
-- **`.version` is read but not guarded.** `--version` does
-  `File.read('.version')`, but `.version` is not one of the
-  project-root files checked in gate 1. In a directory with
-  `.ruby-version` and `Gemfile` but no `.version`, `--version`
-  dies with an `Errno::ENOENT` backtrace instead of the clean
-  root-directory abort. Adding `.version` to the root check
-  closes it.
+- **`.version` is read but not guarded — closed in `3591e3f`.**
+  `--version` does `File.read('.version')`, but `.version` was
+  not one of the project-root files checked in gate 1, so in a
+  directory with `.ruby-version` and `Gemfile` but no `.version`,
+  `--version` died with an `Errno::ENOENT` backtrace instead of
+  the clean root-directory abort. `3591e3f` added `.version` to
+  `ROOT_FILES`; verified fixed the same day (clean abort, exit 1).
 
 ## Known side effect, accepted
 
