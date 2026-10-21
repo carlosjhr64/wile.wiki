@@ -82,6 +82,20 @@ decides what gets picked up; the standing labels say where an item stands:
   force-added, unlike `pkg/`, which is ignored as `pkg/*.gem`.
   Possible fix (verified in a scratch scaffold): `tmp` → `tmp/*` plus
   `!tmp/README.md` in both files. No decision yet.
+- **The tmuxinator configuration is missing.** `wile requirements`
+  checks `tmuxinator` (expected `3.4`, `command_version.rb:42`) — the
+  gem that maintains tmux configurations — but no tmuxinator
+  configuration exists anywhere in the repo or the `cache/` template.
+  What ships is only the consumer side: `.bin/pane` gives each of the
+  11 panes a role and `.bin/panes` broadcasts to them, both presuming
+  a session with that layout already exists. Possible TODO: ship a
+  tmuxinator config (presumably in `cache/`, so scaffolded projects
+  inherit it) that builds the 11-pane session — or document that the
+  session is maintained outside projects, on the user's machine.
+  Noted by Carlos 2026-10-21. This also corrects an earlier review
+  classification: `tmuxinator` is **not** a vestigial requirements row;
+  the check has a purpose, and the missing config is the debt. See
+  [[wile requirements|wile-requirements]].
 
 ## Install story and bootstrapping
 
@@ -121,8 +135,10 @@ See [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] and the tracked goal,
   split the table into required vs nice-to-have — today it mixes real
   dependencies with workstation inventory. The truly vestigial rows
   (they appear only in the check table and are never invoked) are
-  `GET`, `ripper-tags`, `stree`, `tmuxinator`, `todo.sh`, and
-  `xdg-open`. See [[wile requirements|wile-requirements]].
+  `GET`, `ripper-tags`, `stree`, `todo.sh`, and `xdg-open`.
+  (`tmuxinator` was on this list until 2026-10-21; it has a purpose —
+  see "The tmuxinator configuration is missing" above.) See
+  [[wile requirements|wile-requirements]].
 
 ## Parked, separate from the bootstrap work
 

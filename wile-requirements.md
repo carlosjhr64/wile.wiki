@@ -83,8 +83,8 @@ been corrected.)
 
 A red `-` here costs you nothing unless you personally use the tool. These
 appear only in the `COMMAND_VERSION` check table itself — no code under
-`lib/`, `bin/`, `.bin/`, or `cache/` ever runs them. Six of them (`GET`,
-`ripper-tags`, `stree`, `tmuxinator`, `todo.sh`, `xdg-open`) are
+`lib/`, `bin/`, `.bin/`, or `cache/` ever runs them. Five of them (`GET`,
+`ripper-tags`, `stree`, `todo.sh`, `xdg-open`) are
 review-flagged as candidates for removal from the check; `kill` is in the
 same boat (only `:man`-probed, never invoked).
 
@@ -93,10 +93,18 @@ same boat (only `:man`-probed, never invoked).
 | `GET` | HTTP client from `libwww-perl` | `sudo apt install libwww-perl` |
 | `ripper-tags` | ctags for Ruby | `gem install ripper-tags` |
 | `stree` | SyntaxTree Ruby formatter | `gem install syntax_tree` |
-| `tmuxinator` | tmux session manager | `gem install tmuxinator` |
 | `todo.sh` | todo.txt command-line client | From GitHub: [todotxt/todo.txt-cli](https://github.com/todotxt/todo.txt-cli) |
 | `xdg-open` | Opens files/URLs with the default app | `sudo apt install xdg-utils` |
 | `kill` | Probed via its man page (`:man` probe) | Base system (`procps`) |
+
+**No longer in this table: `tmuxinator`** (expected version `3.4`,
+`gem install tmuxinator`). An earlier version of this page listed it as
+a removal candidate; that was wrong. The gem has a job — it maintains
+tmux configurations, and Wile's workflow assumes a tmux session. The
+real gap runs the other way: no tmuxinator configuration ships in the
+repo or the `cache/` template, while `.bin/pane` and `.bin/panes`
+presume an existing 11-pane session that nothing in the project
+creates. See [[Technical Debt|Technical-Debt]].
 
 ## Examples
 

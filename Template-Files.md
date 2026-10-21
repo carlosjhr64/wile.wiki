@@ -98,6 +98,9 @@ still copies them.
 - **`.bin/pane`** — tmux pane dashboard: shows git diff, git status,
   lexicon/dictionary checks, rubocop, calendar, nvim file list, todos, or
   git log depending on the pane number. On the path via `.config.fish`.
+  The 11-pane session it expects is not created by anything in the
+  template — no tmuxinator configuration ships with it; see
+  [[Technical Debt|Technical-Debt]].
 - **`.bin/panes`** — broadcasts a command (default: `pane <n>`) to all
   tmux panes running fish.
 
