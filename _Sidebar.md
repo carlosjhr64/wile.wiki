@@ -34,4 +34,5 @@
 - [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]]
 - [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]]
 - [[bootstrap_fish|Bootstrap-Fish]]
+- [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]]
 - [[Technical Debt|Technical-Debt]]
