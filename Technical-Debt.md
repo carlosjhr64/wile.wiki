@@ -96,11 +96,30 @@ decides what gets picked up; the standing labels say where an item stands:
   classification: `tmuxinator` is **not** a vestigial requirements row;
   the check has a purpose, and the missing config is the debt. See
   [[wile requirements|wile-requirements]].
+- **Gemspec propagation pending.** Upstream `381192b` added `colora`,
+  `ostruct`, and `reek` to the Gemfile — they were missing; the
+  command-only cases are what the `# Also:` convention exists for (see
+  [[wile gemfile|wile-gemfile]]). But `wile.gemspec` doesn't list them
+  as runtime dependencies yet: they land on the next `wile update`,
+  with versions scraped from the locally installed gems. Marked a
+  TODO by Carlos on 2026-10-21.
+- **Possibly vestigial `ostruct` require.** `test/test_module.rb` (and
+  its `cache/` copy) does `require 'ostruct'`, but nothing in the repo
+  references `OpenStruct` (verified 2026-10-21). The Gemfile entry is
+  the correct mirror while the require stays — Bundler needs the
+  declaration, `ostruct` being a bundled gem in Ruby 4.0 — but the
+  require itself may be dead. Possible TODO: drop the require from
+  both copies (the generated Gemfile entry then disappears on its
+  own), or keep it if a use is coming. Marked a TODO by Carlos on
+  2026-10-21.
 
 ## Install story and bootstrapping
 
-See [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] and the tracked goal,
-"Wile install documentation overhaul".
+See [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]],
+[[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]], and
+[[bootstrap_fish|Bootstrap-Fish]], and the tracked goal,
+"Wile install documentation overhaul". (This section re-verified
+against upstream `381192b` on 2026-10-21.)
 
 - **Exit code on an incomplete bootstrap — Proposal.** When
   `bin/bootstrap_ruby_rbenv` clones rbenv and runs `rbenv init`, it
@@ -118,17 +137,23 @@ See [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] and the tracked goal,
   calls all 12 entries "packages required to compile Ruby", but `git`
   is a requirement of the script itself (its clone/pull steps), not of
   compiling Ruby.
-- **The Ruby-written phases haven't started.** The bash script
-  guarantees Ruby; the remaining bootstrapping steps are to be written
-  in Ruby (Carlos's direction). README's INSTALL console block still
-  ends with `$ # And more bootstraping problems to solve... TODO`.
-- **A plain final `wile install` doesn't work yet.** The aspiration
-  sequence — `git clone` → `goto wile` → `bundle install` →
-  `wile requirements` → `wile install` — is a **proposal**, pending
-  adoption. Blockers: `Gemfile:2` pins `ruby '4.0.7'` exactly, against
-  the gemspec/README `>= 4.0`; and `install` gates on `Git.clean!` and
-  `GemUtils#ready!` (gemspec touched within 5 minutes), so today `-f`
-  is the workaround. See [[wile install|wile-install]].
+- **The bootstrap phases are mid-flight.** The per-layer sequence is
+  settled, and README's INSTALL block shows it:
+  `bootstrap_ruby_rbenv` (done) → `bootstrap_ruby_gems` (**TODO** —
+  designed, not yet written; the agreed spec is on its page) →
+  `bootstrap_fish` (done) → `bootstrap_fisher_plugins` (**TODO** —
+  fisher plus `carlosjhr64/pkg-goto` and `carlosjhr64/theme-local`) →
+  more TBD → `wile install`.
+- **The final `wile install` still has friction.** The sequence above
+  now ends in a plain `wile install`, but the step itself gates on
+  `Git.clean!` and `GemUtils#ready!` (gemspec touched within
+  5 minutes), so a slow review/customize pass on a fresh clone trips
+  it — today `-f` is the workaround. Possible TODO: revisit those
+  gates for the fresh-clone path. (The `Gemfile:2` exact
+  `ruby '4.0.7'` pin, once listed here as a blocker, is consistent
+  in-flow: `bootstrap_ruby_rbenv` installs exactly the `.ruby-version`
+  Ruby. It only bites a hand-edited clone.) See
+  [[wile install|wile-install]].
 - **`wile requirements` doesn't tell a fresh user what to do —
   Proposal.** Possible TODOs: add an install hint to each
   `COMMAND_VERSION` entry and show it for missing/red rows; and/or

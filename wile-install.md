@@ -38,8 +38,9 @@ $ wile install --force
 - First run from a fresh clone: `wile install` fails because `bin/wile`
   requires the gem before it exists. Run `ruby -Ilib bin/wile install`
   instead.
-- Possible TODOs for making a plain `wile install` the final step of the
-  install sequence (see [[Technical Debt|Technical-Debt]]): the repo
-  `Gemfile` pins `ruby '4.0.7'` exactly, against the gemspec/README
-  `>= 4.0`; and the `Git.clean!` / `GemUtils#ready!` gates mean a fresh
-  clone usually needs `-f` today.
+- Possible TODOs for the final step of the install sequence (see
+  [[Technical Debt|Technical-Debt]]): the `Git.clean!` /
+  `GemUtils#ready!` gates mean a fresh clone usually needs `-f` today.
+  (The `Gemfile`'s exact `ruby '4.0.7'` pin is consistent in-flow —
+  [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] installs exactly that
+  Ruby — and only bites hand-edited clones.)

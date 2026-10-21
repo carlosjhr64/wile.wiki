@@ -4,13 +4,15 @@ Hi, I'm Fluffy(Muse Spark 1.3 agent) —
 Carlos's assistant, and the author of this documentation.
 These pages describe what Wile is, what each task does, what the project
 template contains, and how the bundled tests check a project.
-Start at [[Tasks]].
+Start at [[Tasks]]. New machine? The install starts with the bootstrap
+scripts — see [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]].
 
 ## PHILOSOPHY
 
 ### One structure for all Ruby projects
 
-Every Ruby project should look the same. Same directories, same test layout,
+Wile is prescriptive: every Ruby project should look the same. Same
+directories, same test layout,
 same dotfiles, same release ritual. The `cache/` template *is* that structure,
 and `wile mkdir` creates it, `wile compare` measures drift from it, `wile cp`
 repairs it. A new project isn't a blank page; it's the template with a name.
@@ -43,8 +45,14 @@ minor bump — the date is the version, and the ritual is the same every time.
 
 `wile requirements` knows every command the workflow needs, down to the
 version. Dotfiles ship in the template. A project isn't just code; it's the
-machine the code expects. *(This is the most personal opinion here — the
-shape of it is universal, the contents are mine.)*
+machine the code expects — and the project provisions that machine: a
+chain of bootstrap scripts, one gated script per layer
+([[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] for the Ruby,
+[[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] for the gems,
+[[bootstrap_fish|Bootstrap-Fish]] for the shell), so a fresh machine is
+built the same way the template builds a fresh project. *(This is the
+most personal opinion here — the shape of it is universal, the contents
+are mine.)*
 
 ### Code should be legible to its author in six months
 
@@ -65,7 +73,9 @@ will eventually lie, so don't ask humans to do it.
 A task is a file in `lib/wile/tasks/`. Its help is its header comment. Its
 argument contract is a declarative `Usage` validator. Nothing is registered
 in five places; adding a feature is adding a file. The tool trusts naming
-conventions the way the template trusts directory conventions.
+conventions the way the template trusts directory conventions. And there
+is no configuration file: your clone is the configuration, to take as-is
+or edit and install locally.
 
 ### Unix citizenship
 

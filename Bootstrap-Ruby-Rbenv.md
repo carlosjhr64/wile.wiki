@@ -7,8 +7,9 @@ step asks, every prompt defaults to No, and EOF/closed stdin declines
 cleanly instead of hanging. Current as of upstream `0db7b62`.
 
 It is *not* a `wile` task — it can't be, since Ruby isn't guaranteed to
-exist yet. Follow-on bootstrapping phases will be written in Ruby now
-that this script guarantees a Ruby; that work hasn't started yet.
+exist yet. The follow-on phases are written in Ruby now that this script
+guarantees one: [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] (planned)
+and [[bootstrap_fish|Bootstrap-Fish]] (landed) so far.
 
 ## Gates (up front, in this order)
 
@@ -62,9 +63,10 @@ that this script guarantees a Ruby; that work hasn't started yet.
   rather than forcing anything.
 - README's INSTALL block runs it as `./bin/bootstrap_ruby_rbenv` right
   after `cd wile`.
-- The remaining Ruby-written bootstrapping phases are pending; the full
-  install sequence (`goto wile` → `bundle install` → `wile requirements`
-  → `wile install`) is still being worked out.
+- The full install sequence is settled and shown in README's INSTALL
+  block: this script, then `bootstrap_ruby_gems`,
+  `bootstrap_fish`, `bootstrap_fisher_plugins` (the gems and plugins
+  scripts still marked TODO there), and a final `wile install`.
 
 ## Possible TODOs
 

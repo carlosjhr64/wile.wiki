@@ -1,0 +1,75 @@
+# bootstrap_fish
+
+Phase 3 of the fresh-machine install story: a standalone Ruby script
+(`bin/bootstrap_fish`) that sets up the fish shell layer — fish >= 4.0,
+rbenv initialization inside fish, and fish as the default login shell.
+Steps that change the system ask first. Current as of upstream `975069e`.
+
+It is *not* a `wile` task. It is written in Ruby, which is why it runs
+third: [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] guarantees the Ruby,
+and [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] guarantees the gems —
+this script itself does `require 'help_parser'`, so it cannot even start
+until both earlier phases have run.
+
+## Gates (up front, in this order)
+
+- **Linux-only.** `verify_linux!`: `uname -s != Linux` aborts, naming
+  the detected OS.
+- **rbenv present.** `verify_rbenv!`: `~/.rbenv/bin/rbenv` must be
+  executable, or the script aborts telling you to run
+  `./bin/bootstrap_ruby_rbenv` first and re-run. The gate probes the
+  exact path the generated config line will point at — not
+  `which rbenv` — and it runs before anything is installed or edited.
+  Without it, the script would write an rbenv init line into fish's
+  config for an rbenv that isn't there, and every interactive fish
+  startup would error.
+- **Flags only.** `-h`/`--help` and `-v`/`--version` (provided by
+  `help_parser`, as in the other Ruby tooling); anything else exits 64.
+
+## What it does
+
+1. **Ensures fish >= 4.0.** If the installed fish already qualifies, it
+   reports it and moves on. Otherwise it explains how Wile uses fish —
+   the per-project `.config.fish` / `.greeting` mechanism that
+   `carlosjhr64/theme-local` applies on arrival, and `wile requirements`
+   checking fish and its plugins — then tries to install.
+2. **Installs via apt — only when that can work.**
+   `apt_fish_available?` reads the `apt-cache policy fish` candidate
+   first: if the candidate is older than 4.0 (Debian 12 offers 3.6,
+   Ubuntu 24.04 offers 3.7), it says so and skips the attempt entirely,
+   rather than running a long `apt-get update` and installing a fish
+   that still fails the requirement. If the candidate qualifies and you
+   confirm, it runs `sudo apt-get update` and
+   `sudo apt-get install -y fish` (either failing aborts). Afterwards it
+   re-checks the installed version; if fish is still missing or too
+   old, it aborts with manual instructions: install a current fish
+   following https://fishshell.com/ and re-run.
+3. **Configures rbenv in fish.** Appends
+   `status --is-interactive; and ~/.rbenv/bin/rbenv init - --no-rehash fish | source`
+   to `~/.config/fish/config.fish` (creating the directory if needed),
+   confirm first. Idempotent: if the file already mentions
+   `rbenv init`, it reports that and skips.
+4. **Offers fish as the default shell.** If `$SHELL` isn't the fish
+   path, it offers `chsh -s <fish>`; a failed `chsh` warns instead of
+   aborting. On success the script ends with
+   `Fish setup complete: fish, version …`.
+
+## Gotchas
+
+- Run it from the project root as `./bin/bootstrap_fish`, after the
+  rbenv and gems phases — see the INSTALL sequence in the README.
+- On Debian 12 / Ubuntu 24.04 stock archives, the manual fishshell.com
+  path *is* the path; the apt branch only fires where a >= 4.0
+  candidate exists.
+- This script deliberately does **not** install fisher or the plugins
+  (`carlosjhr64/pkg-goto`, `carlosjhr64/theme-local`). That's the next
+  phase, `bootstrap_fisher_plugins`, still TODO in README's INSTALL
+  block. The script was renamed from `bootstrap_fish_and_plugins` when
+  the phases were split — one script per layer, and the name says what
+  the script does today.
+
+## Known residue
+
+- A fresh `config.fish` starts with a blank line: the append writes a
+  leading newline before the `# RbEnv` header even when the file is
+  new. Cosmetic only.

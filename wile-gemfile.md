@@ -25,6 +25,36 @@ Usage:
 dev-only gems excluded from the runtime list). Nothing is written; redirect
 to a file if you want one.
 
+## Declaring dependencies: real requires and `# Also:`
+
+The scrape (`lib/wile/autoloads/dependencies.rb`, `DEPENDENCY_SCRAPES`)
+matches a `require '…'` anywhere in a line — **including inside
+comments** — plus `autoload` lines. Files therefore declare two kinds of
+gem dependency:
+
+- a real `require`, for a library the file actually loads, and
+- an `# Also:` block of commented-out requires, for gems whose
+  *commands* the file shells out to without loading the library:
+
+  ```ruby
+  require 'colorize'
+  # Also:
+  # require 'colora'
+  # require 'rubocop'
+  ```
+
+  (`.bin/pane`, which runs `system('colora')` and
+  `system('rubocop bin lib')`.) The same pattern appears in
+  `lib/wile/tasks/review.rb` (`reek`, `rubocop`) and
+  `test/test_module.rb` (`reek`, `rubocop`).
+
+The `# Also:` block is load-bearing, not decoration: a gem that is only
+ever invoked as a command leaves no other trace for the scrape, so
+without the comment it never reaches the Gemfile or the gemspec. That
+is how `colora` and `reek` were missing from the Gemfile until upstream
+`381192b` added the missing comments (and the entries). When you add a
+`system('some-gem-command')` call, add the `# Also:` line with it.
+
 ## Examples
 
 ```console
