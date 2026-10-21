@@ -41,6 +41,7 @@ $ wile install --force
 - Possible TODOs for the final step of the install sequence (see
   [[Technical Debt|Technical-Debt]]): the `Git.clean!` /
   `GemUtils#ready!` gates mean a fresh clone usually needs `-f` today.
-  (The `Gemfile`'s exact `ruby '4.0.7'` pin is consistent in-flow —
-  [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] installs exactly that
-  Ruby — and only bites hand-edited clones.)
+  (The `Gemfile`'s old exact `ruby '4.0.7'` pin is gone as of
+  `6cb0684`: the Gemfile now reads the version from `.ruby-version`
+  via `ruby file: '.ruby-version'`, so the Gemfile and rbenv can no
+  longer disagree.)

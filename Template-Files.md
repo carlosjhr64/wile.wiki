@@ -77,8 +77,11 @@ still copies them.
   DESCRIPTION, INSTALL, SYNOPSIS, HELP, LICENSE sections with TODO markers.
   Its ```` ```console ```` blocks with `$ <project> ... #>>` markers are
   executed and refreshed by `wile update`.
-- **`Gemfile.erb`** — seed Gemfile: `help_parser` runtime, `wile` dev.
-  Meant to be replaced by `wile gemfile` output.
+- **`Gemfile`** — seed Gemfile: `help_parser` runtime, `wile` dev.
+  Meant to be replaced by `wile gemfile` output. Was `Gemfile.erb`
+  until `6cb0684` (2026-10-21): its ruby line is now
+  `ruby file: '.ruby-version'`, so no ERB substitution remains and
+  the file is copied verbatim like any non-ERB template file.
 - **`Gemfile.lock`** — placeholder: `# TODO: use `bundle lock` to generate
   this file`.
 - **`History.txt`** — empty. `wile publish` appends `# <version> /

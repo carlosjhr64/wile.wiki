@@ -71,7 +71,7 @@ setup on fresh `wile mkdir` projects.
 | `cucumber` | BDD test runner | `cache/test/tc_cucumber:12` (`system 'cucumber -f progress'`); the template also ships `cache/cucumber.yml` + `cache/features/` | `gem install cucumber` |
 | `ruby-parse` | Ruby AST inspector | `cache/test/tc_lexicon:14`; provided by the `parser` gem (see the comment at `tc_lexicon:6`) | `gem install parser` |
 
-Note: `cache/Gemfile.erb` — the template's Gemfile — declares only
+Note: `cache/Gemfile` — the template's Gemfile — declares only
 `help_parser` (runtime) and `wile` (development), but these two gems are
 not undeclared: both are runtime dependencies of Wile itself
 (`wile.gemspec`: `cucumber ~> 11.0`, `parser ~> 3.3`), so a generated

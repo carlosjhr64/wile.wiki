@@ -158,10 +158,18 @@ against upstream `a1b6e6c` on 2026-10-21.)
   5 minutes), so a slow review/customize pass on a fresh clone trips
   it — today `-f` is the workaround. Possible TODO: revisit those
   gates for the fresh-clone path. (The `Gemfile:2` exact
-  `ruby '4.0.7'` pin, once listed here as a blocker, is consistent
-  in-flow: `bootstrap_ruby_rbenv` installs exactly the `.ruby-version`
-  Ruby. It only bites a hand-edited clone.) See
+  `ruby '4.0.7'` pin, once listed here as a blocker, was removed in
+  `6cb0684` in favour of `ruby file: '.ruby-version'`.) See
   [[wile install|wile-install]].
+- **Gemspec file list stale — `gem build` broken until regenerated.**
+  `6cb0684` renamed the template `cache/Gemfile.erb` →
+  `cache/Gemfile`, but `wile.gemspec` still lists `cache/Gemfile.erb`,
+  and RubyGems validates the file list: `gem build` fails with
+  `["cache/Gemfile.erb"] are not files`. The list is generated from
+  `git ls-files` by the next `wile update`, which repairs it (and
+  picks up the pending DESCRIPTION and colora/ostruct/reek
+  propagation in the same pass) — but until that update runs,
+  `wile install` cannot build the gem. Verified 2026-10-21.
 - **`wile requirements` doesn't tell a fresh user what to do —
   Proposal.** Possible TODOs: add an install hint to each
   `COMMAND_VERSION` entry and show it for missing/red rows; and/or
