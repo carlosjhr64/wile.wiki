@@ -65,6 +65,25 @@ decides what gets picked up; the standing labels say where an item stands:
   `OrderSwap` include — `lib/wile/autoloads/order_optimizer.rb:37`.
   Works, but it makes the code harder to reason about than a plain
   branch would.
+- **Sort `.dictionary`/`.lexicon` in Ruby, not with the system `sort`
+  (Carlos, 2026-10-21).** The only system-`sort` sites are the tests
+  that generate both files — `test/tc_dictionary:15`
+  (`SORT = 'sort -u'`, the last stage of its word pipeline) and
+  `test/tc_lexicon:12` (`sort -u` inline) — plus their template
+  copies `cache/test/tc_dictionary:15` and `cache/test/tc_lexicon:12`.
+  The `dictionary`/`lexicon` tasks just run those tests and copy
+  `tmp/` over the dotfiles, so the tests are the whole fix. System
+  `sort` collation is locale-dependent: under a POSIX/C locale the
+  generated order differs from the order on Carlos's machine, so the
+  same content diffs and `tc_lexicon` fails on any machine whose
+  locale differs from the one that generated the file (verified
+  2026-10-21 on a LANG-less VM — order-only diff, identical word
+  set, and it fails the same way on parent commits). Sorting in
+  Ruby (collect the words, `sort`/`uniq` there) is deterministic on
+  every machine. Expect a one-time reorder of both files on the
+  first run after the change — Ruby's bytewise order won't match
+  the current locale-generated order, though the word sets stay
+  identical.
 
 ## Release and template
 
