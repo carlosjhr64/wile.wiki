@@ -73,13 +73,13 @@ plugin manager both are installed with.
   carlosjhr64/pkg-goto
   ```
 
-## Open question
+## Decisions
 
-- **A Linux gate?** Undecided. For: this is workstation provisioning
-  inside a Linux-only sequence, and its direct predecessor
-  [[bootstrap_fish|Bootstrap-Fish]] gates on Linux. Against: like
-  [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]], everything it runs is
-  fish-level work that behaves the same anywhere fish runs. (The
-  `bootstrap_ruby_gems` precedent — gates mirror actual dependencies
-  — is the argument against; sequence consistency is the argument
-  for.)
+- **No Linux gate (Carlos, 2026-10-21).** Like
+  [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]], everything this script
+  runs is fish-level work that behaves the same anywhere fish runs,
+  so there is no `verify_linux!` — gates mirror a script's actual
+  dependencies, not family uniformity. (The scripts that *do* gate
+  on Linux are the ones doing apt/dpkg/chsh work:
+  [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] and
+  [[bootstrap_fish|Bootstrap-Fish]].)
