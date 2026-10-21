@@ -72,8 +72,12 @@ setup on fresh `wile mkdir` projects.
 | `ruby-parse` | Ruby AST inspector | `cache/test/tc_lexicon:14`; provided by the `parser` gem (see the comment at `tc_lexicon:6`) | `gem install parser` |
 
 Note: `cache/Gemfile.erb` — the template's Gemfile — declares only
-`help_parser` and `wile`, so these two gems are undeclared anywhere in the
-template. Whether to add them there is Carlos's call.
+`help_parser` (runtime) and `wile` (development), but these two gems are
+not undeclared: both are runtime dependencies of Wile itself
+(`wile.gemspec`: `cucumber ~> 11.0`, `parser ~> 3.3`), so a generated
+project gets them transitively via `gem 'wile'`. (An earlier version of
+this page called this an undeclared-deps gap; that was wrong and has
+been corrected.)
 
 ### Workstation inventory — checked, never invoked
 
@@ -113,3 +117,8 @@ $ wile requirements
   `ruby -Ilib bin/wile requirements`. (Plain `./bin/wile` only works once
   `RUBYLIB=lib` is set, which on Carlos's machine happens via
   `.config/fish` on `goto` arrival.)
+- Possible TODOs (see [[Technical Debt|Technical-Debt]]): the table tells
+  a fresh user *that* a row is red, but not what to do about it — an
+  install hint per `COMMAND_VERSION` entry, shown for red rows, would
+  close that gap; and the required vs workstation-inventory split in the
+  tables above could be made explicit in the task's own output.

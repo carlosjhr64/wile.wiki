@@ -184,4 +184,8 @@ Cucumber suite, run by `tc_cucumber`.
   into new projects along with the rest of `cache/`. Caveat for new
   projects: the copied `tmp/` is on disk, but their `.gitignore` also
   ignores it, so retaining it in a clone of the new project takes a
-  `git add -f tmp/README.md` there too.
+  `git add -f tmp/README.md` there too. Possible TODO (see
+  [[Technical Debt|Technical-Debt]]): change `tmp` to `tmp/*` plus
+  `!tmp/README.md` in both `.gitignore` files, the way `pkg/` already
+  ignores only `pkg/*.gem` — verified to work in a scratch scaffold,
+  no decision yet.

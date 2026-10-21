@@ -36,5 +36,6 @@ $ wile dictionary --check
 ## Gotchas
 
 - The prompt only accepts an answer containing an uppercase `Y`
-  (`dictionary.rb:28`). Lowercase "yes" is rejected.
+  (`dictionary.rb:28`). Lowercase "yes" is rejected. Possible TODO:
+  accept case-insensitive yes — see [[Technical Debt|Technical-Debt]] (L11).
 - `--check` never prompts; it reports the diff and exits `1` on mismatch.

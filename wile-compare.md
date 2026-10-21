@@ -51,3 +51,7 @@ $ wile compare test/
   return value (`lib/wile.rb:33`); it is not meant to gate CI.
 - `--trace` is not a whitelisted option for `compare`; the README console
   markers claim otherwise, but `wile compare --trace` exits `64`.
+- Possible TODOs (see [[Technical Debt|Technical-Debt]]): the ERB diff
+  branch (`diff_erb`) doesn't `Shellwords.escape` the filename the way
+  the plain branch does (M7), and `COMPARE_USAGE`'s wording wrongly
+  implies matchers are required (L3).

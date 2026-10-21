@@ -19,6 +19,10 @@ name, and calls the matching task method (`lib/wile.rb:29-35`).
   (`lib/wile/usage.rb`). Bad args raise `UsageError`.
 - **Exit codes** (`lib/wile.rb:49-69`, sysexits): `64` bad usage, `1` runtime
   error, `70` internal software error (backtrace to stderr).
+- **Known debt**: piping into a closing reader (`wile compare | head -5`)
+  raises `EPIPE` and exits `70` with a backtrace, and `UsageError`
+  construction can mask the real error — these and all other open review
+  items are listed as possible TODOs in [[Technical Debt|Technical-Debt]].
 
 ## Task index
 

@@ -65,3 +65,14 @@ that this script guarantees a Ruby; that work hasn't started yet.
 - The remaining Ruby-written bootstrapping phases are pending; the full
   install sequence (`goto wile` → `bundle install` → `wile requirements`
   → `wile install`) is still being worked out.
+
+## Possible TODOs
+
+- **Exit code on an incomplete bootstrap.** The rbenv-install path above
+  exits 0 after telling you to restart the shell and re-run, even though
+  the bootstrap hasn't completed. Possible TODO: return a non-zero (or
+  distinct) code whenever the script ends without a verified Ruby, so
+  callers can tell "done" from "restart and re-run". See
+  [[Technical Debt|Technical-Debt]] for this and the other known
+  residues (the `--help --bogus` flag corner and the
+  `REQUIRED_PACKAGES` wording nit).

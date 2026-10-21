@@ -1,0 +1,135 @@
+# Technical Debt — Possible TODOs
+
+Known technical debt in Wile, recorded here as **possible TODOs** — not
+commitments, and not decisions. Each item was found in review (full report:
+2026-10-18, re-verified against upstream `0db7b62` on 2026-10-20) or in the
+install-story work that followed, and is listed so it isn't lost. Carlos
+decides what gets picked up; the standing labels say where an item stands:
+
+- **Deferred** — Carlos has seen it and put it off on purpose.
+- **Parked** — real, but explicitly separate from the work in progress.
+- **Proposal** — a reviewer's suggestion, not yet adopted or rejected.
+- **Known residue** — a surviving corner of an otherwise closed fix.
+
+## Correctness and robustness
+
+- **M4 — Deferred.** Unescaped project-name interpolation in `GemUtils`
+  shell calls — `lib/wile/autoloads/gem_utils.rb:33` (gem build), `:59`
+  (gem install), `:64` (gem list), `:68` (gem push), `:72` (gem
+  uninstall). The project name is the directory basename, unconstrained
+  for pre-existing directories. Possible fix: `Shellwords.escape` or
+  array-form `system`.
+- **M6.** `String#namex` builds a Regexp from the unescaped method name —
+  `lib/wile/refinement.rb:94-98` (regex at `:97`). `"#[]".namex` raises
+  `RegexpError: empty char-class`, crashing `order`/`smell`/`content` on
+  `[]`; an unescaped `.` can match wrong lines. Possible fix:
+  `Regexp.escape(nme)`.
+- **M7.** `compare`'s ERB diff branch doesn't escape the filename —
+  `lib/wile/tasks/compare.rb:96-103` (`diff_erb`, `pfile` interpolated
+  raw at `:98`), unlike the sibling plain branch, which escapes both
+  paths (`:89-90`). Possible fix: `Shellwords.escape(pfile)`.
+  See [[wile compare|wile-compare]].
+- **L1.** A broken pipe is an internal error: `wile compare | head -5`
+  exits 70 with a backtrace. There is no `Errno::EPIPE` rescue in
+  `lib/wile.rb`. Possible TODO: rescue `EPIPE` and exit quietly.
+- **L4.** `Array#display` crashes on empty arrays
+  (`lib/wile/refinement.rb:27`). Latent only because call sites guard
+  against empty input today.
+- **L9.** `UsageError` construction is fragile —
+  `lib/wile/usage.rb:14-21` can mask the real error if
+  `Help.scrape_help` hits ENOENT or returns `nil` (a `nil.strip` in the
+  error path replaces the original message).
+
+## CLI and usage surface
+
+- **L2.** The `--config=FILE` global option is advertised (see
+  [[Tasks]]) but never read anywhere.
+- **L3.** `COMPARE_USAGE` wording wrongly implies matchers are required,
+  and `wile compare --trace` exits 64 because tasks whitelist their
+  options. Possible TODO: fix the wording, and/or let global options
+  like `--trace` through the whitelist.
+- **L11.** The `dictionary`/`lexicon` confirmation prompts accept only
+  an answer containing uppercase `Y` (`include?('Y')`) —
+  `lib/wile/tasks/dictionary.rb:32`, `lib/wile/tasks/lexicon.rb:31`.
+  Lowercase "yes" is rejected. Possible TODO: accept case-insensitive
+  yes, the way most prompts do.
+
+## Code health
+
+- **L7.** `tput cols` in `Array#display` prints `$TERM` errors when
+  `TERM` is unset. It degrades gracefully, so this is noise, not a crash.
+- **L8.** Reek reported 7 warnings (`compare.rb`, four in `tc.rb`,
+  `cache.rb`, `gem_utils.rb`) at review time; line numbers have shifted
+  since, so re-run Reek before picking any of these up.
+- **L10.** `OrderOptimizer#optimize` mutates the class at runtime via a
+  `OrderSwap` include — `lib/wile/autoloads/order_optimizer.rb:37`.
+  Works, but it makes the code harder to reason about than a plain
+  branch would.
+
+## Release and template
+
+- **L5.** Stale gemspec date: `wile.gemspec:8` still reads
+  `s.date = '2026-04-18'` (verified 2026-10-20); `wile bump` did not
+  refresh it. Possible TODO: have `bump` (or `update`) stamp the date
+  alongside the version. See [[wile bump|wile-bump]].
+- **L6.** Template drift: `cache/test/tc_lib_tests` exists in the
+  template but not in Wile's own `test/`, excluded via `.wileignore`
+  (`test/tc_lib_tests`). Deliberate today; listed so the divergence is
+  a known choice, not an accident. See [[Template Files|Template-Files]].
+- **`tmp/` `.gitignore` caveat.** Both `.gitignore` files (repo root and
+  `cache/.gitignore`) ignore `tmp` as a whole, so a freshly scaffolded
+  project's `tmp/` — including `tmp/README.md` — is lost on clone unless
+  force-added, unlike `pkg/`, which is ignored as `pkg/*.gem`.
+  Possible fix (verified in a scratch scaffold): `tmp` → `tmp/*` plus
+  `!tmp/README.md` in both files. No decision yet.
+
+## Install story and bootstrapping
+
+See [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] and the tracked goal,
+"Wile install documentation overhaul".
+
+- **Exit code on an incomplete bootstrap — Proposal.** When
+  `bin/bootstrap_ruby_rbenv` clones rbenv and runs `rbenv init`, it
+  exits **0** while telling the user to restart the shell and re-run —
+  even though the bootstrap is not complete. That was accepted as-is
+  ("it's an interactive script"), but a caller — a future Ruby-written
+  phase, or a human scripting around it — cannot tell "done" from
+  "restart and re-run" by the exit status. Possible TODO: return a
+  non-zero (or distinct) code when the script ends without a verified
+  Ruby, and reserve 0 for successful completion.
+- **Known residue (bootstrap flags).** A recognized flag anywhere wins
+  first, so `--help --bogus` exits 0 instead of reporting the unknown
+  argument. Kept as-is when the bad-usage check (`4ac9c21`) landed.
+- **Wording nit (bootstrap packages).** The `REQUIRED_PACKAGES` prompt
+  calls all 12 entries "packages required to compile Ruby", but `git`
+  is a requirement of the script itself (its clone/pull steps), not of
+  compiling Ruby.
+- **The Ruby-written phases haven't started.** The bash script
+  guarantees Ruby; the remaining bootstrapping steps are to be written
+  in Ruby (Carlos's direction). README's INSTALL console block still
+  ends with `$ # And more bootstraping problems to solve... TODO`.
+- **A plain final `wile install` doesn't work yet.** The aspiration
+  sequence — `git clone` → `goto wile` → `bundle install` →
+  `wile requirements` → `wile install` — is a **proposal**, pending
+  adoption. Blockers: `Gemfile:2` pins `ruby '4.0.7'` exactly, against
+  the gemspec/README `>= 4.0`; and `install` gates on `Git.clean!` and
+  `GemUtils#ready!` (gemspec touched within 5 minutes), so today `-f`
+  is the workaround. See [[wile install|wile-install]].
+- **`wile requirements` doesn't tell a fresh user what to do —
+  Proposal.** Possible TODOs: add an install hint to each
+  `COMMAND_VERSION` entry and show it for missing/red rows; and/or
+  split the table into required vs nice-to-have — today it mixes real
+  dependencies with workstation inventory. The truly vestigial rows
+  (they appear only in the check table and are never invoked) are
+  `GET`, `ripper-tags`, `stree`, `tmuxinator`, `todo.sh`, and
+  `xdg-open`. See [[wile requirements|wile-requirements]].
+
+## Parked, separate from the bootstrap work
+
+- **gemcheck's rbenv-root assumption.** `lib/wile/tasks/gemcheck.rb:13`
+  (`GEMCHECK_PREFIX`) requires the rbenv root directory to be *named*
+  `.rbenv`. Possible fix: use the resolved root
+  (`` `rbenv root`.strip ``) instead, keeping a fail-loud guard if the
+  result isn't a real versions directory. A full suggested replacement
+  was written up in review; Carlos confirmed this is a separate issue
+  from the bootstrap script. See [[wile gemcheck|wile-gemcheck]].

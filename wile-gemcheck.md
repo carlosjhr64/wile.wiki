@@ -39,5 +39,10 @@ $ wile gemcheck
 
 - Requires rbenv. A non-rbenv `gem` command raises
   "Unexpected gem command: ...".
+- Possible TODO (parked, separate from the bootstrap work):
+  `GEMCHECK_PREFIX` (`gemcheck.rb:13`) assumes the rbenv root directory
+  is *named* `.rbenv`. It could use the resolved root
+  (`` `rbenv root`.strip ``) instead, with a fail-loud guard. See
+  [[Technical Debt|Technical-Debt]].
 - Installs the latest version of each gem — no version pinning, and it
   skips gems already installed.
