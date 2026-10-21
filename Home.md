@@ -49,10 +49,20 @@ machine the code expects — and the project provisions that machine: a
 chain of bootstrap scripts, one gated script per layer
 ([[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] for the Ruby,
 [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] for the gems,
-[[bootstrap_fish|Bootstrap-Fish]] for the shell), so a fresh machine is
-built the same way the template builds a fresh project. *(This is the
-most personal opinion here — the shape of it is universal, the contents
-are mine.)*
+[[bootstrap_fish|Bootstrap-Fish]] for the shell,
+[[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]] for the plugins),
+so a fresh machine is built the same way the template builds a fresh
+project. *(This is the most personal opinion here — the shape of it is
+universal, the contents are mine.)*
+
+Each script gates only on what it actually needs. The rbenv script
+assumes a sensible Linux because without one it cannot do its job at
+all — apt, dpkg, compiling Ruby. The gem and plugin scripts gate on
+nothing but the tools they run, because that is all they depend on.
+Wile as shipped runs only on Linux and assumes fish, but that should
+not forbid using a script "off label" where it happens to be useful —
+and someone who takes the time to change Wile should not have to
+fight checks that were never load-bearing.
 
 ### Code should be legible to its author in six months
 
