@@ -31,3 +31,4 @@
   - [[wile update|wile-update]]
 - [[Template Files|Template-Files]]
 - [[Project Tests|Project-Tests]]
+- [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]]
