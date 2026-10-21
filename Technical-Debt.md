@@ -119,7 +119,7 @@ See [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]],
 [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]], and
 [[bootstrap_fish|Bootstrap-Fish]], and the tracked goal,
 "Wile install documentation overhaul". (This section re-verified
-against upstream `381192b` on 2026-10-21.)
+against upstream `a1b6e6c` on 2026-10-21.)
 
 - **Exit code on an incomplete bootstrap — Proposal.** When
   `bin/bootstrap_ruby_rbenv` clones rbenv and runs `rbenv init`, it
@@ -139,11 +139,19 @@ against upstream `381192b` on 2026-10-21.)
   compiling Ruby.
 - **The bootstrap phases are mid-flight.** The per-layer sequence is
   settled, and README's INSTALL block shows it:
-  `bootstrap_ruby_rbenv` (done) → `bootstrap_ruby_gems` (**TODO** —
-  designed, not yet written; the agreed spec is on its page) →
+  `bootstrap_ruby_rbenv` (done) → `bootstrap_ruby_gems` (done —
+  landed `a1b6e6c`, 2026-10-21; README's `# TODO` comment on its
+  line is stale) →
   `bootstrap_fish` (done) → `bootstrap_fisher_plugins` (**TODO** —
   fisher plus `carlosjhr64/pkg-goto` and `carlosjhr64/theme-local`) →
   more TBD → `wile install`.
+- **`bootstrap_ruby_gems` review residue (2026-10-21).** Two
+  possible TODOs from the landing review, both detailed on
+  [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]]: no end verification
+  that the installed gems actually load (`help_parser` above all),
+  and `--version` reads `.version` without the project-root gate
+  guarding it, so a missing `.version` backtraces instead of
+  aborting cleanly.
 - **The final `wile install` still has friction.** The sequence above
   now ends in a plain `wile install`, but the step itself gates on
   `Git.clean!` and `GemUtils#ready!` (gemspec touched within

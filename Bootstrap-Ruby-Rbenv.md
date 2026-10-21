@@ -8,7 +8,7 @@ cleanly instead of hanging. Current as of upstream `0db7b62`.
 
 It is *not* a `wile` task — it can't be, since Ruby isn't guaranteed to
 exist yet. The follow-on phases are written in Ruby now that this script
-guarantees one: [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] (planned)
+guarantees one: [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] (landed)
 and [[bootstrap_fish|Bootstrap-Fish]] (landed) so far.
 
 ## Gates (up front, in this order)

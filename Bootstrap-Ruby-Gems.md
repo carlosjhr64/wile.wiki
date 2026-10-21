@@ -2,9 +2,11 @@
 
 Phase 2 of the fresh-machine install story: satisfy the project's gems.
 
-**Status: planned — this script does not exist yet.** README's INSTALL
-block lists it with a `# TODO`. This page records the agreed design
-(2026-10-21) so the implementation has a spec to be reviewed against.
+**Status: landed** — upstream `a1b6e6c` (2026-10-21), preceded by
+`3e7ed65` "Bundle update", the lockfile refresh the script itself
+would produce. Current as of `a1b6e6c`. It is a Ruby script,
+confirm-gated, and the README's `# TODO` comment on its INSTALL line
+is now stale.
 
 ## Why it exists
 
@@ -16,38 +18,81 @@ but installs none of the project's gems — and `wile install` can't fill
 the gap later, because it installs with `gem install --local`, which
 fetches nothing. This phase is the one that downloads.
 
-## The agreed design
+## Gates (up front, in this order)
 
-- **Steps:** `gem install bundler`, then `bundle update --all` in the
-  project root.
-  - "Install bundler" is really *upgrade* bundler: Ruby 4.0.7 already
-    ships bundler as a default gem (4.0.20), so the end check must
-    confirm `bundle -v` actually moved — default-gem shadowing is the
-    classic way this silently no-ops.
-  - `bundle update --all`, not `install`: a fresh clone has no
-    lockfile commitments to honour, so resolve everything to the
-    newest the Gemfile allows.
-- **Gate — the right Ruby, first.** Before anything downloads, the
-  running Ruby's version must match `./.ruby-version` exactly, and the
-  running Ruby should be the rbenv one. Gems are cached per Ruby
-  version (`~/.rbenv/versions/<ver>/…`): a run under the wrong Ruby
-  spends the whole download building a cache nothing will ever use,
-  and the right Ruby still has no gems afterwards. The abort follows
-  the established shape — expected vs. found, run
-  `./bin/bootstrap_ruby_rbenv` first, then re-run.
-- **No Linux gate — deliberately.** Unlike the rbenv and fish phases,
-  this script never leaves Ruby-land: `gem` and `bundle` behave the
-  same on any OS with an rbenv Ruby, and as a standalone script it is
-  fine anywhere. Gates mirror what a script actually depends on, not
-  family uniformity. (Carlos's decision, 2026-10-21.)
-- **End verification**, following the pattern
+1. **Project root.** `.ruby-version` and `Gemfile` must both exist and
+   be non-empty, else it aborts with "run this from a Wile project's
+   root directory." (This runs before argument parsing, so `--help`
+   outside a project root exits 1 — the same deliberate ordering the
+   rbenv script uses.)
+2. **Arguments.** `-h`/`--help` prints usage, `-v`/`--version` prints
+   `.version`; anything else unknown exits **64**. A recognized flag
+   anywhere wins first, so `--help --bogus` exits 0 — the known
+   bootstrap-flags residue, kept family-wide.
+3. **`verify_rbenv!`.** `~/.rbenv/bin/rbenv` must be executable *and*
+   `rbenv` must resolve in `PATH`; otherwise it aborts with
+   run-`./bin/bootstrap_ruby_rbenv`-first and re-run. On success it
+   prints the `rbenv --version`.
+4. **`verify_ruby_version!`.** The running Ruby must match
+   `.ruby-version` exactly **and** `RbConfig.ruby` must sit under
+   `` `rbenv root`/versions/<expected>/ `` — the resolved root, not a
+   hard-coded path, and not version equality alone (a system Ruby of
+   the same version fails this probe, as it should: gems are cached
+   per rbenv version, `~/.rbenv/versions/<ver>/…`, and a run under the
+   wrong Ruby builds a cache nothing will ever use). The abort names
+   expected vs. found, in the established shape.
+
+No Linux gate — deliberately. This script never leaves Ruby-land:
+`gem` and `bundle` behave the same on any OS with an rbenv Ruby, and
+as a standalone script it is fine anywhere. Gates mirror what a script
+actually depends on, not family uniformity. (Carlos's decision,
+2026-10-21.)
+
+## What it does
+
+After one confirm prompt (default No; `y`/`yes`, any case; EOF
+declines cleanly):
+
+1. `gem update bundler` — an *upgrade*, not an install: Ruby 4.0.7
+   already ships bundler as a default gem (4.0.20).
+2. `bundle update --all` — not `install`: a fresh clone has no
+   lockfile commitments to honour, so resolve everything to the
+   newest the Gemfile allows.
+3. `rbenv rehash` — so the new gem executables get their shims.
+
+Any command failing aborts with the command named; there is no
+rehash or success line after a failure. Success prints
+"Ruby gems setup complete for Ruby *version*."
+
+Verified on the VM (2026-10-21): every gate aborts before the
+prompt when it should — wrong `.ruby-version`, right version under a
+wrong rbenv root, missing rbenv, missing project files — and a real
+end-to-end run in a copy of the repo upgraded bundler
+4.0.20 → 4.0.23, updated the bundle, and left `help_parser` loading
+under `bundle exec`.
+
+## Possible TODOs (review findings, 2026-10-21)
+
+- **No end verification.** The design called for proving, at the end,
+  that the gems the next phases need actually load — `help_parser`
+  above all — following the pattern
   [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] set with its
-  "Ruby verified" check: prove the gems the next phases need actually
-  load — `help_parser` above all — and report the bundler version.
-  Non-zero exit if the update or the check fails.
-- **Known side effect, accepted:** `Gemfile.lock` is tracked, so
-  `bundle update --all` dirties the tree whenever a version moves.
-  That interacts with `wile install`'s clean-tree gate at the end of
-  the sequence; in the clone-is-the-configuration model, the updated
-  lockfile is the user's to commit. See
-  [[Technical Debt|Technical-Debt]].
+  "Ruby verified" check. The landed script checks each command's
+  exit status but never loads anything, so exit-0 commands that
+  installed the wrong thing (or nothing) would still print
+  "setup complete".
+- **`.version` is read but not guarded.** `--version` does
+  `File.read('.version')`, but `.version` is not one of the
+  project-root files checked in gate 1. In a directory with
+  `.ruby-version` and `Gemfile` but no `.version`, `--version`
+  dies with an `Errno::ENOENT` backtrace instead of the clean
+  root-directory abort. Adding `.version` to the root check
+  closes it.
+
+## Known side effect, accepted
+
+`Gemfile.lock` is tracked, so `bundle update --all` dirties the tree
+whenever a version moves. That interacts with `wile install`'s
+clean-tree gate at the end of the sequence; in the
+clone-is-the-configuration model, the updated lockfile is the user's
+to commit. See [[Technical Debt|Technical-Debt]].
