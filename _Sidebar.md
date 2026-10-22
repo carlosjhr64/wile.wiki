@@ -38,3 +38,4 @@
   - [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]]
   - [[bootstrap_linux|Bootstrap-Linux]]
 - [[Technical Debt|Technical-Debt]]
+- [[Exit Codes|Exit-Codes]]
