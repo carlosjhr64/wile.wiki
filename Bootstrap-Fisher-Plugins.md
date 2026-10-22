@@ -142,16 +142,18 @@ bootstrapped, both plugins fetched and installed, probes answer
   6 s — the first install waited for EOF. At an interactive
   terminal stdin is a tty and this never bites; piped or launched
   contexts stall. Fix: `system('fish', '-c', cmd, in: File::NULL)`.
-- **`FISHER_MIN_VERSION` is `4.4.8`; requirements expects `4.4`.**
-  The script is stricter than `wile requirements`
-  (`command_version.rb`): a Fisher 4.4.0–4.4.7 that requirements
-  paints green gets an upgrade demand here, and the help text
-  bakes in ">= 4.4.8". The quick fix is aligning the constant to
-  `4.4` — but Carlos's TODO (2026-10-21) is the maintainable
-  version: **single-source the version floors** so the scripts
-  and the requirements table cannot drift again. See
-  [[Technical Debt|Technical-Debt]] for the duplication map and
-  the candidate mechanisms.
+- **`FISHER_MIN_VERSION` was `4.4.8`; requirements expects `4.4`
+  — disagreement fixed in `c6fc1bf`.** The script was stricter
+  than `wile requirements` (`command_version.rb`): a Fisher
+  4.4.0–4.4.7 that requirements paints green got an upgrade
+  demand. `c6fc1bf` applied the quick fix — constant and help
+  text aligned to `4.4`, and the `fisher_version` capture regex
+  relaxed to major.minor, the floor's own granularity. Verified:
+  fisher 4.4.0 is now accepted, 4.3.9 still prompts an upgrade.
+  The structural TODO remains open: **single-source the version
+  floors** so the scripts and the requirements table cannot
+  drift again — see [[Technical Debt|Technical-Debt]] for the
+  duplication map and the candidate mechanisms.
 - **No end verification for the plugins — closed, by design
   (Carlos, 2026-10-21).** Fisher has no standard version control
   for plugins, so there is no general verification layer to add:

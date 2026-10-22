@@ -171,15 +171,15 @@ against upstream `a1b6e6c` on 2026-10-21.)
   The second finding — `--version` reading `.version` without the
   project-root gate guarding it — was closed in `3591e3f`.
 - **`bootstrap_fisher_plugins` review residue (2026-10-21).**
-  Two findings remain from the landing review, detailed on
+  One finding remains from the landing review, detailed on
   [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]]: the
   `fish -c` calls don't redirect stdin from `/dev/null`, so
-  Fisher's install blocks on an open-pipe stdin (reproduced);
-  and `FISHER_MIN_VERSION` is `4.4.8` where `wile requirements`
-  expects `4.4` — see the single-sourcing TODO below. (A third —
-  no end verification for the plugins — was closed as by-design:
-  Fisher has no standard plugin versioning, so the successful
-  install is the verification.)
+  Fisher's install blocks on an open-pipe stdin (reproduced).
+  (The `FISHER_MIN_VERSION` 4.4.8-vs-4.4 disagreement was fixed
+  in `c6fc1bf`; its structural form is the single-sourcing TODO
+  below. A third finding — no end verification for the plugins —
+  was closed as by-design: Fisher has no standard plugin
+  versioning, so the successful install is the verification.)
 - **Single-source the version floors (Carlos, 2026-10-21).** The
   expected-version truth currently lives in
   `CommandVersion::COMMAND_VERSION` (`command_version.rb` — it
@@ -188,9 +188,9 @@ against upstream `a1b6e6c` on 2026-10-21.)
   their own copies: `fish` ≥ 4.0 exists in the table,
   `bin/bootstrap_fish:25`, and `bin/bootstrap_fisher_plugins:23`;
   `ruby` ≥ 4.0 in the table and `bootstrap_fisher_plugins:24`;
-  `jorgebucaran/fisher` ≥ **4.4** in the table vs. **4.4.8** in
-  `bootstrap_fisher_plugins:25` — the one live disagreement.
-  Aligning that constant fixes today; the TODO is to make drift
+  `jorgebucaran/fisher` was ≥ **4.4** in the table vs. **4.4.8**
+  in the script — the disagreement that motivated this TODO,
+  quick-fixed in `c6fc1bf`. The TODO is to make the next drift
   impossible. Candidate mechanisms, not yet decided:
   - **Read the table.** `bootstrap_fish` and
     `bootstrap_fisher_plugins` already `require_relative
