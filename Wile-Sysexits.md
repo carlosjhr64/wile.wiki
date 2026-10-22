@@ -21,10 +21,18 @@ instead of the four-code slice Wile uses today?
    sysexits code (64–78), is success (0), or is an *outcome* (1, below). If a
    failure cannot be classified into 64–78, the taxonomy is wrong, not the
    numbering — fix the classification, don't invent a code. There are no
-   Wile-private codes in this proposal.
+   Wile-private codes in this proposal. (The two constant *names* for code 1
+   in principle 2 are the one coinage — names for the outcome code sysexits
+   leaves unnamed, not new codes.)
 2. **Outcome is not error.** Following `grep`/`diff`, code 1 means: *the task
    ran correctly and the answer is no.* Tests failed, a check is red, the user
-   declined. The program worked; the world didn't cooperate. Errors — the task
+   declined. The program worked; the world didn't cooperate. Code 1 carries
+   two constants, one per kind of outcome: `EX_FAIL`, when a check the task
+   ran came out failing (tests failed, a check is red), and `EX_NO`, when the
+   user answered no at a prompt. Both are the same code — a caller sees 1
+   either way — distinguished only at the use site, for the reader of the
+   source. The alias set is closed: one name per trigger class in the table,
+   and no new alias without a new class. Errors — the task
    could not do its job — get sysexits codes. Today Wile conflates the two:
    every `RuntimeError` exits 1, whether it's "tests failed" (an outcome) or
    "gemspec missing" (an error, proposed 66 below).
@@ -59,7 +67,7 @@ instead of the four-code slice Wile uses today?
 | Code | Constant | Wile meaning | Example triggers in Wile | Today |
 | ---: | :--- | :--- | :--- | :--- |
 | 0 | `EX_OK` | Success. Also: `--help` / `--version` requested and delivered; user quits an interactive task (`review`'s `q`); `compare` finds drift — drift is informational, exit stays 0 **by design**. | Every task completing; `help_parser`'s `HelpException` / `VersionException`. | Keep |
-| 1 | — (outcome) | The task ran correctly; the outcome is failure or *no*. Not an error. | Tests fail (`wile test`); `content` reports red findings; `dictionary` / `lexicon` checks fail; user declines a bootstrap confirm prompt (a caller in the install sequence must not proceed as if the step succeeded, so decline is 1, never 0); `requirements` used as a gate reports a required row red (see open question 1). | Keep, narrowed — today 1 also swallows most errors below |
+| 1 | `EX_FAIL`, `EX_NO` | The task ran correctly; the outcome is failure (`EX_FAIL`) or *no* (`EX_NO`). Not an error. | `EX_FAIL`: tests fail (`wile test`); `content` reports red findings; `dictionary` / `lexicon` checks fail; `requirements` used as a gate reports a required row red (see open question 1). `EX_NO`: user declines a bootstrap confirm prompt (a caller in the install sequence must not proceed as if the step succeeded, so decline is 1, never 0). | Keep, narrowed — today 1 also swallows most errors below |
 | 64 | `EX_USAGE` | The command was used incorrectly: wrong arguments, bad flag, bad syntax. The caller should fix the invocation, not the project. | Unknown task name; any `Usage` validator failure; unknown arguments to a bootstrap script; `publish` given a malformed version string. | Keep (`UsageError`, `help_parser` agrees) |
 | 65 | `EX_DATAERR` | User-authored data exists but its contents are wrong. Fix the data. | A project data file that won't parse or fails validation (e.g. malformed entries for `order`; a gemspec whose *contents* are invalid, as opposed to missing — that's 66). | New — today these surface as 1 |
 | 66 | `EX_NOINPUT` | A required input file does not exist or is not readable. Supply the file, or run from the right place. | Bootstrap run outside a project root (the `ROOT_FILES` check: `.ruby-version`, `Gemfile`, …) — today `abort` → 1; missing gemspec (`GemUtils`: "missing gemspec!"); `content` / `order` / `cp` naming a file that doesn't exist; `compare` / `cp` match that finds no files. | New — today 1 |
@@ -86,7 +94,7 @@ class per adopted sysexits code → its code, and the existing catch-all →
 task shells out and forwards a child's code (principle 6).
 
 **Check tasks are outcome tasks.** `test`, `content`, `dictionary`, `lexicon`
-(and a gating `requirements`) speak 0/1 only: 0 pass, 1 fail — unless they
+(and a gating `requirements`) speak 0/1 only: 0 pass, 1 (`EX_FAIL`) fail — unless they
 cannot run at all, which is an error (66 for a missing file, 69 for a missing
 command, 70 for a bug). `compare` is the deliberate exception that proves the
 rule: drift is its *output*, not its failure, so it exits 0 — a decision
@@ -100,7 +108,7 @@ install sequence driving them. Under this proposal each bootstrap gains a
 small classified-exit helper in place of bare `abort`: wrong root / missing
 project file → 66, missing prerequisite → 69, Ruby version mismatch → 78,
 subprocess failure → 71 (or 75 when it's a lock or a network flake), unknown
-argument → 64 (already true), user declines → 1. The bash bootstrap
+argument → 64 (already true), user declines → 1 (`EX_NO`). The bash bootstrap
 (`bootstrap_ruby_rbenv`) follows the same table — it already hand-rolls its
 exits, so this is a renumbering, not a restructuring.
 
