@@ -50,7 +50,8 @@ chain of bootstrap scripts, one gated script per layer
 ([[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] for the Ruby,
 [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] for the gems,
 [[bootstrap_fish|Bootstrap-Fish]] for the shell,
-[[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]] for the plugins),
+[[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]] for the plugins,
+[[bootstrap_linux|Bootstrap-Linux]] for the system tools),
 so a fresh machine is built the same way the template builds a fresh
 project. *(This is the most personal opinion here — the shape of it is
 universal, the contents are mine.)*

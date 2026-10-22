@@ -114,7 +114,14 @@ decides what gets picked up; the standing labels say where an item stands:
   Noted by Carlos 2026-10-21. This also corrects an earlier review
   classification: `tmuxinator` is **not** a vestigial requirements row;
   the check has a purpose, and the missing config is the debt. See
-  [[wile requirements|wile-requirements]].
+  [[wile requirements|wile-requirements]]. Companion gap, noted the
+  same day: the gem itself is never installed by any bootstrap
+  either — its only occurrence in the repo is the probe, and it is
+  in neither the `Gemfile` nor `wile.gemspec`, so
+  `bootstrap_ruby_gems`' bundle step cannot reach it. Where its
+  install belongs (a post-bundle step in the gems phase, or deferred
+  until the config lands) is an open decision, recorded on
+  [[bootstrap_linux|Bootstrap-Linux]].
 - **Gemspec propagation pending.** Upstream `381192b` added `colora`,
   `ostruct`, and `reek` to the Gemfile — they were missing; the
   command-only cases are what the `# Also:` convention exists for (see
@@ -135,8 +142,10 @@ decides what gets picked up; the standing labels say where an item stands:
 ## Install story and bootstrapping
 
 See [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]],
-[[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]], and
-[[bootstrap_fish|Bootstrap-Fish]], and the tracked goal,
+[[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]],
+[[bootstrap_fish|Bootstrap-Fish]],
+[[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]], and
+[[bootstrap_linux|Bootstrap-Linux]], and the tracked goal,
 "Wile install documentation overhaul". (This section re-verified
 against upstream `a1b6e6c` on 2026-10-21.)
 
@@ -159,11 +168,14 @@ against upstream `a1b6e6c` on 2026-10-21.)
 - **The bootstrap phases are mid-flight.** The per-layer sequence is
   settled, and README's INSTALL block shows it:
   `bootstrap_ruby_rbenv` (done) → `bootstrap_ruby_gems` (done —
-  landed `a1b6e6c`, 2026-10-21; README's `# TODO` comment on its
-  line is stale) →
-  `bootstrap_fish` (done) → `bootstrap_fisher_plugins` (**TODO** —
-  fisher plus `carlosjhr64/pkg-goto` and `carlosjhr64/theme-local`) →
-  more TBD → `wile install`.
+  landed `a1b6e6c`, 2026-10-21) →
+  `bootstrap_fish` (done) → `bootstrap_fisher_plugins` (done —
+  landed `6e608b8`, 2026-10-21) →
+  `bootstrap_linux` (**planned** — spec drafted 2026-10-21 on
+  [[bootstrap_linux|Bootstrap-Linux]]: the system tools no earlier
+  phase installs — `tmux`, `ncal`, `nvim`, `colordiff`; it takes
+  README's `# TODO more bootstraping to be determined` slot) →
+  `wile install`.
 - **`bootstrap_ruby_gems` review residue (2026-10-21).** One
   possible TODO remains from the landing review, detailed on
   [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]]: no end verification
