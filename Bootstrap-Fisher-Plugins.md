@@ -3,9 +3,11 @@
 Phase 4 of the fresh-machine install story: Fisher and the two fish
 plugins Wile's workflow runs on.
 
-**Status: planned — this script does not exist yet.** README's INSTALL
-block lists it with a `# TODO`. This page records the agreed design
-(2026-10-21) so the implementation has a spec to be reviewed against.
+**Status: landed** — upstream `6e608b8` (2026-10-21; the earlier
+`c8d2da1` commit contained only the README change — the script file
+itself was added in the follow-up). Current as of `6e608b8`. This
+page began as the agreed design spec and now records the landed
+script and its review.
 
 ## Why it exists
 
@@ -112,3 +114,42 @@ Carlos's prompting:
   on Linux are the ones doing apt/dpkg/chsh work:
   [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] and
   [[bootstrap_fish|Bootstrap-Fish]].)
+
+## The landed script
+
+Gates in order: `verify_fish!` (PATH fish ≥ 4.0, the spec's abort
+shape — verified on fish 3.7 and on a dead fish shim), then two
+gates the implementation added on its own, both mirroring real
+dependencies of this layer: `verify_ruby_version!` (Ruby ≥ 4.0 —
+`pkg-goto`'s matching is an embedded Ruby script) and
+`verify_curl!` (Fisher downloads with `curl`). Fisher is
+confirm-gated (install or upgrade), plugins are installed
+unconditionally after one confirm, failures abort naming the
+`fish -c` command, and Fisher's version is re-verified after its
+install. Verified end-to-end in a sandbox HOME (fish gate passed
+via a version shim delegating to the real fish): Fisher
+bootstrapped, both plugins fetched and installed, probes answer
+`fisher 4.4.8` / `goto 2.1.1`. Rubocop and Reek clean.
+
+## Possible TODOs (review findings, 2026-10-21)
+
+- **No stdin redirect on the `fish -c` calls.** `run_fish!` uses
+  plain `system('fish', '-c', cmd)`, but Fisher's install/update
+  branch does `isatty || read --null --array stdin` — with stdin
+  an open pipe, each install blocks until EOF (the spec's
+  /dev/null requirement). Reproduced: the happy path took 7.5 s
+  with stdin closing immediately vs. 12.6 s with stdin held open
+  6 s — the first install waited for EOF. At an interactive
+  terminal stdin is a tty and this never bites; piped or launched
+  contexts stall. Fix: `system('fish', '-c', cmd, in: File::NULL)`.
+- **`FISHER_MIN_VERSION` is `4.4.8`; requirements expects `4.4`.**
+  The script is stricter than `wile requirements`
+  (`command_version.rb`): a Fisher 4.4.0–4.4.7 that requirements
+  paints green gets an upgrade demand here, and the help text
+  bakes in ">= 4.4.8". Aligning to `4.4` keeps one source of truth.
+- **No end verification for the plugins.** Fisher itself is
+  verified after install, but after the plugin installs nothing
+  probes the results — success rests on Fisher's exit codes
+  (which do fail loudly on fetch errors). The spec's
+  requirements-mirroring probes (`goto --version` ≥ 2.1, both
+  slugs in `fish_plugins`) are not performed.
