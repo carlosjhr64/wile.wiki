@@ -131,6 +131,11 @@ via a version shim delegating to the real fish): Fisher
 bootstrapped, both plugins fetched and installed, probes answer
 `fisher 4.4.8` / `goto 2.1.1`. Rubocop and Reek clean.
 
+Exit codes are classified by cause since 2026-10-22 (upstream
+`2983a35`): the three gates exit 69 (`EX_UNAVAILABLE`), a failed
+`fish -c` command exits 71 (`EX_OSERR`), and declining a confirm
+exits 1. See [[Exit Codes|Exit-Codes]].
+
 ## Possible TODOs (review findings, 2026-10-21)
 
 - **No stdin redirect on the `fish -c` calls — fixed in

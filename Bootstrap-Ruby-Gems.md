@@ -21,26 +21,31 @@ fetches nothing. This phase is the one that downloads.
 ## Gates (up front, in this order)
 
 1. **Project root.** `.ruby-version` and `Gemfile` must both exist and
-   be non-empty, else it aborts with "run this from a Wile project's
-   root directory." (This runs before argument parsing, so `--help`
-   outside a project root exits 1 — the same deliberate ordering the
-   rbenv script uses.)
+   be non-empty, else it exits **66** (`EX_NOINPUT`) with "run this
+   from a Wile project's root directory." (This runs before argument
+   parsing, so `--help` outside a project root exits 66 — the same
+   deliberate ordering the rbenv script uses.)
 2. **Arguments.** `-h`/`--help` prints usage, `-v`/`--version` prints
    `.version`; anything else unknown exits **64**. A recognized flag
    anywhere wins first, so `--help --bogus` exits 0 — the known
    bootstrap-flags residue, kept family-wide.
 3. **`verify_rbenv!`.** `~/.rbenv/bin/rbenv` must be executable *and*
-   `rbenv` must resolve in `PATH`; otherwise it aborts with
-   run-`./bin/bootstrap_ruby_rbenv`-first and re-run. On success it
-   prints the `rbenv --version`.
+   `rbenv` must resolve in `PATH`; otherwise it exits **69**
+   (`EX_UNAVAILABLE`) with run-`./bin/bootstrap_ruby_rbenv`-first and
+   re-run. On success it prints the `rbenv --version`.
 4. **`verify_ruby_version!`.** The running Ruby must match
    `.ruby-version` exactly **and** `RbConfig.ruby` must sit under
    `` `rbenv root`/versions/<expected>/ `` — the resolved root, not a
    hard-coded path, and not version equality alone (a system Ruby of
    the same version fails this probe, as it should: gems are cached
    per rbenv version, `~/.rbenv/versions/<ver>/…`, and a run under the
-   wrong Ruby builds a cache nothing will ever use). The abort names
-   expected vs. found, in the established shape.
+   wrong Ruby builds a cache nothing will ever use). A mismatch exits
+   **78** (`EX_CONFIG`), naming expected vs. found, in the
+   established shape.
+
+Exit codes are classified by cause since 2026-10-22 (upstream
+`2983a35`); see [[Exit Codes|Exit-Codes]]. Declining the confirm
+prompt exits 1.
 
 No Linux gate — deliberately. This script never leaves Ruby-land:
 `gem` and `bundle` behave the same on any OS with an rbenv Ruby, and
@@ -60,8 +65,8 @@ declines cleanly):
    newest the Gemfile allows.
 3. `rbenv rehash` — so the new gem executables get their shims.
 
-Any command failing aborts with the command named; there is no
-rehash or success line after a failure. Success prints
+Any command failing exits **71** (`EX_OSERR`) with the command
+named; there is no rehash or success line after a failure. Success prints
 "Ruby gems setup complete for Ruby *version*."
 
 Verified on the VM (2026-10-21): every gate aborts before the
@@ -87,7 +92,8 @@ under `bundle exec`.
   directory with `.ruby-version` and `Gemfile` but no `.version`,
   `--version` died with an `Errno::ENOENT` backtrace instead of
   the clean root-directory abort. `3591e3f` added `.version` to
-  `ROOT_FILES`; verified fixed the same day (clean abort, exit 1).
+  `ROOT_FILES`; verified fixed the same day (clean abort; the root
+  abort exits 66 since the 2026-10-22 exit-code pass).
 
 ## Known side effect, accepted
 

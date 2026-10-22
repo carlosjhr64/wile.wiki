@@ -53,7 +53,9 @@ there is no `ncal --version` number to compare.)
 
 - **Form:** a Ruby script in the family idiom (HelpParser CLI,
   project-root guard including `.version` from day one, unknown
-  arguments exit 64, confirm prompts default No). The constraint
+  arguments exit 64, confirm prompts default No, and the family's
+  exit codes as landed 2026-10-22: 66 wrong root, 69 prerequisite
+  unavailable, 71 a command failed, decline exits 1). The constraint
   that forced [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] to be
   bash — it runs before Ruby exists — does not apply here: this
   phase runs last, so Ruby and `help_parser` are guaranteed

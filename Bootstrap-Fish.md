@@ -13,10 +13,10 @@ until both earlier phases have run.
 
 ## Gates (up front, in this order)
 
-- **Linux-only.** `verify_linux!`: `uname -s != Linux` aborts, naming
-  the detected OS.
+- **Linux-only.** `verify_linux!`: `uname -s != Linux` exits 69
+  (`EX_UNAVAILABLE`), naming the detected OS.
 - **rbenv present.** `verify_rbenv!`: `~/.rbenv/bin/rbenv` must be
-  executable, or the script aborts telling you to run
+  executable, or the script exits 69 telling you to run
   `./bin/bootstrap_ruby_rbenv` first and re-run. The gate probes the
   exact path the generated config line will point at — not
   `which rbenv` — and it runs before anything is installed or edited.
@@ -40,19 +40,23 @@ until both earlier phases have run.
    rather than running a long `apt-get update` and installing a fish
    that still fails the requirement. If the candidate qualifies and you
    confirm, it runs `sudo apt-get update` and
-   `sudo apt-get install -y fish` (either failing aborts). Afterwards it
-   re-checks the installed version; if fish is still missing or too
-   old, it aborts with manual instructions: install a current fish
-   following https://fishshell.com/ and re-run.
+   `sudo apt-get install -y fish` (either failing exits 71,
+   `EX_OSERR`). Declining the install aborts with exit 1 — since
+   2026-10-22 it no longer falls through to the manual instructions.
+   Afterwards it re-checks the installed version; if fish is still
+   missing or too old, it exits 69 with manual instructions: install
+   a current fish following https://fishshell.com/ and re-run.
 3. **Configures rbenv in fish.** Appends
    `status --is-interactive; and ~/.rbenv/bin/rbenv init - --no-rehash fish | source`
    to `~/.config/fish/config.fish` (creating the directory if needed),
-   confirm first. Idempotent: if the file already mentions
-   `rbenv init`, it reports that and skips.
+   confirm first (declining aborts with exit 1, since 2026-10-22;
+   it previously skipped the step and carried on). Idempotent: if
+   the file already mentions `rbenv init`, it reports that and skips.
 4. **Offers fish as the default shell.** If `$SHELL` isn't the fish
-   path, it offers `chsh -s <fish>`; a failed `chsh` warns instead of
-   aborting. On success the script ends with
-   `Fish setup complete: fish, version …`.
+   path, it offers `chsh -s <fish>` (declining just skips the step);
+   a failed `chsh` exits 71 — since 2026-10-22; it previously warned
+   and the script still reported success. On success the script ends
+   with `Fish setup complete: fish, version …`.
 
 ## Gotchas
 

@@ -13,10 +13,17 @@ and [[bootstrap_fish|Bootstrap-Fish]] (landed) so far.
 
 ## Gates (up front, in this order)
 
-- **Linux-only.** `uname -s != Linux` prints the detected OS and exits 1.
+- **Linux-only.** `uname -s != Linux` prints the detected OS and
+  exits 69 (`EX_UNAVAILABLE`).
 - **Run from a project root.** `.version` and `.ruby-version` must both
-  exist and be non-empty, or it exits 1. That means `--help` from outside
-  a Wile project exits 1 too — by design.
+  exist and be non-empty, or it exits 66 (`EX_NOINPUT`). That means
+  `--help` from outside a Wile project exits 66 too — by design.
+- **Exit codes** (since 2026-10-22, upstream `2983a35`) are classified
+  by cause: 64 usage, 66 missing project files, 69 unavailable
+  prerequisite, 71 a command failed (apt, `git clone`, `rbenv
+  install`), 78 configuration state (unsupported shell, shell not yet
+  restarted, Ruby not on PATH at the end); declining a prompt exits 1.
+  See [[Exit Codes|Exit-Codes]].
 - **Flags only.** `-v`/`--version` prints `.version`; `-h`/`--help`
   prints usage. Any other argument prints `Error: Unknown argument(s): …`
   plus usage and exits 64 (`EX_USAGE`, Wile's convention). A recognized
@@ -45,8 +52,9 @@ and [[bootstrap_fish|Bootstrap-Fish]] (landed) so far.
    `$SHELL` basename (bash|fish|zsh|ksh whitelist; anything else gets an
    error naming what was found plus the manual init lines). On confirm it
    runs `rbenv init <shell>` — modern rbenv writes the config itself —
-   then exits **0** telling you to restart the shell and re-run. Exit 0
-   on an incomplete bootstrap is intentional: it's an interactive script.
+   then exits **78** (`EX_CONFIG`) telling you to restart the shell
+   and re-run: the bootstrap is not complete, and since 2026-10-22
+   the exit code says so (this ending previously exited 0).
 3. **ruby-build.** Located at `$(rbenv root)/plugins/ruby-build`; cloned
    if its `.git` is absent, otherwise it offers `git pull` to refresh the
    Ruby definitions — a failed pull just prints "proceeding anyway…" and
@@ -54,8 +62,8 @@ and [[bootstrap_fish|Bootstrap-Fish]] (landed) so far.
 4. **The Ruby itself.** Reads the version from `.ruby-version`; if
    `rbenv versions --bare` lacks it, offers `rbenv install` plus `rehash`.
    Sanity check: `` ruby -e 'print RUBY_VERSION' `` must equal that
-   version, else it exits 1 with the fish/bash `rbenv init` lines
-   (your shell's shims aren't initialized). On success: `Ruby verified: …`
+   version, else it exits 78 (`EX_CONFIG`) with the fish/bash
+   `rbenv init` lines (your shell's shims aren't initialized). On success: `Ruby verified: …`
 
 ## Gotchas
 

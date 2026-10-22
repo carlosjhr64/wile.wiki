@@ -3,7 +3,10 @@
 **Status: aspirational proposal** — written by Fluffy, 2026-10-22, for Carlos to
 adopt, amend, or reject. Nothing here describes current behaviour except where
 a row is marked *Keep*; today Wile uses only 0, 1, 64, and 70 (plus 78 inside
-`help_parser`). Companion to `Sysexits.md` (the exhaustive 0–255 reference, also
+`help_parser`). **First piece landed 2026-10-22:** the four bootstrap scripts
+(upstream `2983a35`) now classify their exits by cause — 66, 69, 71, and 78
+alongside 0/1/64; see [[Technical Debt|Technical-Debt]]. Extending the scheme
+across `wile` itself remains proposed, not adopted. Companion to `Sysexits.md` (the exhaustive 0–255 reference, also
 in the Wile wiki as *Exit Codes*), which surveys every definition set this
 proposal draws from.
 

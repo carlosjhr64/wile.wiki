@@ -149,21 +149,25 @@ See [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]],
 "Wile install documentation overhaul". (This section re-verified
 against upstream `a1b6e6c` on 2026-10-21.)
 
-- **Exit code on an incomplete bootstrap — Proposal.** When
-  `bin/bootstrap_ruby_rbenv` clones rbenv and runs `rbenv init`, it
-  exits **0** while telling the user to restart the shell and re-run —
-  even though the bootstrap is not complete. That was accepted as-is
-  ("it's an interactive script"), but a caller — a future Ruby-written
-  phase, or a human scripting around it — cannot tell "done" from
-  "restart and re-run" by the exit status. Possible TODO: return a
-  non-zero (or distinct) code when the script ends without a verified
-  Ruby, and reserve 0 for successful completion. Reference: the exit
-  codes in play are listed in [[Exit Codes|Exit-Codes]]; the
-  definitions Wile keeps are `help_parser`'s BSD `sysexits.h` ones
-  (decided 2026-10-22). The fuller aspirational proposal — sysexits
-  adopted across Wile, with bootstrap gate failures classified by
-  cause instead of a blanket 1 — is [[Wile Sysexits|Wile-Sysexits]]
-  (proposed 2026-10-22, not adopted).
+- **Exit codes on the bootstrap scripts — implemented**
+  (2026-10-22, upstream `2983a35`). The four bootstrap scripts now
+  classify their exits by cause, using the `sysexits.h` definitions
+  Wile keeps: **64** usage, **66** missing project files (wrong
+  root), **69** a prerequisite unavailable (non-Linux, or
+  rbenv/fish/fisher/curl missing or too old), **71** a child command
+  failed (apt, `git clone`, `rbenv install`, `gem`/`bundle`,
+  `fish -c`, `chsh`), **78** wrong configuration state (Ruby ≠
+  `.ruby-version`, unsupported shell, rbenv configured but the
+  shell not yet restarted). The gap this item was opened for is
+  closed: `bootstrap_ruby_rbenv`'s "restart and re-run" ending —
+  previously exit **0** on an incomplete bootstrap — now exits
+  **78**, reserving 0 for a verified completion. Declining a
+  prompt still exits **1** everywhere. Verified by execution the
+  same day (each code exercised at its gate). Reference:
+  [[Exit Codes|Exit-Codes]]; extending sysexits across `wile`
+  itself remains the aspirational [[Wile Sysexits|Wile-Sysexits]]
+  (proposed 2026-10-22) — the bootstraps are its first landed
+  piece.
 - **Known residue (bootstrap flags).** A recognized flag anywhere wins
   first, so `--help --bogus` exits 0 instead of reporting the unknown
   argument. Kept as-is when the bad-usage check (`4ac9c21`) landed.
