@@ -43,8 +43,9 @@ plugin manager both are installed with.
   curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher
   ```
 
-  If Fisher is already present (`fisher --version` answers), print
-  the version and skip the download.
+  The one-liner is only needed when Fisher is missing. When Fisher
+  is already present, `fisher install jorgebucaran/fisher` refreshes
+  it — see the versioning note below.
 - **Every `fish -c` call runs with stdin from `/dev/null`.**
   Non-negotiable: `fisher install` in a non-interactive `fish -c`
   blocks reading stdin until EOF and hangs forever otherwise.
@@ -55,12 +56,40 @@ plugin manager both are installed with.
   fisher install carlosjhr64/theme-local
   ```
 
-  Any command failing aborts with the step named — no success line
-  after a failure. The `curl | source && …` chain keeps a failed
-  download from masquerading as a successful install.
+  Unconditionally — installing an already-installed plugin *is*
+  Fisher's update path (below). Any command failing aborts with
+  the step named — no success line after a failure. The
+  `curl | source && …` chain keeps a failed download from
+  masquerading as a successful install.
+
+## Fisher has no versioning (investigated 2026-10-21)
+
+Read from Fisher 4.4.8's own source (`functions/fisher.fish`), at
+Carlos's prompting:
+
+- **No version state.** `fish_plugins` records only plugin specs
+  (slugs). There is no lockfile and no record of what was fetched.
+- **Installs fetch HEAD.** A plugin spec is `owner/repo[@ref]`;
+  with no `@ref` the ref defaults to `HEAD`, and Fisher downloads
+  `https://api.github.com/repos/<owner/repo>/tarball/<ref>` — the
+  current tip of the default branch, every time.
+- **`install` on an installed plugin is an update.** Internally it
+  is sorted into the update list and re-fetched/reinstalled, and
+  `fisher update` with no arguments does exactly that for every
+  plugin in `fish_plugins`. So a script that "just installs the
+  plugins regardless" is speaking Fisher's native idiom — and, like
+  `bundle update --all` in the gems phase, re-running the bootstrap
+  brings everything to latest.
+- **Versions are the plugins' own business.** `fisher --version`
+  reads a variable hardcoded in Fisher's function file.
+  `goto --version` exists because `pkg-goto` implements it itself;
+  `theme-local` reports no version anywhere. (`@ref` pinning
+  exists, but neither plugin's workflow uses it, and pinning would
+  contradict the bring-to-latest bootstrap model — not used.)
 - **End verification — the same probes `wile requirements` uses**
   (`lib/wile/autoloads/command_version.rb`), so a green script
-  means green requirements rows:
+  means green requirements rows. These probe the *installed code*,
+  not any Fisher-tracked state (there is none):
   - `fish -c 'fisher --version'` ≥ 4.4
   - `carlosjhr64/theme-local` present in `~/.config/fish/fish_plugins`
   - `fish -c 'goto --version'` ≥ 2.1
