@@ -147,9 +147,14 @@ bootstrapped, both plugins fetched and installed, probes answer
   (`command_version.rb`): a Fisher 4.4.0–4.4.7 that requirements
   paints green gets an upgrade demand here, and the help text
   bakes in ">= 4.4.8". Aligning to `4.4` keeps one source of truth.
-- **No end verification for the plugins.** Fisher itself is
-  verified after install, but after the plugin installs nothing
-  probes the results — success rests on Fisher's exit codes
-  (which do fail loudly on fetch errors). The spec's
-  requirements-mirroring probes (`goto --version` ≥ 2.1, both
-  slugs in `fish_plugins`) are not performed.
+- **No end verification for the plugins — closed, by design
+  (Carlos, 2026-10-21).** Fisher has no standard version control
+  for plugins, so there is no general verification layer to add:
+  **the successful install is the verification** (Fisher's exit
+  status fails loudly on fetch errors, and the slugs land in
+  `fish_plugins` as part of the install itself). A probe is only
+  possible where a plugin happens to offer one — a
+  `<command> --version` the author chose to implement (as
+  `pkg-goto`'s `goto --version`), or a `.version` file to read —
+  which is why `wile requirements`' own probes are a per-plugin
+  patchwork rather than a standard. Nothing to add here.

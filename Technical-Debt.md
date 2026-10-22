@@ -171,13 +171,14 @@ against upstream `a1b6e6c` on 2026-10-21.)
   The second finding — `--version` reading `.version` without the
   project-root gate guarding it — was closed in `3591e3f`.
 - **`bootstrap_fisher_plugins` review residue (2026-10-21).**
-  Three findings from the landing review, detailed on
+  Two findings remain from the landing review, detailed on
   [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]]: the
   `fish -c` calls don't redirect stdin from `/dev/null`, so
   Fisher's install blocks on an open-pipe stdin (reproduced);
-  `FISHER_MIN_VERSION` is `4.4.8` where `wile requirements`
-  expects `4.4`; and the plugins get no end verification after
-  install (Fisher itself does).
+  and `FISHER_MIN_VERSION` is `4.4.8` where `wile requirements`
+  expects `4.4`. (A third — no end verification for the plugins —
+  was closed as by-design: Fisher has no standard plugin
+  versioning, so the successful install is the verification.)
 - **The final `wile install` still has friction.** The sequence above
   now ends in a plain `wile install`, but the step itself gates on
   `Git.clean!` and `GemUtils#ready!` (gemspec touched within
