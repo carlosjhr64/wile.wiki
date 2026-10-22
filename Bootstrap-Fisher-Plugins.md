@@ -33,10 +33,13 @@ plugin manager both are installed with.
   vs. required, run `./bin/bootstrap_fish` first, then re-run. No
   downloads happen before this gate: Fisher and the plugins target
   the fish 4 line the whole workflow assumes.
-- **Project-root and argument handling** follow the family: a root
-  guard before argument parsing (and `.version` must be in the
-  guard from day one — `--version` reads it; that was the
-  `bootstrap_ruby_gems` `3591e3f` fix), unknown arguments exit 64.
+- **No project-root guard — dropped as unnecessary.** The spec
+  originally called for one (family consistency with
+  `bootstrap_ruby_gems`), but the landed script needs none: it
+  operates on `$HOME`'s fish configuration, not the project tree,
+  and `--version` reads `Wile::VERSION` through the script-relative
+  `require_relative '../lib/wile'`, so it works from anywhere.
+  Unknown arguments still exit 64.
 - **Install Fisher** with the official one-liner, confirm-gated
   (it pipes a remote script into `source` — the prompt shows the
   URL, default No):

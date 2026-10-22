@@ -195,8 +195,9 @@ against upstream `a1b6e6c` on 2026-10-21.)
   that the installed gems actually load (`help_parser` above all).
   The second finding — `--version` reading `.version` without the
   project-root gate guarding it — was closed in `3591e3f`.
-- **`bootstrap_fisher_plugins` review — all findings closed
-  (2026-10-21).** The stdin-redirect finding was fixed in
+- **`bootstrap_fisher_plugins` review — findings closed
+  (2026-10-21); one doc drift found and ruled on (2026-10-22).**
+  The stdin-redirect finding was fixed in
   `6b966ea` (one line: `in: File::NULL` on the `run_fish!`
   system call; the held-open-stdin stall, 12.6 s before, is gone
   at 7.15 s). The `FISHER_MIN_VERSION` 4.4.8-vs-4.4 disagreement
@@ -206,6 +207,11 @@ against upstream `a1b6e6c` on 2026-10-21.)
   Fisher has no standard plugin versioning, so the successful
   install is the verification. Details on
   [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]].
+  Separately (2026-10-22): the fisher page claimed a project-root
+  guard the landed script never had. Carlos ruled docs-follow-code:
+  the guard was dropped as unnecessary — the script operates on
+  `$HOME`'s fish configuration, not the project tree — and the page
+  now says so.
 - **Single-source the version floors (Carlos, 2026-10-21).** The
   expected-version truth currently lives in
   `CommandVersion::COMMAND_VERSION` (`command_version.rb` — it
