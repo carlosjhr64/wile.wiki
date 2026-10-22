@@ -133,15 +133,18 @@ bootstrapped, both plugins fetched and installed, probes answer
 
 ## Possible TODOs (review findings, 2026-10-21)
 
-- **No stdin redirect on the `fish -c` calls.** `run_fish!` uses
-  plain `system('fish', '-c', cmd)`, but Fisher's install/update
-  branch does `isatty || read --null --array stdin` — with stdin
-  an open pipe, each install blocks until EOF (the spec's
-  /dev/null requirement). Reproduced: the happy path took 7.5 s
-  with stdin closing immediately vs. 12.6 s with stdin held open
-  6 s — the first install waited for EOF. At an interactive
-  terminal stdin is a tty and this never bites; piped or launched
-  contexts stall. Fix: `system('fish', '-c', cmd, in: File::NULL)`.
+- **No stdin redirect on the `fish -c` calls — fixed in
+  `6b966ea`.** `run_fish!` used plain `system('fish', '-c', cmd)`,
+  but Fisher's install/update branch does
+  `isatty || read --null --array stdin` — with stdin an open pipe,
+  each install blocks until EOF (the spec's /dev/null
+  requirement). Reproduced before the fix: the happy path took
+  7.5 s with stdin closing immediately vs. 12.6 s with stdin held
+  open 6 s — the first install waited for EOF. The fix was the
+  one line specified: `system('fish', '-c', cmd, in: File::NULL)`.
+  Verified after: the held-open-stdin run completes in 7.15 s
+  with all three plugins installed; gates, decline, and failure
+  paths unchanged.
 - **`FISHER_MIN_VERSION` was `4.4.8`; requirements expects `4.4`
   — disagreement fixed in `c6fc1bf`.** The script was stricter
   than `wile requirements` (`command_version.rb`): a Fisher

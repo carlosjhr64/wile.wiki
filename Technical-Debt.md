@@ -170,16 +170,17 @@ against upstream `a1b6e6c` on 2026-10-21.)
   that the installed gems actually load (`help_parser` above all).
   The second finding — `--version` reading `.version` without the
   project-root gate guarding it — was closed in `3591e3f`.
-- **`bootstrap_fisher_plugins` review residue (2026-10-21).**
-  One finding remains from the landing review, detailed on
-  [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]]: the
-  `fish -c` calls don't redirect stdin from `/dev/null`, so
-  Fisher's install blocks on an open-pipe stdin (reproduced).
-  (The `FISHER_MIN_VERSION` 4.4.8-vs-4.4 disagreement was fixed
-  in `c6fc1bf`; its structural form is the single-sourcing TODO
-  below. A third finding — no end verification for the plugins —
-  was closed as by-design: Fisher has no standard plugin
-  versioning, so the successful install is the verification.)
+- **`bootstrap_fisher_plugins` review — all findings closed
+  (2026-10-21).** The stdin-redirect finding was fixed in
+  `6b966ea` (one line: `in: File::NULL` on the `run_fish!`
+  system call; the held-open-stdin stall, 12.6 s before, is gone
+  at 7.15 s). The `FISHER_MIN_VERSION` 4.4.8-vs-4.4 disagreement
+  was fixed in `c6fc1bf`; its structural form is the
+  single-sourcing TODO below. A third finding — no end
+  verification for the plugins — was closed as by-design:
+  Fisher has no standard plugin versioning, so the successful
+  install is the verification. Details on
+  [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]].
 - **Single-source the version floors (Carlos, 2026-10-21).** The
   expected-version truth currently lives in
   `CommandVersion::COMMAND_VERSION` (`command_version.rb` — it
