@@ -160,7 +160,10 @@ against upstream `a1b6e6c` on 2026-10-21.)
   Ruby, and reserve 0 for successful completion. Reference: the exit
   codes in play are listed in [[Exit Codes|Exit-Codes]]; the
   definitions Wile keeps are `help_parser`'s BSD `sysexits.h` ones
-  (decided 2026-10-22).
+  (decided 2026-10-22). The fuller aspirational proposal — sysexits
+  adopted across Wile, with bootstrap gate failures classified by
+  cause instead of a blanket 1 — is [[Wile Sysexits|Wile-Sysexits]]
+  (proposed 2026-10-22, not adopted).
 - **Known residue (bootstrap flags).** A recognized flag anywhere wins
   first, so `--help --bogus` exits 0 instead of reporting the unknown
   argument. Kept as-is when the bad-usage check (`4ac9c21`) landed.

@@ -9,6 +9,9 @@ signal reporting, the LSB init-script and service-status codes, systemd, several
 Unix tools, and the Ruby ecosystem (Ruby itself, help_parser, Wile, Bundler, Thor,
 RuboCop, Reek, Cucumber).
 
+For the proposed definitions Wile itself would adopt from this survey, see
+[[Wile Sysexits|Wile-Sysexits]].
+
 How to read the table:
 
 - One row per definition. When sources define the same code differently, the

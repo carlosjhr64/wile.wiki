@@ -39,3 +39,4 @@
   - [[bootstrap_linux|Bootstrap-Linux]]
 - [[Technical Debt|Technical-Debt]]
 - [[Exit Codes|Exit-Codes]]
+- [[Wile Sysexits|Wile-Sysexits]]
