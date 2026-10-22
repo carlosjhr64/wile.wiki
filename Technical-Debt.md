@@ -162,8 +162,11 @@ against upstream `a1b6e6c` on 2026-10-21.)
   closed: `bootstrap_ruby_rbenv`'s "restart and re-run" ending —
   previously exit **0** on an incomplete bootstrap — now exits
   **78**, reserving 0 for a verified completion. Declining a
-  prompt still exits **1** everywhere. Verified by execution the
-  same day (each code exercised at its gate). Reference:
+  prompt exits **1** — with one deliberate exception: declining
+  `bootstrap_fish`'s apt install falls through to the
+  manual-instructions report and exits **69** with it
+  (`42b1609`). Verified by execution the same day (each code
+  exercised at its gate). Reference:
   [[Exit Codes|Exit-Codes]]; extending sysexits across `wile`
   itself remains the aspirational [[Wile Sysexits|Wile-Sysexits]]
   (proposed 2026-10-22) — the bootstraps are its first landed

@@ -41,11 +41,14 @@ until both earlier phases have run.
    that still fails the requirement. If the candidate qualifies and you
    confirm, it runs `sudo apt-get update` and
    `sudo apt-get install -y fish` (either failing exits 71,
-   `EX_OSERR`). Declining the install aborts with exit 1 — since
-   2026-10-22 it no longer falls through to the manual instructions.
+   `EX_OSERR`). Declining the install simply skips the apt attempt.
    Afterwards it re-checks the installed version; if fish is still
-   missing or too old, it exits 69 with manual instructions: install
+   missing or too old — whether apt couldn't provide it or you
+   declined — it exits 69 with manual instructions: install
    a current fish following https://fishshell.com/ and re-run.
+   (The exit-code pass briefly made a decline abort on the spot,
+   with no instructions; `42b1609` restored the fall-through the
+   same day — one path to the instructions, one code.)
 3. **Configures rbenv in fish.** Appends
    `status --is-interactive; and ~/.rbenv/bin/rbenv init - --no-rehash fish | source`
    to `~/.config/fish/config.fish` (creating the directory if needed),
