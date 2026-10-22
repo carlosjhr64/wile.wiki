@@ -176,9 +176,40 @@ against upstream `a1b6e6c` on 2026-10-21.)
   `fish -c` calls don't redirect stdin from `/dev/null`, so
   Fisher's install blocks on an open-pipe stdin (reproduced);
   and `FISHER_MIN_VERSION` is `4.4.8` where `wile requirements`
-  expects `4.4`. (A third — no end verification for the plugins —
-  was closed as by-design: Fisher has no standard plugin
-  versioning, so the successful install is the verification.)
+  expects `4.4` — see the single-sourcing TODO below. (A third —
+  no end verification for the plugins — was closed as by-design:
+  Fisher has no standard plugin versioning, so the successful
+  install is the verification.)
+- **Single-source the version floors (Carlos, 2026-10-21).** The
+  expected-version truth currently lives in
+  `CommandVersion::COMMAND_VERSION` (`command_version.rb` — it
+  drives `wile requirements` and, via the OS-requirements scrape,
+  the generated gemspec), but the bootstrap scripts hardcode
+  their own copies: `fish` ≥ 4.0 exists in the table,
+  `bin/bootstrap_fish:25`, and `bin/bootstrap_fisher_plugins:23`;
+  `ruby` ≥ 4.0 in the table and `bootstrap_fisher_plugins:24`;
+  `jorgebucaran/fisher` ≥ **4.4** in the table vs. **4.4.8** in
+  `bootstrap_fisher_plugins:25` — the one live disagreement.
+  Aligning that constant fixes today; the TODO is to make drift
+  impossible. Candidate mechanisms, not yet decided:
+  - **Read the table.** `bootstrap_fish` and
+    `bootstrap_fisher_plugins` already `require_relative
+    '../lib/wile'`, so their floors could come from
+    `COMMAND_VERSION` directly (a small `expected(name)`
+    accessor would keep it tidy). The other two scripts can't —
+    and don't need to: `bootstrap_ruby_gems` loads no lib by
+    design and hardcodes nothing (equality against
+    `.ruby-version`), and the bash `bootstrap_ruby_rbenv` gates
+    on `.ruby-version` too, its one `>= 4.0` being prose.
+  - **A self-check test.** Wile's house idiom — "`tc_version`
+    already fails when version strings disagree across files" —
+    extends naturally: a `tc_` that fails when a bootstrap
+    script's floor disagrees with the table. Catches every
+    present and future copy, including prose, without coupling
+    the scripts to the lib.
+  The `.ruby-version` file is the working exemplar of the idea:
+  one file, read by rbenv, the Gemfile (`ruby file:`), and the
+  gates alike.
 - **The final `wile install` still has friction.** The sequence above
   now ends in a plain `wile install`, but the step itself gates on
   `Git.clean!` and `GemUtils#ready!` (gemspec touched within

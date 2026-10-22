@@ -146,7 +146,12 @@ bootstrapped, both plugins fetched and installed, probes answer
   The script is stricter than `wile requirements`
   (`command_version.rb`): a Fisher 4.4.0–4.4.7 that requirements
   paints green gets an upgrade demand here, and the help text
-  bakes in ">= 4.4.8". Aligning to `4.4` keeps one source of truth.
+  bakes in ">= 4.4.8". The quick fix is aligning the constant to
+  `4.4` — but Carlos's TODO (2026-10-21) is the maintainable
+  version: **single-source the version floors** so the scripts
+  and the requirements table cannot drift again. See
+  [[Technical Debt|Technical-Debt]] for the duplication map and
+  the candidate mechanisms.
 - **No end verification for the plugins — closed, by design
   (Carlos, 2026-10-21).** Fisher has no standard version control
   for plugins, so there is no general verification layer to add:
