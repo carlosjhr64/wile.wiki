@@ -37,8 +37,9 @@ plugin manager both are installed with.
   originally called for one (family consistency with
   `bootstrap_ruby_gems`), but the landed script needs none: it
   operates on `$HOME`'s fish configuration, not the project tree,
-  and `--version` reads `Wile::VERSION` through the script-relative
-  `require_relative '../lib/wile'`, so it works from anywhere.
+  and `--version` reads the version from the script-relative
+  `.version` file (since upstream `7377d25`), so it works from
+  anywhere.
   Unknown arguments still exit 64.
 - **Install Fisher** with the official one-liner, confirm-gated
   (it pipes a remote script into `source` — the prompt shows the

@@ -244,8 +244,10 @@ against upstream `a1b6e6c` on 2026-10-21.)
   `c6fc1bf`.) Carlos's distillation (2026-10-22): there are two
   candidate mechanisms and **no reason to do both** —
   - **Ask `Wile::CommandVersion`.** An accessor the scripts call
-    for their floors. Grounding caveat, verified: the scripts'
-    `require_relative '../lib/wile'` only *registers* the autoloads
+    for their floors. Grounding caveat, verified: the scripts no
+    longer require `lib/wile` at all (since `7377d25` they read
+    `.version` directly for `--version`), and requiring it would
+    only *register* the autoloads anyway
     (`Wile.autoloads` runs in `Run#initialize`), so a script or
     test needs a direct
     `require_relative '../lib/wile/autoloads/command_version'`.
