@@ -93,24 +93,41 @@ earns a notice, not a failure.
   version genuinely matters is `nvim`, and it is not here —
   see below.
 
-Exit codes: 64 usage, 69 Linux/utilities gate and required
-command unavailable at the end, 71 an apt command failed,
-declining an optional-only install still ends 0. See
+Exit codes: 64 usage, 69 Linux gate or a required command
+unavailable at the end, 71 an apt command failed, and an
+optional-only miss ends 0. Missing utilities are no longer
+fatal by themselves — see the gate-ordering fix below. See
 [[Exit Codes|Exit-Codes]].
 
-## Known issue: the utilities gate runs too early
+## The utilities gate ordering (fixed 2026-10-23)
 
-`verify_utilities!` (Linux, `apt-get`, and `sudo` present) runs
-in `initialize`, *before* the script checks what is missing.
-On a machine that already has all three commands but no
-`apt-get` in reach, the script exits 69 even though there is
-nothing to install — it pronounces the system not viable
-without checking whether there is any work to do (verified in
-review: all-present on a dpkg-free `PATH` exits 69). **Confirmed
-by Carlos (2026-10-23)** — "it's possible the existing system is
-just fine." The fix is to move the utilities check onto the
-install path, called only when the missing list is non-empty.
-Fix pending implementation.
+As first landed, `verify_utilities!` ran in `initialize`,
+*before* the script checked what was missing: a machine with
+all three commands present but no `apt-get` in reach exited 69
+even though there was nothing to install — the script
+pronounced the system not viable without checking whether
+there was any work to do. **Confirmed by Carlos (2026-10-23)**
+— "it's possible the existing system is just fine."
+
+Fixed upstream (`623dcca` + `196e6c9`, 2026-10-23): the script
+now checks the commands first (`system_commands_check?`), and
+an all-present system goes straight to the success line — the
+utilities are never consulted. When something *is* missing and
+the utilities are absent, `verify_utilities!` warns and falls
+through to the end-state classification instead of failing on
+its own: a missing required command still exits 69, an
+optional-only miss exits `EX_OK` with its notice. Verified in
+review across all paths (all-present with no `apt-get` in
+`PATH` now exits 0; required missing with no utilities, 69;
+declines, apt failure → 71, and install-but-still-missing → 69
+all unchanged).
+
+One cosmetic residue, noted in review: on the no-utilities
+path the run exits from inside `verify_utilities!`, so the
+optional-only case ends `EX_OK` without printing the final
+"setup complete" line (the decline path does print it), and
+its warning is worded "Error:" on what may be a successful
+run. Cosmetic only; the exit codes are as designed.
 
 ## nvim gets its own script
 
@@ -179,4 +196,4 @@ rubocop clean. All six review findings were dispositioned by
 Carlos on 2026-10-23, as recorded above: `nvim` split out, tmux
 optional, probe-against-floors deferred, root guard
 unnecessary, decline-of-required exits 69 — and the utilities
-gate ordering confirmed as the one fix outstanding.
+gate ordering confirmed, then fixed the same day (see above).
