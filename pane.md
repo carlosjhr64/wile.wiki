@@ -19,17 +19,17 @@ assigned to that number:
 
 | Pane | Display |
 |---|---|
-| 0 | `# Git Diff:` — the working-tree diff, coloured by `colora` |
+| 0 | `# Git Diff:` — the working-tree diff, coloured by [[colora]] |
 | 1 | `# Git Status:` — `git status` |
 | 2 | `# Lexicon:` — `wile lexicon --check` |
 | 3 | `# Dictionary:` — `wile dictionary --check` |
 | 4 | `# Rubocop:` — `rubocop bin lib` |
 | 5 | *(no assignment)* |
 | 6 | `wile todo` — the project's TODO items |
-| 7 | `ncal -B 1 -A 1` — last month, this month, next month |
+| 7 | [[ncal]] `-B 1 -A 1` — last month, this month, next month |
 | 8 | `wile nvim --list` — the project's file list |
 | 9 | `# Git Log:` — the last 7 commits, `--oneline --name-only` |
-| 10 | `agy -c` — the Antigravity CLI, continued |
+| 10 | [[agy]] `-c` — the Antigravity CLI, continued |
 | any other | `#<n>` alone |
 
 Headings print in blue (via the `colorize` gem). Pane 9's log gets

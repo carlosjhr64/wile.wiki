@@ -34,6 +34,9 @@
 - Featured Commands
   - [[pane]]
   - [[panes]]
+  - [[colora]]
+  - [[ncal]]
+  - [[agy]]
 - Bootstrapping Scripts
   - [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]]
   - [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]]
