@@ -197,7 +197,11 @@ against upstream `a1b6e6c` on 2026-10-21.)
   the apt system commands no earlier phase installs —
   `colordiff` required, `tmux`/`ncal` optional; it took README's
   `# TODO more bootstraping to be determined` slot; `nvim` was
-  split into its own future script) →
+  split out by ruling) →
+  `bootstrap_install_neovim` (done — landed `bfa284c`,
+  2026-10-23, [[bootstrap_install_neovim|Bootstrap-Install-Neovim]]:
+  latest stable Neovim release into `~/.local`, SHA256 digest
+  check added in `7036337`) →
   `wile install`.
 - **`bootstrap_ruby_gems` review residue — end verification landed
   (2026-10-22).** The landing review's open finding closed in

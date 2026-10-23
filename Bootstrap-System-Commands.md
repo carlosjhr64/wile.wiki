@@ -143,10 +143,12 @@ in this script. It is the one command whose version genuinely
 worries — pre-1.0, with breaking changes between releases —
 and apt cannot reach the ≥ 0.12 floor anyway (Debian 12 ships
 neovim 0.7.2, Ubuntu 24.04 ships 0.9.5); it must come from the
-upstream Neovim repo. A separate `bootstrap_nvim`-style script
-(name TBD) is the follow-on item. Keeping this script apt-only
-is also what keeps it simple: no command→package name mapping
-(apt's package is `neovim`), no second install route.
+upstream Neovim repo. The follow-on landed the same day as
+[[bootstrap_install_neovim|Bootstrap-Install-Neovim]], which
+installs the latest stable release into `~/.local` with a
+SHA256 digest check. Keeping this script apt-only is also
+what keeps it simple: no command→package name mapping (apt's
+package is `neovim`), no second install route.
 
 ## Out of scope, deliberately
 

@@ -55,7 +55,7 @@ red `-` really costs you.
 | `ruby`, `gem`, `irb` | The Ruby toolchain (Wile targets Ruby 4.0) | Everything | Via `rbenv` (below) |
 | `rbenv` | Ruby version manager | Installing/managing the toolchain | `sudo apt install rbenv`, or from GitHub |
 | `git` | Version control | `build`, `publish`, `compare`, `update`, … | `sudo apt install git` |
-| `nvim` | Neovim editor | `wile nvim` exec's it with the matching files (`nvim.rb:21`) | `sudo apt install neovim` |
+| `nvim` | Neovim editor | `wile nvim` exec's it with the matching files (`nvim.rb:21`) | Via [[bootstrap_install_neovim|Bootstrap-Install-Neovim]] — apt's `neovim` (0.7.2/0.9.5) is below the 0.12 floor |
 | `bash`, `cat`, `clear`, `diff`, `egrep`, `grep`, `head`, `ls`, `md5sum`, `sort`, `tr`, `tput`, `which` | Base system utilities | Various tasks and refinements (`dependencies.rb:99` shells out to `which`) | Present on any reasonable Linux install (`coreutils`, `diffutils`, `grep`, `ncurses-bin`, `debianutils`) |
 | `man` | Manual pages (probed by year, not version) | Help-adjacent checks | `sudo apt install man-db` |
 
