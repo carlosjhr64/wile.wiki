@@ -49,3 +49,4 @@
   - [[Exit Codes|Exit-Codes]]
   - [[Wile Sysexits|Wile-Sysexits]]
   - [[Markdown (GitHub)|Markdown-GitHub]]
+  - [[DRY and SRP|DRY-and-SRP]]
