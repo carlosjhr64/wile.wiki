@@ -79,14 +79,20 @@ project gets them transitively via `gem 'wile'`. (An earlier version of
 this page called this an undeclared-deps gap; that was wrong and has
 been corrected.)
 
-### Workstation inventory — checked, never invoked
+### In the registry, not invoked by Wile
 
 A red `-` here costs you nothing unless you personally use the tool. These
-appear only in the `COMMAND_VERSION` check table itself — no code under
-`lib/`, `bin/`, `.bin/`, or `cache/` ever runs them. Five of them (`GET`,
-`ripper-tags`, `stree`, `todo.sh`, `xdg-open`) are
-review-flagged as candidates for removal from the check; `kill` is in the
-same boat (only `:man`-probed, never invoked).
+appear only in the `COMMAND_VERSION` table itself — no code under
+`lib/`, `bin/`, `.bin/`, or `cache/` ever runs them. That does *not* make
+them vestigial: `COMMAND_VERSION` is a version-probe registry serving
+every project Wile helps maintain, not just Wile's own requirements —
+`GET`, for instance, was added while Carlos was working on a project
+that uses it (its probe, `'GET -v 2>&1'`, redirects stderr because
+`GET` writes its version banner there). `wile requirements` iterating
+the whole registry is a known semantic drift, noted and deferred on
+2026-10-22 — no registry/requirements split is designed yet. See
+[[Technical Debt|Technical-Debt]]. (`kill` is a base-system command,
+only `:man`-probed, never invoked.)
 
 | Command | What it is | Install |
 |---|---|---|

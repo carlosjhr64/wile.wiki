@@ -16,6 +16,17 @@ file (plus extensionless ruby-shebang executables). Fails the suite on any
 offense. This is why Wile projects stay rubocop-clean: the test fails
 otherwise.
 
+## tc_reek
+
+`reek --no-progress --config .reek.yml` over every git-tracked `.rb`
+file (excluding `cache/`). Added 2026-10-22 (`7e906da`; template twin
+`cache/test/tc_reek` in `5e3dd73`), mirroring `tc_rubocop`'s shape.
+The `.rb`-only scope is deliberate: reek 6.6.0 recognizes only `.rb`
+files (a hardcoded extension check — no shebang detection, no config
+option), so extensionless scripts are silently skipped, and Carlos
+ruled the refactoring reek would demand on them not worth it. See
+[[Technical Debt|Technical-Debt]] (L8, closed).
+
 ## tc_ruby_syntax
 
 `ruby -c` over every git-tracked Ruby file. Catches syntax errors before
