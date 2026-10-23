@@ -43,7 +43,7 @@
   - [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]]
   - [[bootstrap_fish|Bootstrap-Fish]]
   - [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]]
-  - [[bootstrap_linux|Bootstrap-Linux]]
+  - [[bootstrap_system_commands|Bootstrap-System-Commands]]
 - [[Technical Debt|Technical-Debt]]
 - References
   - [[Exit Codes|Exit-Codes]]

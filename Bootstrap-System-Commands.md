@@ -1,0 +1,182 @@
+# bootstrap_system_commands
+
+Phase 5 of the fresh-machine install story: the system commands
+Wile's workflow shells out to that no earlier phase installs —
+the apt-provided tools, installed with `apt-get`.
+
+**Status: landed** — upstream `6d225ba` (2026-10-23, with the
+0.0.261023 version bump). This page began as the design spec
+drafted 2026-10-21 under the working name `bin/bootstrap_linux`
+(page: `Bootstrap-Linux.md`); Carlos renamed the script
+`bin/bootstrap_system_commands` on 2026-10-23 — the siblings are
+named for what they provision, and "system commands" is
+`wile requirements`' own vocabulary. The page was renamed and
+rewritten the same day to record the landed script and its
+review. The script takes the reserved slot in README's INSTALL
+block, between `./bin/bootstrap_fisher_plugins` and
+`wile install`.
+
+## Why it exists
+
+With [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] (Ruby),
+[[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] (gems),
+[[bootstrap_fish|Bootstrap-Fish]] (the shell), and
+[[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]] (the plugins)
+landed, three system commands that Wile or the template's pane
+scripts actually invoke were still covered by no phase:
+
+| Command | Tier | Invoked by | `wile requirements` expects |
+|---|---|---|---|
+| `colordiff` | **required** | `wile dictionary`, `wile lexicon`, `wile compare`; the template's `tc_dictionary`/`tc_lexicon` | ≥ 3.8 |
+| `tmux` | optional | `.bin/pane`, `.bin/panes` (and their `cache/` copies) | ≥ 3.3 |
+| `ncal` | optional | `.bin/pane` (the calendar pane) | man-page year ≥ 2019 |
+
+(Expected versions are the `CommandVersion::COMMAND_VERSION`
+entries, `lib/wile/autoloads/command_version.rb`. Note `ncal`'s
+probe is the `:man` kind — it reads the year off the man page, so
+there is no `ncal --version` number to compare.)
+
+The tiers are Carlos's ruling (2026-10-23). `colordiff` is
+required because Wile's own tasks and tests shell out to it.
+`tmux` is just optional: nothing in Wile itself invokes it —
+only the `.bin/pane` workflow presumes it — and `ncal` is
+optional on the same pane-only logic. A missing optional command
+earns a notice, not a failure.
+
+## The landed script
+
+- **Form:** a Ruby script in the family idiom (HelpParser CLI,
+  unknown arguments exit 64, confirm prompt defaults to No,
+  `which`-based presence checks). Its position in the sequence
+  guarantees Ruby and `help_parser` are already present — the
+  constraint that forced
+  [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] to be bash does
+  not apply to the last phase.
+- **A Linux gate is correct here** — the mirror image of the
+  no-Linux-gate decisions for the gems and fisher phases. This
+  script's install work is apt work on a Debian-family Linux, so
+  it gates on Linux. For users on other Linux systems the table
+  above is the *what*; translating it to their package manager
+  is theirs (Wile supports the methods its author's system
+  runs — `apt-get`).
+- **No project-root guard — ruled unnecessary (Carlos,
+  2026-10-23).** The original spec asked for one from day one;
+  the landed script has none, and needs none: it installs system
+  commands and never touches the project tree. A script gates
+  only on what it needs to do its job — the same disposition as
+  the fisher plugins script.
+- **Install only what's missing.** Presence is checked per
+  command; if any are missing, one confirm prompt names them,
+  then a single `sudo apt-get update` and one targeted
+  `sudo apt-get install -y` of the missing set (for these three,
+  command name and package name coincide). Commands already
+  present are reported and left alone — no upgrade sweep; the
+  system's apt state belongs to the user. A failed update or
+  install aborts with exit 71.
+- **End verification re-checks presence.** A required command
+  still missing at the end fails with exit 69
+  (`EX_UNAVAILABLE`); an optional one prints a notice and the
+  script still succeeds. This makes declining the install of a
+  required command exit 69 rather than the family's
+  decline-exits-1 — **ruled correct by Carlos (2026-10-23):**
+  the declined install means a missing `colordiff`, the script
+  classifies by end state (required prerequisite unavailable),
+  and `EX_UNAVAILABLE` is the more specific error.
+- **Presence-only, no version floors.** The script checks that
+  the commands exist, not their versions. Probing against the
+  requirements floors is **deferred (Carlos, 2026-10-23)** until
+  the single-sourcing work is taken up — where the floors live
+  is exactly what that design decides (see
+  [[Technical Debt|Technical-Debt]], "Single-source the version
+  floors"). For the apt three, presence plus a current distro
+  is a reasonable stand-in meanwhile; the one command whose
+  version genuinely matters is `nvim`, and it is not here —
+  see below.
+
+Exit codes: 64 usage, 69 Linux/utilities gate and required
+command unavailable at the end, 71 an apt command failed,
+declining an optional-only install still ends 0. See
+[[Exit Codes|Exit-Codes]].
+
+## Known issue: the utilities gate runs too early
+
+`verify_utilities!` (Linux, `apt-get`, and `sudo` present) runs
+in `initialize`, *before* the script checks what is missing.
+On a machine that already has all three commands but no
+`apt-get` in reach, the script exits 69 even though there is
+nothing to install — it pronounces the system not viable
+without checking whether there is any work to do (verified in
+review: all-present on a dpkg-free `PATH` exits 69). **Confirmed
+by Carlos (2026-10-23)** — "it's possible the existing system is
+just fine." The fix is to move the utilities check onto the
+install path, called only when the missing list is non-empty.
+Fix pending implementation.
+
+## nvim gets its own script
+
+The original spec covered four commands; the fourth, `nvim`,
+was split out by Carlos's ruling (2026-10-23): the `nvim`
+install is **not an `apt-get` install**, so it does not belong
+in this script. It is the one command whose version genuinely
+worries — pre-1.0, with breaking changes between releases —
+and apt cannot reach the ≥ 0.12 floor anyway (Debian 12 ships
+neovim 0.7.2, Ubuntu 24.04 ships 0.9.5); it must come from the
+upstream Neovim repo. A separate `bootstrap_nvim`-style script
+(name TBD) is the follow-on item. Keeping this script apt-only
+is also what keeps it simple: no command→package name mapping
+(apt's package is `neovim`), no second install route.
+
+## Out of scope, deliberately
+
+- **The base system.** The remaining requirements rows — `bash`,
+  `cat`, `clear`, `diff`, `egrep`, `grep`, `head`, `kill`, `ls`,
+  `man`, `md5sum`, `sort`, `tput`, `tr`, `which` — are coreutils,
+  grep, diffutils, man-db, ncurses, and friends: what any
+  sensible Linux already has. This phase assumes them, the same
+  assumption [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] makes;
+  if one is genuinely missing, `wile requirements` shows it and
+  the distro's base install is the fix, not this script.
+- **The registry-only rows.** `COMMAND_VERSION` is a
+  version-probe registry serving every project Wile helps
+  maintain, not just Wile's own requirements (Carlos's
+  reframing, 2026-10-22 — see [[Technical Debt|Technical-Debt]]).
+  Rows like `GET`, `ripper-tags`, `stree`, `todo.sh`, and
+  `xdg-open` are never invoked by Wile or its template; they
+  belong to other projects. This script installs only what Wile
+  and the template actually invoke — it does not install things
+  just to turn rows green.
+
+## The tmuxinator gap (open decision)
+
+Noted by Carlos, 2026-10-21: the `tmuxinator` gem was missed by
+the gems phase — and the miss is structural. Its only occurrence
+in the entire repo is the requirements probe itself
+(`command_version.rb:42`); it is in neither the `Gemfile` nor
+`wile.gemspec`, so the bundle-driven
+[[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] can never install it.
+Two possible homes, undecided:
+
+- **In the gems phase:** `bootstrap_ruby_gems` gains a post-bundle
+  `gem install tmuxinator` step (confirm-gated like the rest).
+  Turns the row green on a fresh machine.
+- **Deferred until it has something to run:** nothing in Wile
+  invokes `tmuxinator`, and there is still no tmuxinator
+  configuration for it to run — installing the gem alone delivers
+  nothing functional. On this view the install belongs with the
+  missing-configuration work (see
+  [[Technical Debt|Technical-Debt]], "The tmuxinator configuration
+  is missing"), landing when the config does.
+
+## Review
+
+Fluffy reviewed the landed script and verified it by execution
+in sandbox `PATH`s (fake `apt-get`/`sudo`): all present → exit 0
+with no prompt; accept → exactly one `apt-get update` and one
+targeted install, exit 0; required missing + decline → 69, no
+success line; optional missing + decline → notice and success.
+`--help`/`--version` exit 0, unknown argument 64; syntax and
+rubocop clean. All six review findings were dispositioned by
+Carlos on 2026-10-23, as recorded above: `nvim` split out, tmux
+optional, probe-against-floors deferred, root guard
+unnecessary, decline-of-required exits 69 — and the utilities
+gate ordering confirmed as the one fix outstanding.

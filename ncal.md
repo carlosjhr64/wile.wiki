@@ -31,7 +31,9 @@ $ sudo apt install ncal
 `ncal` has no `--version` worth probing, so `wile requirements`
 checks it the `:man` way — the year read off its man page, floor
 `2019` (`command_version.rb:30`); the gemspec carries the same
-floor as the requirement `ncal: 2019`. It is one of the four
-system tools the planned [[bootstrap_linux|Bootstrap-Linux]] phase
-will install, since no earlier bootstrap phase covers it. See
+floor as the requirement `ncal: 2019`. It is one of the three
+system commands
+[[bootstrap_system_commands|Bootstrap-System-Commands]] installs
+(landed 2026-10-23; `ncal` is in its optional tier), since no
+earlier bootstrap phase covers it. See
 [[wile requirements|wile-requirements]].

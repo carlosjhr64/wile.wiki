@@ -129,7 +129,7 @@ decides what gets picked up; the standing labels say where an item stands:
   `bootstrap_ruby_gems`' bundle step cannot reach it. Where its
   install belongs (a post-bundle step in the gems phase, or deferred
   until the config lands) is an open decision, recorded on
-  [[bootstrap_linux|Bootstrap-Linux]].
+  [[bootstrap_system_commands|Bootstrap-System-Commands]].
 - **Gemspec propagation — landed (2026-10-22).** Upstream `381192b`
   added `colora`, `ostruct`, and `reek` to the Gemfile via the
   `# Also:` convention (see [[wile gemfile|wile-gemfile]]); Carlos's
@@ -152,7 +152,7 @@ See [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]],
 [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]],
 [[bootstrap_fish|Bootstrap-Fish]],
 [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]], and
-[[bootstrap_linux|Bootstrap-Linux]], and the tracked goal,
+[[bootstrap_system_commands|Bootstrap-System-Commands]], and the tracked goal,
 "Wile install documentation overhaul". (This section re-verified
 against upstream `a1b6e6c` on 2026-10-21.)
 
@@ -192,10 +192,12 @@ against upstream `a1b6e6c` on 2026-10-21.)
   landed `a1b6e6c`, 2026-10-21) →
   `bootstrap_fish` (done) → `bootstrap_fisher_plugins` (done —
   landed `6e608b8`, 2026-10-21) →
-  `bootstrap_linux` (**planned** — spec drafted 2026-10-21 on
-  [[bootstrap_linux|Bootstrap-Linux]]: the system tools no earlier
-  phase installs — `tmux`, `ncal`, `nvim`, `colordiff`; it takes
-  README's `# TODO more bootstraping to be determined` slot) →
+  `bootstrap_system_commands` (done — landed `6d225ba`,
+  2026-10-23, [[bootstrap_system_commands|Bootstrap-System-Commands]]:
+  the apt system commands no earlier phase installs —
+  `colordiff` required, `tmux`/`ncal` optional; it took README's
+  `# TODO more bootstraping to be determined` slot; `nvim` was
+  split into its own future script) →
   `wile install`.
 - **`bootstrap_ruby_gems` review residue — end verification landed
   (2026-10-22).** The landing review's open finding closed in
