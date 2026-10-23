@@ -122,12 +122,17 @@ review across all paths (all-present with no `apt-get` in
 declines, apt failure → 71, and install-but-still-missing → 69
 all unchanged).
 
-One cosmetic residue, noted in review: on the no-utilities
-path the run exits from inside `verify_utilities!`, so the
-optional-only case ends `EX_OK` without printing the final
-"setup complete" line (the decline path does print it), and
-its warning is worded "Error:" on what may be a successful
-run. Cosmetic only; the exit codes are as designed.
+One cosmetic residue was noted in review — on the
+no-utilities path the run exited from inside
+`verify_utilities!`, so the optional-only case ended `EX_OK`
+without printing the final success line — and addressed the
+same day (`a461e94`): `verify_utilities!` became the predicate
+`utilities_check?` with no buried exit, control returns to
+`initialize`, and the verdict line (now "System commands
+setup OK.") prints on every successful path. Verified across
+all paths; exit codes unchanged. The utilities warning itself
+is still worded "Error:", now followed by the explicit OK
+verdict on the paths that earn it.
 
 ## nvim gets its own script
 
