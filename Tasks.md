@@ -80,7 +80,7 @@ The bootstrap scripts come first because `bin/wile` does
 `require 'wile'` (via `help_parser` and the bundled gems) before the
 gem exists — on a fresh machine there is no plain `./bin/wile` until
 the gems phase has run. In Carlos's own environment the `cd` above
-is a `goto wile`: `pkg-goto` + `theme-local` source the project's
+is a [[goto]] `wile`: `pkg-goto` + `theme-local` source the project's
 `.config/fish` on arrival, putting `bin`/`.bin` on the path and `lib`
 on `RUBYLIB`, so bare `wile` resolves even pre-install. The final
 plain `wile install` still gates on a clean tree and a recently

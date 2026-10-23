@@ -37,6 +37,7 @@
   - [[colora]]
   - [[ncal]]
   - [[agy]]
+  - [[goto]]
 - Bootstrapping Scripts
   - [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]]
   - [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]]

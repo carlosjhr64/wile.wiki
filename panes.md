@@ -34,7 +34,7 @@ or a test suite never has keystrokes typed into it; only panes
 sitting at a fish prompt receive the command. Panes that don't
 qualify are skipped silently.
 
-The typical flow: arrive in a project (`goto <project>`, whose
+The typical flow: arrive in a project ([[goto]] `<project>`, whose
 greeting hook sets up the per-project environment), then run bare
 `panes`. Every idle pane fills with its assigned dashboard — git
 diff, status, lexicon and dictionary checks, rubocop, todos,
