@@ -31,6 +31,9 @@
   - [[wile update|wile-update]]
 - [[Template Files|Template-Files]]
 - [[Project Tests|Project-Tests]]
+- Featured Commands
+  - [[pane]]
+  - [[panes]]
 - Bootstrapping Scripts
   - [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]]
   - [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]]
