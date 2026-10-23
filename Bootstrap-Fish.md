@@ -3,7 +3,8 @@
 Phase 3 of the fresh-machine install story: a standalone Ruby script
 (`bin/bootstrap_fish`) that sets up the fish shell layer — fish >= 4.0,
 rbenv initialization inside fish, and fish as the default login shell.
-Steps that change the system ask first. Current as of upstream `975069e`.
+Steps that change the system ask first. Current as of upstream `17d5c42`
+(2026-10-22).
 
 It is *not* a `wile` task. It is written in Ruby, which is why it runs
 third: [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] guarantees the Ruby,
@@ -53,7 +54,10 @@ until both earlier phases have run.
    `status --is-interactive; and ~/.rbenv/bin/rbenv init - --no-rehash fish | source`
    to `~/.config/fish/config.fish` (creating the directory if needed),
    confirm first (declining aborts with exit 1, since 2026-10-22;
-   it previously skipped the step and carried on). Idempotent: if
+   it previously skipped the step and carried on). Since `17d5c42`
+   the decline path first prints the manual instructions — the exact
+   init line, the config path, and to re-run the script afterwards —
+   so aborting doesn't leave the user guessing. Idempotent: if
    the file already mentions `rbenv init`, it reports that and skips.
 4. **Offers fish as the default shell.** If `$SHELL` isn't the fish
    path, it offers `chsh -s <fish>` (declining just skips the step);
@@ -70,13 +74,14 @@ until both earlier phases have run.
   candidate exists.
 - This script deliberately does **not** install fisher or the plugins
   (`carlosjhr64/pkg-goto`, `carlosjhr64/theme-local`). That's the next
-  phase, `bootstrap_fisher_plugins`, still TODO in README's INSTALL
-  block. The script was renamed from `bootstrap_fish_and_plugins` when
-  the phases were split — one script per layer, and the name says what
-  the script does today.
+  phase, `bootstrap_fisher_plugins`. The script was renamed from
+  `bootstrap_fish_and_plugins` when the phases were split — one script
+  per layer, and the name says what the script does today.
 
 ## Known residue
 
-- A fresh `config.fish` starts with a blank line: the append writes a
-  leading newline before the `# RbEnv` header even when the file is
-  new. Cosmetic only.
+- None open. The last nit — a fresh `config.fish` starting with a
+  blank line, because the append wrote a separator newline even into
+  an empty file — was closed in `17d5c42` (2026-10-22): the separator
+  is now written only when the file is non-empty, so a fresh file
+  starts directly with the `# RbEnv` header.

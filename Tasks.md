@@ -17,8 +17,11 @@ name, and calls the matching task method (`lib/wile.rb:29-35`).
   from `wile help <task>`.
 - **Argument validation**: each task declares a `Usage` contract
   (`lib/wile/usage.rb`). Bad args raise `UsageError`.
-- **Exit codes** (`lib/wile.rb:49-69`, sysexits): `64` bad usage, `1` runtime
-  error, `70` internal software error (backtrace to stderr).
+- **Exit codes** (`lib/wile.rb`, `handle_error`, sysexits): `64` bad usage,
+  `1` runtime error, `70` internal software error (backtrace to stderr).
+  The `Wile::Sysexits` constants exist (landed `f9377a3`), but
+  `handle_error` still emits the literals — converting `wile` itself is
+  the open half of [[Wile Sysexits|Wile-Sysexits]].
 - **Known debt**: piping into a closing reader (`wile compare | head -5`)
   raises `EPIPE` and exits `70` with a backtrace, and `UsageError`
   construction can mask the real error — these and all other open review
@@ -58,11 +61,27 @@ name, and calls the matching task method (`lib/wile.rb:29-35`).
 
 ## First run
 
-Wile is not on RubyGems. The README install flow (`git clone` then
-`wile install`) does not work as written: `bin/wile` does `require 'wile'`
-before the gem exists. From the clone, run:
+Wile is not on RubyGems, and it runs only on Linux. The README's
+INSTALL block is the flow: clone, run the bootstrap chain (one gated
+script per layer — Ruby, gems, fish, fisher plugins), then install:
 
 ```console
+$ git clone https://github.com/carlosjhr64/wile.git
 $ cd wile
-$ ruby -Ilib bin/wile install
+$ ./bin/bootstrap_ruby_rbenv
+$ ./bin/bootstrap_ruby_gems
+$ ./bin/bootstrap_fish
+$ ./bin/bootstrap_fisher_plugins
+$ # TODO more bootstraping to be determined
+$ wile install
 ```
+
+The bootstrap scripts come first because `bin/wile` does
+`require 'wile'` (via `help_parser` and the bundled gems) before the
+gem exists — on a fresh machine there is no plain `./bin/wile` until
+the gems phase has run. In Carlos's own environment the `cd` above
+is a `goto wile`: `pkg-goto` + `theme-local` source the project's
+`.config/fish` on arrival, putting `bin`/`.bin` on the path and `lib`
+on `RUBYLIB`, so bare `wile` resolves even pre-install. The final
+plain `wile install` still gates on a clean tree and a recently
+touched gemspec — see [[Technical Debt|Technical-Debt]].

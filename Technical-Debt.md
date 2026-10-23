@@ -3,7 +3,9 @@
 Known technical debt in Wile, recorded here as **possible TODOs** — not
 commitments, and not decisions. Each item was found in review (full report:
 2026-10-18, re-verified against upstream `0db7b62` on 2026-10-20) or in the
-install-story work that followed, and is listed so it isn't lost. Carlos
+install-story work that followed, and is listed so it isn't lost. Items
+closed since are marked as such in place (this page was reconciled against
+upstream `697a4da` on 2026-10-23). Carlos
 decides what gets picked up; the standing labels say where an item stands:
 
 - **Deferred** — Carlos has seen it and put it off on purpose.
@@ -58,9 +60,13 @@ decides what gets picked up; the standing labels say where an item stands:
 
 - **L7.** `tput cols` in `Array#display` prints `$TERM` errors when
   `TERM` is unset. It degrades gracefully, so this is noise, not a crash.
-- **L8.** Reek reported 7 warnings (`compare.rb`, four in `tc.rb`,
-  `cache.rb`, `gem_utils.rb`) at review time; line numbers have shifted
-  since, so re-run Reek before picking any of these up.
+- **L8 — Closed (2026-10-22).** The 7 reek warnings reported at review
+  time were suppressed in `fdd506c`, and `test/tc_reek` (upstream
+  `7e906da`, template twin `cache/test/tc_reek` in `5e3dd73`) now runs
+  reek over tracked `.rb` files as part of `wile test`. The `.rb`-only
+  scope is deliberate (Carlos, 2026-10-22): reek 6.6.0 recognizes only
+  `.rb` files, and the refactoring it would demand on the extensionless
+  files isn't worth it.
 - **L10.** `OrderOptimizer#optimize` mutates the class at runtime via a
   `OrderSwap` include — `lib/wile/autoloads/order_optimizer.rb:37`.
   Works, but it makes the code harder to reason about than a plain
@@ -87,10 +93,12 @@ decides what gets picked up; the standing labels say where an item stands:
 
 ## Release and template
 
-- **L5.** Stale gemspec date: `wile.gemspec:8` still reads
-  `s.date = '2026-04-18'` (verified 2026-10-20); `wile bump` did not
-  refresh it. Possible TODO: have `bump` (or `update`) stamp the date
-  alongside the version. See [[wile bump|wile-bump]].
+- **L5 — Closed (2026-10-22).** The gemspec date, stale at
+  `2026-04-18` when this was filed, is stamped by the gemspec
+  generator (`gemspec.rb` writes `s.date` from the project info);
+  Carlos's `wile update` pass in `63a9757` brought `wile.gemspec:8`
+  to `2026-10-22`, current with the release it ships in. See
+  [[wile bump|wile-bump]].
 - **L6.** Template drift: `cache/test/tc_lib_tests` exists in the
   template but not in Wile's own `test/`, excluded via `.wileignore`
   (`test/tc_lib_tests`). Deliberate today; listed so the divergence is
@@ -122,13 +130,12 @@ decides what gets picked up; the standing labels say where an item stands:
   install belongs (a post-bundle step in the gems phase, or deferred
   until the config lands) is an open decision, recorded on
   [[bootstrap_linux|Bootstrap-Linux]].
-- **Gemspec propagation pending.** Upstream `381192b` added `colora`,
-  `ostruct`, and `reek` to the Gemfile — they were missing; the
-  command-only cases are what the `# Also:` convention exists for (see
-  [[wile gemfile|wile-gemfile]]). But `wile.gemspec` doesn't list them
-  as runtime dependencies yet: they land on the next `wile update`,
-  with versions scraped from the locally installed gems. Marked a
-  TODO by Carlos on 2026-10-21.
+- **Gemspec propagation — landed (2026-10-22).** Upstream `381192b`
+  added `colora`, `ostruct`, and `reek` to the Gemfile via the
+  `# Also:` convention (see [[wile gemfile|wile-gemfile]]); Carlos's
+  `wile update` in `63a9757` propagated them into `wile.gemspec` as
+  runtime dependencies, with versions scraped from the locally
+  installed gems. Closed.
 - **Possibly vestigial `ostruct` require.** `test/test_module.rb` (and
   its `cache/` copy) does `require 'ostruct'`, but nothing in the repo
   references `OpenStruct` (verified 2026-10-21). The Gemfile entry is
@@ -174,10 +181,11 @@ against upstream `a1b6e6c` on 2026-10-21.)
 - **Known residue (bootstrap flags).** A recognized flag anywhere wins
   first, so `--help --bogus` exits 0 instead of reporting the unknown
   argument. Kept as-is when the bad-usage check (`4ac9c21`) landed.
-- **Wording nit (bootstrap packages).** The `REQUIRED_PACKAGES` prompt
-  calls all 12 entries "packages required to compile Ruby", but `git`
-  is a requirement of the script itself (its clone/pull steps), not of
-  compiling Ruby.
+- **Wording nit (bootstrap packages) — Closed (2026-10-22).** Carlos
+  ruled to broaden the wording and keep the single list (it is
+  dissonant to read that one needs `git` to compile Ruby): `bff6984`
+  changed the missing-packages line to "Missing required packages: …",
+  and `697a4da` broadened the no-dpkg fallback Notice the same way.
 - **The bootstrap phases are mid-flight.** The per-layer sequence is
   settled, and README's INSTALL block shows it:
   `bootstrap_ruby_rbenv` (done) → `bootstrap_ruby_gems` (done —
@@ -189,12 +197,17 @@ against upstream `a1b6e6c` on 2026-10-21.)
   phase installs — `tmux`, `ncal`, `nvim`, `colordiff`; it takes
   README's `# TODO more bootstraping to be determined` slot) →
   `wile install`.
-- **`bootstrap_ruby_gems` review residue (2026-10-21).** One
-  possible TODO remains from the landing review, detailed on
-  [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]]: no end verification
-  that the installed gems actually load (`help_parser` above all).
-  The second finding — `--version` reading `.version` without the
-  project-root gate guarding it — was closed in `3591e3f`.
+- **`bootstrap_ruby_gems` review residue — end verification landed
+  (2026-10-22).** The landing review's open finding closed in
+  `e47fd7e`: `verify_gems!` now runs the resolved Ruby with
+  `-rbundler/setup -rhelp_parser` as a child at the end of the
+  install (after `rbenv rehash`), failing with 69 if the gems don't
+  load. The second finding — `--version` reading `.version` without
+  the project-root gate guarding it — was closed earlier in
+  `3591e3f`. One nit survives, take-or-leave: on the 69 path the
+  child prints Bundler's ~20-line `GemNotFound` backtrace to stderr;
+  `err: File::NULL` on the child call would silence it. Details on
+  [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]].
 - **`bootstrap_fisher_plugins` review — findings closed
   (2026-10-21); one doc drift found and ruled on (2026-10-22).**
   The stdin-redirect finding was fixed in
@@ -212,33 +225,41 @@ against upstream `a1b6e6c` on 2026-10-21.)
   the guard was dropped as unnecessary — the script operates on
   `$HOME`'s fish configuration, not the project tree — and the page
   now says so.
-- **Single-source the version floors (Carlos, 2026-10-21).** The
-  expected-version truth currently lives in
+- **Single-source the version floors — Deferred (Carlos,
+  2026-10-22), best done after a full code review.** The
+  expected-version truth lives in
   `CommandVersion::COMMAND_VERSION` (`command_version.rb` — it
   drives `wile requirements` and, via the OS-requirements scrape,
-  the generated gemspec), but the bootstrap scripts hardcode
-  their own copies: `fish` ≥ 4.0 exists in the table,
-  `bin/bootstrap_fish:25`, and `bin/bootstrap_fisher_plugins:23`;
-  `ruby` ≥ 4.0 in the table and `bootstrap_fisher_plugins:24`;
-  `jorgebucaran/fisher` was ≥ **4.4** in the table vs. **4.4.8**
-  in the script — the disagreement that motivated this TODO,
-  quick-fixed in `c6fc1bf`. The TODO is to make the next drift
-  impossible. Candidate mechanisms, not yet decided:
-  - **Read the table.** `bootstrap_fish` and
-    `bootstrap_fisher_plugins` already `require_relative
-    '../lib/wile'`, so their floors could come from
-    `COMMAND_VERSION` directly (a small `expected(name)`
-    accessor would keep it tidy). The other two scripts can't —
-    and don't need to: `bootstrap_ruby_gems` loads no lib by
-    design and hardcodes nothing (equality against
-    `.ruby-version`), and the bash `bootstrap_ruby_rbenv` gates
-    on `.ruby-version` too, its one `>= 4.0` being prose.
-  - **A self-check test.** Wile's house idiom — "`tc_version`
-    already fails when version strings disagree across files" —
-    extends naturally: a `tc_` that fails when a bootstrap
-    script's floor disagrees with the table. Catches every
-    present and future copy, including prose, without coupling
-    the scripts to the lib.
+  the generated gemspec), but the bootstrap scripts hardcode their
+  own copies: fish ≥ 4.0 in `bin/bootstrap_fish` and
+  `bin/bootstrap_fisher_plugins`, ruby ≥ 4.0 and fisher ≥ 4.4 in
+  `bin/bootstrap_fisher_plugins`. (The fisher 4.4-vs-4.4.8
+  disagreement that motivated this TODO was quick-fixed in
+  `c6fc1bf`.) Carlos's distillation (2026-10-22): there are two
+  candidate mechanisms and **no reason to do both** —
+  - **Ask `Wile::CommandVersion`.** An accessor the scripts call
+    for their floors. Grounding caveat, verified: the scripts'
+    `require_relative '../lib/wile'` only *registers* the autoloads
+    (`Wile.autoloads` runs in `Run#initialize`), so a script or
+    test needs a direct
+    `require_relative '../lib/wile/autoloads/command_version'`.
+  - **A drift test.** A new `test/tc_command_versions` (or an
+    extended `test/tc_version`) that fails when a script's floor
+    disagrees with the table. Note `cache/test/tc_version` is a
+    byte-identical twin — a test change can't touch only `test/`.
+  A third shape Carlos developed afterwards: a `wile` task
+  maintains `data/requirement.tsv` as a *generated* artifact from
+  the `wile dependencies` scrape, `COMMAND_VERSION` is populated
+  from the TSV, and a policy defines how far below the
+  installed/tested version a floor may sit (fish 4.0 needs a pin
+  exception — a feature floor below the tested version). The task
+  must *merge into* the existing TSV, not regenerate it (the
+  scrape only finds commands referenced in Ruby files), and the
+  TSV needs a probe column, including `:fish_plugin` and `:man`
+  probe kinds. Separately: the generated gemspec's
+  `required_ruby_version '>= 4.0'` (`wile.gemspec`, from
+  `gemspec.rb`) comes from a live probe — a drift channel of its
+  own, not a hardcoded copy.
   The `.ruby-version` file is the working exemplar of the idea:
   one file, read by rbenv, the Gemfile (`ruby file:`), and the
   gates alike.
@@ -251,25 +272,33 @@ against upstream `a1b6e6c` on 2026-10-21.)
   `ruby '4.0.7'` pin, once listed here as a blocker, was removed in
   `6cb0684` in favour of `ruby file: '.ruby-version'`.) See
   [[wile install|wile-install]].
-- **Gemspec file list stale — `gem build` broken until regenerated.**
-  `6cb0684` renamed the template `cache/Gemfile.erb` →
-  `cache/Gemfile`, but `wile.gemspec` still lists `cache/Gemfile.erb`,
-  and RubyGems validates the file list: `gem build` fails with
-  `["cache/Gemfile.erb"] are not files`. The list is generated from
-  `git ls-files` by the next `wile update`, which repairs it (and
-  picks up the pending DESCRIPTION and colora/ostruct/reek
-  propagation in the same pass) — but until that update runs,
-  `wile install` cannot build the gem. Verified 2026-10-21.
-- **`wile requirements` doesn't tell a fresh user what to do —
-  Proposal.** Possible TODOs: add an install hint to each
-  `COMMAND_VERSION` entry and show it for missing/red rows; and/or
-  split the table into required vs nice-to-have — today it mixes real
-  dependencies with workstation inventory. The truly vestigial rows
-  (they appear only in the check table and are never invoked) are
-  `GET`, `ripper-tags`, `stree`, `todo.sh`, and `xdg-open`.
-  (`tmuxinator` was on this list until 2026-10-21; it has a purpose —
-  see "The tmuxinator configuration is missing" above.) See
-  [[wile requirements|wile-requirements]].
+- **Gemspec file list stale — fixed (2026-10-22).** `6cb0684`
+  renamed the template `cache/Gemfile.erb` → `cache/Gemfile` while
+  the gemspec still listed the old name, and `gem build` failed on
+  the stale entry. Carlos's `wile update` in `63a9757` regenerated
+  the list (and in the same pass: the agreed DESCRIPTION, the
+  colora/ostruct/reek propagation, and a `.gemignore` entry keeping
+  the bootstrap scripts out of the built gem). Verified the same
+  day: `gem build` succeeds and the gem carries `cache/Gemfile`.
+- **The probe registry vs. `wile requirements` — Noted, deferred
+  (Carlos, 2026-10-22).** `COMMAND_VERSION` is not just Wile's
+  requirements list: its own doc calls it a version-probe registry
+  ("This module knows how to get the version of a command"), and it
+  serves every project Wile helps maintain — Carlos added `GET`
+  (probe `'GET -v 2>&1'`, `command_version.rb:20`) while working on
+  a project that uses it. So registry membership ≠ Wile requirement,
+  and `wile requirements` iterating the *whole* registry is a
+  semantic drift accumulated as Wile evolved across many projects.
+  No registry/requirements-split design work for now. The related
+  proposal stands separately: add an install hint to each entry and
+  show it for missing/red rows, so the report tells a fresh user
+  what to do. See [[wile requirements|wile-requirements]].
+- **The `agy` row is scrape-only.** Since `63a9757` the gemspec
+  declares an `agy: 1.4` requirement, scraped from `.bin/pane`'s
+  `system('agy -c')` — but there is no `COMMAND_VERSION` entry for
+  it, so `wile requirements` never checks it. Add a registry row,
+  or leave it scrape-only; undecided. (The TSV design in the
+  single-sourcing item above would absorb this.)
 
 ## Parked, separate from the bootstrap work
 

@@ -5,7 +5,7 @@ plugins Wile's workflow runs on.
 
 **Status: landed** — upstream `6e608b8` (2026-10-21; the earlier
 `c8d2da1` commit contained only the README change — the script file
-itself was added in the follow-up). Current as of `6e608b8`. This
+itself was added in the follow-up). Current as of `febd6b1` (2026-10-22). This
 page began as the agreed design spec and now records the landed
 script and its review.
 

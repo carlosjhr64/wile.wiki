@@ -4,7 +4,7 @@ Phase 2 of the fresh-machine install story: satisfy the project's gems.
 
 **Status: landed** — upstream `a1b6e6c` (2026-10-21), preceded by
 `3e7ed65` "Bundle update", the lockfile refresh the script itself
-would produce. Current as of `a1b6e6c`. It is a Ruby script,
+would produce. Current as of `e47fd7e` (2026-10-22). It is a Ruby script,
 confirm-gated, and the README's `# TODO` comment on its INSTALL line
 is now stale.
 
@@ -78,14 +78,17 @@ under `bundle exec`.
 
 ## Possible TODOs (review findings, 2026-10-21)
 
-- **No end verification.** The design called for proving, at the end,
-  that the gems the next phases need actually load — `help_parser`
-  above all — following the pattern
-  [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] set with its
-  "Ruby verified" check. The landed script checks each command's
-  exit status but never loads anything, so exit-0 commands that
-  installed the wrong thing (or nothing) would still print
-  "setup complete".
+- **No end verification — landed in `e47fd7e` (2026-10-22).** The
+  design called for proving, at the end, that the gems the next
+  phases need actually load — `help_parser` above all — following
+  the pattern [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] set with
+  its "Ruby verified" check. `verify_gems!` now does exactly that:
+  after `rbenv rehash`, it runs the resolved Ruby with
+  `-rbundler/setup -rhelp_parser` as a child, and any failure exits
+  **69** (`EX_UNAVAILABLE`) instead of printing "setup complete".
+  One nit survives, take-or-leave: on that failure path the child
+  prints Bundler's ~20-line `GemNotFound` backtrace to stderr;
+  `err: File::NULL` on the child call would silence it.
 - **`.version` is read but not guarded — closed in `3591e3f`.**
   `--version` does `File.read('.version')`, but `.version` was
   not one of the project-root files checked in gate 1, so in a

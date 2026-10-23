@@ -42,10 +42,14 @@ there is no `ncal --version` number to compare.)
   [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] makes; if one is
   genuinely missing, `wile requirements` shows it and the distro's
   base install is the fix, not this script.
-- **The vestigial rows.** `GET`, `ripper-tags`, `stree`, `todo.sh`,
-  and `xdg-open` appear only in the check table and are never
-  invoked. This script does not install things just to turn rows
-  green — see [[Technical Debt|Technical-Debt]].
+- **The registry-only rows.** `COMMAND_VERSION` is a version-probe
+  registry serving every project Wile helps maintain, not just
+  Wile's own requirements (Carlos's reframing, 2026-10-22 — see
+  [[Technical Debt|Technical-Debt]]). Rows like `GET`,
+  `ripper-tags`, `stree`, `todo.sh`, and `xdg-open` are never
+  invoked by Wile or its template; they belong to other projects.
+  This script installs only what Wile and the template actually
+  invoke — it does not install things just to turn rows green.
 - **`tmuxinator`** — a Ruby gem, not an apt package, so it does
   not belong to this phase. It has its own gap; see below.
 
@@ -77,15 +81,17 @@ there is no `ncal --version` number to compare.)
   and left alone — no upgrade sweep; the system's apt state
   belongs to the user. Any failure aborts with the step named;
   no success line after a failure.
-- **Version floors come from the requirements table, not new
-  constants.** The script loads the lib like
-  [[bootstrap_fish|Bootstrap-Fish]] and
-  [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]] already
-  do (`require_relative '../lib/wile'`), so the pre-checks and
-  end verification below read `COMMAND_VERSION` directly. This
-  phase should not mint fresh hardcoded copies of the floors —
-  that is the [[Technical Debt|Technical-Debt]] single-sourcing
-  TODO, and this script can simply not add to it.
+- **Version floors may be hardcoded at first.** This spec
+  originally required the floors to come from the requirements
+  table, minting no new constants. Carlos superseded that clause
+  on 2026-10-22: `bootstrap_linux` may be implemented with
+  hardcoded floors, and single-sourcing its floors joins the
+  deferred [[Technical Debt|Technical-Debt]] single-sourcing work
+  (best done after a full code review). One grounding fact for
+  whichever way it lands: the sibling scripts'
+  `require_relative '../lib/wile'` only *registers* the autoloads
+  — reading `COMMAND_VERSION` takes a direct
+  `require_relative '../lib/wile/autoloads/command_version'`.
 - **`nvim` gets the `bootstrap_fish` treatment.** apt cannot
   currently satisfy the ≥ 0.12 floor: Debian 12 (bookworm) ships
   neovim 0.7.2, Ubuntu 24.04 ships 0.9.5. Installing either would

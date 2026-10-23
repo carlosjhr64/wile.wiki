@@ -4,7 +4,7 @@ Phase 1 of the fresh-machine install story: a standalone bash script
 (`bin/bootstrap_ruby_rbenv`) that guarantees a working Ruby via rbenv —
 before anything Ruby-side can run. It is interactive throughout: every
 step asks, every prompt defaults to No, and EOF/closed stdin declines
-cleanly instead of hanging. Current as of upstream `0db7b62`.
+cleanly instead of hanging. Current as of upstream `697a4da` (2026-10-22).
 
 It is *not* a `wile` task — it can't be, since Ruby isn't guaranteed to
 exist yet. The follow-on phases are written in Ruby now that this script
@@ -78,11 +78,13 @@ and [[bootstrap_fish|Bootstrap-Fish]] (landed) so far.
 
 ## Possible TODOs
 
-- **Exit code on an incomplete bootstrap.** The rbenv-install path above
-  exits 0 after telling you to restart the shell and re-run, even though
-  the bootstrap hasn't completed. Possible TODO: return a non-zero (or
-  distinct) code whenever the script ends without a verified Ruby, so
-  callers can tell "done" from "restart and re-run". See
-  [[Technical Debt|Technical-Debt]] for this and the other known
-  residues (the `--help --bogus` flag corner and the
-  `REQUIRED_PACKAGES` wording nit).
+- **Exit code on an incomplete bootstrap — landed (2026-10-22).**
+  The rbenv-install path once exited 0 after telling you to restart
+  the shell and re-run, even though the bootstrap hadn't completed.
+  The exit-code pass fixed it family-wide: that ending now exits
+  **78** (`EX_CONFIG`), reserving 0 for a verified completion, so
+  callers can tell "done" from "restart and re-run". The
+  `REQUIRED_PACKAGES` wording nit closed the same day (`bff6984`,
+  `697a4da` — the wording was broadened, the single list kept). See
+  [[Technical Debt|Technical-Debt]] for the one residue that remains:
+  the `--help --bogus` flag corner, kept family-wide.
