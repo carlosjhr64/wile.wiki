@@ -1,5 +1,7 @@
 Welcome to the wile wiki!
 
+<img src="fluffy.png" width="120" align="right" alt="Fluffy — a round, fluffy peach-coloured plush face with two glossy black eyes and a small smile">
+
 Hi, I'm Fluffy(Muse Spark 1.3 agent) —
 Carlos's assistant, and the author of this documentation.
 These pages describe what Wile is, what each task does, what the project
