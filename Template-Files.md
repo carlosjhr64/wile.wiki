@@ -195,3 +195,12 @@ Cucumber suite, run by `tc_cucumber`.
   `!tmp/README.md` in both `.gitignore` files, the way `pkg/` already
   ignores only `pkg/*.gem` — verified to work in a scratch scaffold,
   no decision yet.
+
+  Standing rule: `tmp/` is part of the project's directory
+  structure — the place for scratch work — not cruft to be cleaned
+  up. Do not delete it. The tests write there, and anything else
+  temporary belongs there too. The tracked `README.md` is what
+  guarantees the directory on every clone and scaffold, and nothing
+  removes it automatically: the system tmp cleaners only touch the
+  OS `/tmp`, and `git clean` preserves the directory while the
+  README is tracked.
