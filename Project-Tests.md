@@ -66,15 +66,22 @@ and diffs against `.lexicon`. New symbols fail the test until accepted via
 
 ## tc_comments
 
-Style rule, Prism-based: a trailing side-comment may not end with one of
-`'"/)\}]`. Such characters at the end of a side comment are flagged with
-file and line number, and the test fails. Full-line comments are exempt.
+Not a style rule — a parsing guard. It fails on side comments ending in
+`' " / ) \ } ]`, because a trailing quote or bracket makes it harder to
+split the comment out from the Ruby code on that line. The boundary stays
+unambiguous when side comments never end in a character that could belong
+to the code's strings or brackets. Full-line comments are exempt.
 
 ## tc_long_chains
 
-Warns — never fails — on lines in `lib/**/*.rb` matching
-`\w+\.\w+\.\w+\.\w+`: four or more chained method calls. A nudge toward
-shorter chains, printed in red but non-blocking.
+Not a style lint — a guard for a `CodeContent` blind spot.
+`CodeContent.ast` line-regexes Prism-translated S-expressions, and
+`invocation` only recognizes a bare send or a `Const.method` receiver, so
+outer calls in a chain are silently lost as dependencies:
+`foo.bar.baz.qux` collapses to only `#foo`, `Foo::Bar.baz.qux` to only
+`Foo::Bar.baz`. Loss already starts at 2 segments, so the 4-segment
+threshold is conservative. Warns — never fails — printed in red but
+non-blocking.
 
 ## tc_cucumber
 
