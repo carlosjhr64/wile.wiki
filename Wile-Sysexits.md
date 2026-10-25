@@ -8,7 +8,7 @@ a row is marked *Keep*; today Wile uses only 0, 1, 64, and 70 (plus 78 inside
 for 1, 64–78 — and the four bootstrap scripts (upstream `2983a35` +
 follow-ups) now classify their exits by cause — 66, 69, 71, and 78
 alongside 0/1/64; see [[Technical Debt|Technical-Debt]]. Extending the scheme
-across `wile` itself remains proposed, not adopted. Companion to `Sysexits.md` (the exhaustive 0–255 reference, also
+across `wile` itself remains proposed, not adopted. **Update 2026-10-25:** Carlos answered the four open questions; his decisions are recorded in *Carlos's decisions* at the end, and the table examples they supersede have been corrected. Companion to `Sysexits.md` (the exhaustive 0–255 reference, also
 in the Wile wiki as *Exit Codes*), which surveys every definition set this
 proposal draws from.
 
@@ -69,9 +69,9 @@ instead of the four-code slice Wile uses today?
 | Code | Constant | Wile meaning | Example triggers in Wile | Today |
 | ---: | :--- | :--- | :--- | :--- |
 | 0 | `EX_OK` | Success. Also: `--help` / `--version` requested and delivered; user quits an interactive task (`review`'s `q`); `compare` finds drift — drift is informational, exit stays 0 **by design**. | Every task completing; `help_parser`'s `HelpException` / `VersionException`. | Keep |
-| 1 | `EX_FAIL`, `EX_NO` | The task ran correctly; the outcome is failure (`EX_FAIL`) or *no* (`EX_NO`). Not an error. | `EX_FAIL`: tests fail (`wile test`); `content` reports red findings; `dictionary` / `lexicon` checks fail; `requirements` used as a gate reports a required row red (see open question 1). `EX_NO`: user declines a bootstrap confirm prompt (a caller in the install sequence must not proceed as if the step succeeded, so decline is 1, never 0). | Keep, narrowed — today 1 also swallows most errors below |
+| 1 | `EX_FAIL`, `EX_NO` | The task ran correctly; the outcome is failure (`EX_FAIL`) or *no* (`EX_NO`). Not an error. | `EX_FAIL`: tests fail (`wile test`); `content` reports red findings; `dictionary` / `lexicon` checks fail. `requirements` is *not* a gate: it is a pure report, always 0 (see Carlos's decisions, 1). `EX_NO`: user declines a bootstrap confirm prompt (a caller in the install sequence must not proceed as if the step succeeded, so decline is 1, never 0) — ratified, see Carlos's decisions, 2. | Keep, narrowed — today 1 also swallows most errors below |
 | 64 | `EX_USAGE` | The command was used incorrectly: wrong arguments, bad flag, bad syntax. The caller should fix the invocation, not the project. | Unknown task name; any `Usage` validator failure; unknown arguments to a bootstrap script; `publish` given a malformed version string. | Keep (`UsageError`, `help_parser` agrees) |
-| 65 | `EX_DATAERR` | User-authored data exists but its contents are wrong. Fix the data. | A project data file that won't parse or fails validation (e.g. malformed entries for `order`; a gemspec whose *contents* are invalid, as opposed to missing — that's 66). | New — today these surface as 1 |
+| 65 | `EX_DATAERR` | User-authored data exists but its contents are wrong. Fix the data. | A project data file that won't parse or fails validation (e.g. malformed entries for `order`). An invalid gemspec is *not* 65 — see Carlos's decisions, 4: it collapses to `EX_FAIL` via `gem build failed!` (a missing gemspec is still 66 in this proposal). | New — today these surface as 1 |
 | 66 | `EX_NOINPUT` | A required input file does not exist or is not readable. Supply the file, or run from the right place. | Bootstrap run outside a project root (the `ROOT_FILES` check: `.ruby-version`, `Gemfile`, …) — today `abort` → 1; missing gemspec (`GemUtils`: "missing gemspec!"); `content` / `order` / `cp` naming a file that doesn't exist; `compare` / `cp` match that finds no files. | New — today 1 |
 | 67 | `EX_NOUSER` | **Not adopted.** Wile has no addressee or user-account concept; sysexits is mail-born and this code doesn't transplant. Reserved — do not use. | — | — |
 | 68 | `EX_NOHOST` | **Not adopted.** Wile names no hosts. A remote being unreachable is 75 (transient) or 69 (the needed thing isn't there), never 68. Reserved — do not use. | — | — |
@@ -79,12 +79,12 @@ instead of the four-code slice Wile uses today?
 | 70 | `EX_SOFTWARE` | An internal error: a bug in Wile (or in `help_parser`'s own machinery). Reaching 70 should be reportable as a defect, with the backtrace Wile already prints. | Any unclassified `StandardError` (today's catch-all — keep it as exactly that); the invalid-validator `StandardError` in `lib/wile/usage.rb`, which is definitionally a bug in the task, not in the user's invocation; `help_parser`'s `SoftwareError` / `NoMatch`. | Keep |
 | 71 | `EX_OSERR` | The operating system refused: a subprocess could not be spawned or a system call failed beneath Wile. | `system('git', …)` / `system('gem', …)` infrastructure failures in `Git` / `GemUtils`, as distinct from the tool running and reporting its own failure (classify that by its cause). | New — today 1 via the tool's `raise` |
 | 72 | `EX_OSFILE` | Wile's *own* files are broken: the installed template (`cache/`) is missing or corrupt, a library file cannot be read. Reinstall Wile. The mirror of 66: **project files → 66, Wile's files → 72.** | `Cache` failing to read the template; a scaffold run with a damaged `cache/`. | New — today 1 or 70 |
-| 73 | `EX_CANTCREAT` | An output file cannot be created. | `mkdir` cannot create the project directory; `update` / `cp` cannot write their target; the `.gem` package file cannot be written (the gemspec being *invalid* is 65; being unable to *write the package* is 73). | New — today 1 |
+| 73 | `EX_CANTCREAT` | An output file cannot be created. | `mkdir` cannot create the project directory; `update` / `cp` cannot write their target; the `.gem` package file cannot be written (being unable to *write the package* is 73; an invalid gemspec is not 65 — see Carlos's decisions, 4). | New — today 1 |
 | 74 | `EX_IOERR` | An I/O error after files were successfully opened: a read or write fails mid-operation. Exception: a closed output pipe (`Errno::EPIPE`, e.g. piping to `head`) is 0, following Thor — the user got what they asked for. | Disk error during `update`; failed read mid-`compare`. | New — today 1 or 70 |
-| 75 | `EX_TEMPFAIL` | Temporary failure — retrying unchanged may succeed. The message should say so. | `git push` or `gem push` failing on the network; rubygems.org returning 5xx during `publish`; an `apt` lock held during a bootstrap. The only code where "just run it again" is the correct caller response. | New — today 1 |
+| 75 | `EX_TEMPFAIL` | Temporary failure — retrying unchanged may succeed. The message should say so. | `git push` failing on the network; an `apt` lock held during a bootstrap. The only code where "just run it again" is the correct caller response. (`gem push` failures, including network 5xx, are *not* 75 — see Carlos's decisions, 3: they stay `EX_FAIL`.) | New — today 1 |
 | 76 | `EX_PROTOCOL` | A remote system replied with something impossible. Adopted for completeness; expected to be near-never used. If it starts appearing, something upstream is deeply wrong. | A git remote or the rubygems API returning unparseable protocol output. | New (rare) |
-| 77 | `EX_NOPERM` | Permission denied: the operation is understood, the files exist, and the OS says no. Fix permissions or credentials — retrying unchanged will not help (contrast 75). | Cannot write the gem install directory during `install`; a project file that exists but is not writable for `update`; `gem push` rejected because the gem is owned by someone else; a required command that exists but is not executable (Wile says 77 rather than borrowing the shell's 126). | New — today 1 |
-| 78 | `EX_CONFIG` | The project (or Wile's configuration of `help_parser`) is in a wrong state: not bad data (65), not a missing file (66) — present, well-formed, and wrong. Fix the state. | `help_parser`'s `HelpError`: the help text itself is defective (keep — already 78). Running Ruby ≠ `.ruby-version` in a bootstrap gate (Bundler exits 18 for this in its own flow; inside Wile's scripts it should be 78). Gemspec not *ready* for `install` / `publish` (`GemUtils#ready!`: not touched recently). Git tree dirty where the task requires clean (`Git.clean!`). `publish` of a version already published — the state forbids it. | Keep and expand |
+| 77 | `EX_NOPERM` | Permission denied: the operation is understood, the files exist, and the OS says no. Fix permissions or credentials — retrying unchanged will not help (contrast 75). | Cannot write the gem install directory during `install`; a project file that exists but is not writable for `update`; a required command that exists but is not executable (Wile says 77 rather than borrowing the shell's 126). (`gem push` rejected on ownership is *not* 77 — see Carlos's decisions, 3: it stays `EX_FAIL`.) | New — today 1 |
+| 78 | `EX_CONFIG` | The project (or Wile's configuration of `help_parser`) is in a wrong state: not bad data (65), not a missing file (66) — present, well-formed, and wrong. Fix the state. | `help_parser`'s `HelpError`: the help text itself is defective (keep — already 78). Running Ruby ≠ `.ruby-version` in a bootstrap gate (Bundler exits 18 for this in its own flow; inside Wile's scripts it should be 78). Gemspec not *ready* for `install` / `publish` (`GemUtils#ready!`: not touched recently). Git tree dirty where the task requires clean (`Git.clean!`). (A version already published, discovered via a failed `gem push`, is *not* 78 — see Carlos's decisions, 3: it stays `EX_FAIL`.) | Keep and expand |
 
 ## How the pieces fit
 
@@ -96,11 +96,13 @@ class per adopted sysexits code → its code, and the existing catch-all →
 task shells out and forwards a child's code (principle 6).
 
 **Check tasks are outcome tasks.** `test`, `content`, `dictionary`, `lexicon`
-(and a gating `requirements`) speak 0/1 only: 0 pass, 1 (`EX_FAIL`) fail — unless they
+speak 0/1 only: 0 pass, 1 (`EX_FAIL`) fail — unless they
 cannot run at all, which is an error (66 for a missing file, 69 for a missing
 command, 70 for a bug). `compare` is the deliberate exception that proves the
 rule: drift is its *output*, not its failure, so it exits 0 — a decision
-already on record. `review`'s findings are presented interactively and the
+already on record. `requirements` is a second such exception, for now:
+it is a pure report, always 0, like `compare` (see Carlos's decisions, 1).
+`review`'s findings are presented interactively and the
 user decides; quitting is 0.
 
 **Bootstraps stop saying 1 for everything.** Today the Ruby bootstraps route
@@ -137,20 +139,56 @@ killed.
    non-zero is unaffected; anything checking specifically for 1 will now see
    the classified codes — which is the point of the change.
 
-## Open questions for Carlos
+## Carlos's decisions on the open questions (2026-10-25)
 
-1. **`requirements` as report vs. gate.** Pure report → always 0 (like
-   `compare`); gate → 1 when a *required* row is red. This proposal leans
-   gate-with-1, but it interacts with the still-open required vs.
-   nice-to-have split of the requirements table: a red nice-to-have row
-   should presumably not fail the gate.
-2. **Decline = 1, ratified?** The argument for: the install sequence must
-   halt. The argument against: the user declining is not a failure of
-   anything. (0 is not proposed — it would let a sequence proceed as if the
-   step had succeeded.)
-3. **`gem push` rejected on ownership:** 77 (permission, this proposal) or
-   78 (the project's state — the gem name is taken — forbids it)?
-4. **Invalid gemspec contents:** 65 `EX_DATAERR` (this proposal — the user
-   authored the data) or keep them in 70's neighbourhood? Bundler uses its
-   own 14; Wile translating to 65 is consistent with principle 6, but it's
-   the least obvious call in the table.
+Carlos answered all four questions in his `Response.md` (shared in chat, not
+kept in the repo). The proposal's leanings in questions 1, 3, and 4 were
+*not* adopted; question 2 was ratified as proposed.
+
+1. **`requirements` stays a pure report — for now.** Always `EX_OK` (0).
+   Rationale: `CommandVersion` has drifted from "requirements for `wile`
+   itself" into a global catalog of known system commands, probes, and
+   minimum versions across *all* projects Wile manages — `GET` is in the
+   table because `markita` requires it, not because `wile` does, and
+   workstation tools like `todo.sh`, `tmuxinator`, and fish plugins are
+   tracked there too. Gating on the whole table would fail `wile` on a
+   machine that doesn't work on `markita`, even though `wile` has everything
+   it needs. Project-scoped gating (e.g. only commands in the current
+   project's gemspec requirements, via an optional `--check` flag) is an
+   interesting future enhancement, but Carlos is not ready to split or
+   redesign the catalog now. So `requirements` stays a developer
+   workstation report, leaving decisions on drift to the user — identical
+   to `compare`. The "for now" is part of the decision: this is not a
+   permanent rejection of gating, only a deferral until the catalog is
+   split.
+2. **Decline = 1 (`EX_NO`), ratified.** Rationale, per principle 2
+   ("Outcome is not error"): exiting 0 on a decline would be disastrous,
+   because a calling script would proceed as if the step had completed,
+   while sysexits error codes (64–78) do not apply because declining is
+   not a bug or OS error. Distinguishing `EX_NO` from `EX_FAIL` in source
+   (both are 1) gives readers clarity while cleanly halting caller
+   pipelines. Already adopted across the bootstrap scripts and
+   interactive prompts (e.g. `wile gemcheck`).
+3. **`gem push` failures stay `EX_FAIL` (1) — not 77, 78, or 75.**
+   Rationale: in `GemUtils#push!`, `gem push` runs via `system2`, which
+   streams the command's output to the user's terminal in real time, so
+   the user already sees RubyGems' exact error — 403 (ownership), 401,
+   409 (version already exists), or 503 (network). The `gem` CLI returns
+   1 for almost all failures and emits no distinct codes by cause, so
+   capturing and regex-parsing its output to guess between 75, 77, and
+   78 would be fragile, and capturing I/O risks interfering with
+   interactive two-factor (OTP) or WebAuthn browser authentication.
+   Per principle 5 ("Never emit what isn't Wile's to say"), Wile should
+   not second-guess child-process internals: the task ran, the push
+   outcome failed, the user read the explanation, and `EX_FAIL` is clean
+   and honest.
+4. **Invalid gemspec contents: N/A — keep `EX_FAIL` (1) via `gem build
+   failed!`.** Rationale: Wile tasks do not invoke Bundler and never
+   encounter Bundler's exit code 14 (`Bundler::GemspecError`). The
+   gemspec is auto-generated by `wile update` (`Wile::Gemspec`); the only
+   place that evaluates it is `GemUtils#build!`, via `system2 "gem build
+   #{gemspec}"`. Invalid syntax or metadata makes `gem build` stream its
+   error to the console and exit non-zero, so `build!` raises `'gem build
+   failed!'`, which collapses naturally into `EX_FAIL`. There is no reason
+   to introduce speculative code translation for an error condition Wile
+   does not parse directly.
