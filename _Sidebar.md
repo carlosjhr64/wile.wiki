@@ -53,3 +53,4 @@
   - [[DRY and SRP|DRY-and-SRP]]
   - [[Developers Trilemma|Developers-Trilemma]]
   - [[Semantic Versions|Semantic-Versions]]
+  - [[GitHub Releases|GitHub-Releases]]
