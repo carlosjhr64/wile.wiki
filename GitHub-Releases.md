@@ -21,6 +21,22 @@ repository can have many tags that were never releases, for
 internal milestones or for a tool like `wile publish` that tags
 without publishing to GitHub (see below).
 
+## A release is an endorsement
+
+Every commit is a state of the code, but only a release says: *this*
+state is the one to use. Everything in between is development —
+work in progress, possibly incomplete, untested, or broken, and
+nobody is claiming otherwise. Publishing a release is the
+developers' statement that this snapshot is, to their knowledge,
+the correct version at this moment: the one users should download
+and depend on.
+
+Two qualifications keep that statement honest. A pre-release is
+published precisely to *withhold* it — it is offered for testing,
+not endorsed as stable. And the endorsement is point-in-time: a
+bug found later does not make the intervening commits correct, it
+makes the next release the corrected version, superseding this one.
+
 ## What a release contains
 
 - **A tag and a target.** The tag names the version (conventionally
