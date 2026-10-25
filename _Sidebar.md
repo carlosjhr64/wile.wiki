@@ -52,3 +52,4 @@
   - [[Markdown (GitHub)|Markdown-GitHub]]
   - [[DRY and SRP|DRY-and-SRP]]
   - [[Developers Trilemma|Developers-Trilemma]]
+  - [[Semantic Versions|Semantic-Versions]]
