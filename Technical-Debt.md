@@ -444,6 +444,33 @@ against upstream `a1b6e6c` on 2026-10-21.)
   (`.gemignore`), so a task that merely shelled out to the script
   would work in the clone but not for an installed `wile` user.
   From Carlos's local TODO list, 2026-10-26.
+- **Which bootstrap scripts are also upgrade scripts? — Answered
+  2026-10-26, recorded from Carlos's local list.** Re-running is
+  safe for all six, but safe to re-run is not the same as
+  upgrading. The pattern: scripts that compare against latest /
+  newest upgrade; scripts that compare against a floor or a pin
+  only ensure.
+  - Upgraders: `bootstrap_ruby_gems` (prompt: "Update bundler and
+    run 'bundle update --all'" — newest the Gemfile allows;
+    dirties the tracked `Gemfile.lock`); `bootstrap_fisher_plugins`
+    for the plugins (unconditional `fisher install`, which in
+    Fisher *is* update to HEAD); `bootstrap_install_neovim`
+    (fetches `releases/latest` every run, prompts "Upgrade nvim
+    (v… -> v…)" when older).
+  - Ensure-only: `bootstrap_fish` (if fish is already `>= 4.0`,
+    `ensure_fish!` returns — no apt upgrade attempted);
+    `bootstrap_system_commands` (all present goes straight to
+    success; otherwise only the missing set is installed, present
+    commands left alone — no upgrade sweep);
+    `bootstrap_fisher_plugins` for Fisher itself (if Fisher is
+    already `>= 4.4`, `ensure_fisher!` returns — upgraded only up
+    to the floor, not to Fisher's latest).
+  - Partial: `bootstrap_ruby_rbenv` (upgrades *to the project's
+    pin*, not to latest: build deps install only the missing
+    ones, rbenv itself is never re-cloned if it exists,
+    `ruby-build` offers a `git pull` for new definitions, and a
+    moved `.ruby-version` installs that version; an already
+    installed version just prints "already installed").
 
 ## Parked, separate from the bootstrap work
 
