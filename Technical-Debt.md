@@ -96,6 +96,39 @@ decides what gets picked up; the standing labels say where an item stands:
   `OrderSwap` include — `lib/wile/autoloads/order_optimizer.rb:37`.
   Works, but it makes the code harder to reason about than a plain
   branch would.
+- **Review `wile smell` for usefulness — needs beta testing.**
+  `smell` (`lib/wile/tasks/smell.rb`, `lib/wile/autoloads/smell.rb`)
+  is a standalone exploration tool, not in the review pipeline
+  (`wile review` runs content, order, reek, rubocop, not smell)
+  and no test gates on it, and it analyzes only `lib/` (not
+  `bin/`, `test/`, or `features/`). Runs against Wile itself
+  2026-10-26: **Unused** is 100+ methods, mostly false positives
+  — every `Tasks#` method, `GemUtils#` methods, and
+  `CodeData` callbacks are called via dynamic dispatch (`Run`
+  task dispatch, `method(key).call(md)`, `send(check)`) that
+  name-based AST analysis cannot see, and methods used only
+  from `bin/`/tests are invisible; **Undefined** (22 entries)
+  is mostly real external/stdlib calls (`FileUtils.cp`,
+  `Find.find`, `Shellwords.escape`, `ERB.new`,
+  `JSON.pretty_generate`, `Prism::Translation::Parser.parse_file`)
+  plus refinements it misses (`File.match!`, `File.sub!`,
+  `Refinement#each`/`map`/`split`); **Isolate** repeats the
+  unused false positives; **Shared** is the most plausible list
+  (`initialize` methods, `Git.*`, `Project.rbfiles`,
+  `CodeStats.method_stats`); **Reused** is just common method
+  names in multiple unrelated classes (`files`, `find`,
+  `generate`, `dependencies`, `clean?`/`clean!`), which is not
+  a smell by itself. It also inherits the `CodeContent` chain
+  limit (`tc_long_chains`): chains beyond a bare send or
+  `Const.method` collapse, so dependencies are lost and
+  unused/independent/isolate misclassify. Open question,
+  deferred to beta testing: does any list actually find
+  something in real refactoring use, or is the signal too
+  buried in false positives to keep — keep as-is as a manual
+  lead, fix the caller-blindness, or drop it (reek/rubocop
+  already cover code smells in review and `wile test`, and
+  `CodeData` itself, used by content/order, survives either
+  way)? From Carlos's local TODO list, 2026-10-26.
 - **Sort `.dictionary`/`.lexicon` in Ruby, not with the system `sort`
   — Closed (2026-10-24).** The only system-`sort` sites are the tests
   that generate both files — `test/tc_dictionary:15`
