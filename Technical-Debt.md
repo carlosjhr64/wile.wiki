@@ -212,12 +212,17 @@ decides what gets picked up; the standing labels say where an item stands:
   examples already in the README), `tc_reek`/`tc_rubocop` (lint),
   `tc_ruby_syntax`, `tc_version` (version consistency),
   `tc_weird_filenames`, `tc_cucumber` (runs the cucumber suite
-  and flunks if rotten). Cucumber is 3 features, 6 scenarios
-  total: help (3), version (2), and `wile_tasks` (1: `content
-  test/local/sample.rb`, exit status 0 only, no output
-  assertion) — the step definitions already support stdout
-  exact/match/includes and JSON assertions, the scenarios just
-  do not use them for any other task. Nothing asserts, for
+  and flunks if rotten). Cucumber is 3 features, 10 scenarios
+  / 67 steps total (2026-10-26): help (3), version (2), and
+  `wile_tasks` (5: `content`, `content -r`, `list`, `help`,
+  and `order` on an ordered file, all with stdout/stderr
+  assertions) — help and version scenarios now assert the
+  header and the version format, and `wile_tasks` asserts
+  output, but there are still no scenarios for most tasks
+  (`bump`, `dependencies`, `compare`, `smell`, `dictionary`,
+  `gemcheck`, etc.), no negative scenarios, and the
+  JSON/digest/`stderr matches` steps remain unexercised.
+  Nothing asserts, for
   example, that `Dependencies` scrapes a given file to a given
   gem set, that `bump` increments a version correctly, that
   `CodeData` reports the right dependencies for a fixture, or
