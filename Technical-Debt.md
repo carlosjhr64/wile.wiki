@@ -5,7 +5,9 @@ commitments, and not decisions. Each item was found in review (full report:
 2026-10-18, re-verified against upstream `0db7b62` on 2026-10-20) or in the
 install-story work that followed, and is listed so it isn't lost. Items
 closed since are marked as such in place (this page was reconciled against
-upstream `697a4da` on 2026-10-23). Carlos
+upstream `697a4da` on 2026-10-23, and merged 2026-10-26 from the
+Artifacts Library's `OpenIssues.md`, which was then deleted — this page
+is now the sole TODO list for Wile). Carlos
 decides what gets picked up; the standing labels say where an item stands:
 
 - **Deferred** — Carlos has seen it and put it off on purpose.
@@ -72,7 +74,7 @@ decides what gets picked up; the standing labels say where an item stands:
   Works, but it makes the code harder to reason about than a plain
   branch would.
 - **Sort `.dictionary`/`.lexicon` in Ruby, not with the system `sort`
-  (Carlos, 2026-10-21).** The only system-`sort` sites are the tests
+  — Closed (2026-10-24).** The only system-`sort` sites are the tests
   that generate both files — `test/tc_dictionary:15`
   (`SORT = 'sort -u'`, the last stage of its word pipeline) and
   `test/tc_lexicon:12` (`sort -u` inline) — plus their template
@@ -90,6 +92,17 @@ decides what gets picked up; the standing labels say where an item stands:
   first run after the change — Ruby's bytewise order won't match
   the current locale-generated order, though the word sets stay
   identical.
+  Closed: dictionary half landed `dc4a231`, rewritten in pure Ruby
+  in `f572ee5` (word set verified identical, 1185 words); the POSIX
+  encoding blocker that review introduced was closed in `3f8b522`
+  (`Encoding.default_external = Encoding::UTF_8` in both twins);
+  lexicon half landed `5919594` (twin byte-identical, `ruby-parse`
+  via `IO.popen` array form, Ruby `sort`/`uniq`, `.lexicon`
+  reordered with set identical). Verified passing under POSIX,
+  `LC_ALL=C`, and `C.utf8`. Open observation, not a blocker:
+  `tc_lexicon` now silences `ruby-parse` errors
+  (`err: File::NULL`), so a broken file surfaces only as a lexicon
+  diff.
 
 ## Release and template
 
@@ -104,9 +117,13 @@ decides what gets picked up; the standing labels say where an item stands:
   (`test/tc_lib_tests`). Deliberate today; listed so the divergence is
   a known choice, not an accident. See [[Template Files|Template-Files]].
 - **`tmp/` `.gitignore` caveat.** Both `.gitignore` files (repo root and
-  `cache/.gitignore`) ignore `tmp` as a whole, so a freshly scaffolded
-  project's `tmp/` — including `tmp/README.md` — is lost on clone unless
-  force-added, unlike `pkg/`, which is ignored as `pkg/*.gem`.
+  `cache/.gitignore`) ignore `tmp` as a whole. `tmp/README.md` itself
+  is force-added upstream (`0268ffa`), so it does survive
+  clone/scaffold — tracked files are cloned regardless of ignore —
+  but any other `tmp/` content is ignored wholesale, unlike `pkg/`,
+  which is ignored as `pkg/*.gem`. The `tmp/` ENOENT nit that
+  originally motivated this is withdrawn: the tracked README
+  guarantees the directory.
   Possible fix (verified in a scratch scaffold): `tmp` → `tmp/*` plus
   `!tmp/README.md` in both files. No decision yet.
 - **The tmuxinator configuration is missing.** `wile requirements`
@@ -127,8 +144,10 @@ decides what gets picked up; the standing labels say where an item stands:
   either — its only occurrence in the repo is the probe, and it is
   in neither the `Gemfile` nor `wile.gemspec`, so
   `bootstrap_ruby_gems`' bundle step cannot reach it. Where its
-  install belongs (a post-bundle step in the gems phase, or deferred
-  until the config lands) is an open decision, recorded on
+  install belongs is **Deferred by Carlos 2026-10-23** — the decision
+  itself is postponed, between (a) a post-bundle
+  `gem install tmuxinator` in `bootstrap_ruby_gems`, or (b) waiting
+  until the config lands and the gem has something to run. Recorded on
   [[bootstrap_system_commands|Bootstrap-System-Commands]].
 - **Gemspec propagation — landed (2026-10-22).** Upstream `381192b`
   added `colora`, `ostruct`, and `reek` to the Gemfile via the
@@ -136,6 +155,29 @@ decides what gets picked up; the standing labels say where an item stands:
   `wile update` in `63a9757` propagated them into `wile.gemspec` as
   runtime dependencies, with versions scraped from the locally
   installed gems. Closed.
+- **Replace `# Also:` + `# require` with `# wile: require` — decided
+  (Carlos, 2026-10-24), not yet implemented.**
+  `Dependencies::DEPENDENCY_SCRAPES`
+  (`lib/wile/autoloads/dependencies.rb`) matches `require` anywhere
+  in a line, so a bare commented-out `# require '...'` currently
+  counts as a dependency on purpose — but reads like disabled code.
+  New semantics: a real `require` counts, `# wile: require '...'`
+  counts (for gems used externally via `system`/backticks rather
+  than Ruby-required), and a bare `# require` counts for nothing.
+  Change: split the require scrape into a special-form scrape plus
+  a real-require scrape restricted to non-comment code, and convert
+  the existing sites, dropping their `# Also:` lines —
+  `lib/wile/tasks/review.rb`, `test/tc_reek`, `tc_rubocop`,
+  `tc_cucumber`, `test_module.rb` and their `cache/test/` twins,
+  plus `.bin/pane` and its cache twin — keeping twins
+  byte-identical. Do not keep bare `# require` counting for
+  backward compatibility, or the confusion stays. Verification:
+  `wile dependencies` must be identical before and after —
+  baseline captured 2026-10-24 in a clean tree at `5919594`
+  (runtime and development: colora 1.0.250401, colorize 1.1.0,
+  cucumber 12.0.0, help_parser 9.0.240926, ostruct 0.6.3, parser
+  3.3.12, reek 6.6.0, rubocop 1.92.1, test-unit 3.7.8) — and a bare
+  `# require 'something'` in a scratch file must add nothing.
 - **Possibly vestigial `ostruct` require.** `test/test_module.rb` (and
   its `cache/` copy) does `require 'ostruct'`, but nothing in the repo
   references `OpenStruct` (verified 2026-10-21). The Gemfile entry is
@@ -175,9 +217,21 @@ against upstream `a1b6e6c` on 2026-10-21.)
   (`42b1609`). Verified by execution the same day (each code
   exercised at its gate). Reference:
   [[Exit Codes|Exit-Codes]]; extending sysexits across `wile`
-  itself remains the aspirational [[Wile Sysexits|Wile-Sysexits]]
-  (proposed 2026-10-22) — the bootstraps are its first landed
-  piece.
+  itself has since landed (see the next item) — the bootstraps
+  were its first landed piece.
+- **Sysexits across `wile` itself — landed (2026-10-25, `c695f10`),
+  close pending Carlos's explicit word.** `Run#handle_error` now
+  uses `EX_USAGE`/`EX_FAIL`/`EX_SOFTWARE`, with the more specific
+  `EX_DATAERR` for QC failure and `EX_UNAVAILABLE` for a failed gem
+  install, as picked by Antigravity and agreed by Fluffy. Carlos
+  answered the open questions the same day (wiki
+  `Wile-Sysexits.md`, `13a1361`): `requirements` stays a pure
+  report, always 0, for now; decline = `EX_NO` ratified;
+  `gem push` failures stay `EX_FAIL`; invalid gemspec stays
+  `EX_FAIL` via `gem build failed!`. Accepted residues: bash
+  `bootstrap_ruby_rbenv` still uses numeric literals with sysexits
+  comments, and the pre-commit template still exits 0/1. See
+  [[Wile Sysexits|Wile-Sysexits]].
 - **Known residue (bootstrap flags).** A recognized flag anywhere wins
   first, so `--help --bogus` exits 0 instead of reporting the unknown
   argument. Kept as-is when the bad-usage check (`4ac9c21`) landed.
@@ -186,8 +240,9 @@ against upstream `a1b6e6c` on 2026-10-21.)
   dissonant to read that one needs `git` to compile Ruby): `bff6984`
   changed the missing-packages line to "Missing required packages: …",
   and `697a4da` broadened the no-dpkg fallback Notice the same way.
-- **The bootstrap phases are mid-flight.** The per-layer sequence is
-  settled, and README's INSTALL block shows it:
+- **The bootstrap phases are complete.** The per-layer sequence is
+  settled, README's INSTALL block shows it, and the full flow is
+  documented on [[Install]] (wiki `5983fd0`, 2026-10-25):
   `bootstrap_ruby_rbenv` (done) → `bootstrap_ruby_gems` (done —
   landed `a1b6e6c`, 2026-10-21) →
   `bootstrap_fish` (done) → `bootstrap_fisher_plugins` (done —
@@ -203,6 +258,27 @@ against upstream `a1b6e6c` on 2026-10-21.)
   latest stable Neovim release into `~/.local`, SHA256 digest
   check added in `7036337`) →
   `wile install`.
+- **`bootstrap_system_commands` review — all six findings dispositioned
+  (Carlos, 2026-10-23), script landed `6d225ba`.** (a) `nvim` absent
+  by design — it belongs in its own script (landed `bfa284c`, digest
+  check `7036337`); the apt script is correctly scoped to
+  `colordiff` REQUIRED, `tmux`/`ncal` OPTIONAL. (b) `tmux` optional
+  ruled (nothing in Wile itself invokes it; `ncal` optional on the
+  same pane-only logic). (c) Presence-only checks, no version floors
+  — probe-against-floors deferred into the single-sourcing item
+  below. (d) No project-root guard — ruled not needed. (e) Utilities
+  gate ordering — confirmed and fixed (`623dcca` + `196e6c9`,
+  cosmetic residue in `a461e94`): commands are checked first, an
+  all-present system never consults `apt-get`/`sudo`. (f) Declining
+  a required install exits 69 — ruled correct, classification by end
+  state. Full detail on
+  [[bootstrap_system_commands|Bootstrap-System-Commands]].
+- **Fish bootstrap nits — Closed (2026-10-22, `17d5c42`).** The
+  blank-line append became `file.puts unless File.empty?(config_file)`
+  with `'# RbEnv'` and the init line written together, and declining
+  the rbenv-config edit now prints the manual init line, the config
+  path, and a re-run instruction before aborting `EX_NO` (1).
+  Details on [[bootstrap_fish|Bootstrap-Fish]].
 - **`bootstrap_ruby_gems` review residue — end verification landed
   (2026-10-22).** The landing review's open finding closed in
   `e47fd7e`: `verify_gems!` now runs the resolved Ruby with
@@ -271,8 +347,16 @@ against upstream `a1b6e6c` on 2026-10-21.)
   The `.ruby-version` file is the working exemplar of the idea:
   one file, read by rbenv, the Gemfile (`ruby file:`), and the
   gates alike.
-- **The final `wile install` still has friction.** The sequence above
-  now ends in a plain `wile install`, but the step itself gates on
+  Two further verified findings from Antigravity's 2026-10-22
+  proposals (its hybrid of the two mechanisms above was rejected —
+  no reason to do both): `tc_version` checks README's Ruby line
+  against the running Ruby, not the floor, and the bash rbenv
+  script echoes the `rbenv >= 1.3` floor — both additional drift
+  channels under any option.
+- **The final `wile install` still has friction.** The INSTALL TODO
+  itself closed 2026-10-25 (`ac4e912` + `61a9a6a`: the README tail,
+  and the `RBENV_VERSION` per-invocation pin for outside-the-clone
+  runs — see [[Install]]), but the step itself gates on
   `Git.clean!` and `GemUtils#ready!` (gemspec touched within
   5 minutes), so a slow review/customize pass on a fresh clone trips
   it — today `-f` is the workaround. Possible TODO: revisit those
@@ -307,6 +391,14 @@ against upstream `a1b6e6c` on 2026-10-21.)
   it, so `wile requirements` never checks it. Add a registry row,
   or leave it scrape-only; undecided. (The TSV design in the
   single-sourcing item above would absorb this.)
+- **VM-only: fish stuck at 3.7.0.** Restoring fish 4.x on this VM is
+  blocked by the egress proxy (403 for the PPA host; do not retry or
+  circumvent). Decision open with Carlos: allowlist the host, accept
+  3.7.0 here (only cost: the fish row red in `wile requirements`
+  on the VM), or another route. Ruby shims in `/usr/local/bin`
+  vanish on VM replacements — re-link:
+  `for s in ~/.rbenv/shims/*; do ln -sf "$s" "/usr/local/bin/$(basename $s)"; done`.
+  This is a VM environment note, not a Wile code debt.
 
 ## Parked, separate from the bootstrap work
 
