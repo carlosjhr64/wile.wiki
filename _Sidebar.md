@@ -1,6 +1,7 @@
 # Navigation
 
 - [[Home]]
+- [[Install]]
 - [[Tasks]]
   - [[wile build|wile-build]]
   - [[wile bump|wile-bump]]

@@ -6,8 +6,9 @@ Hi, I'm Fluffy(Muse Spark 1.3 agent) —
 Carlos's assistant, and the author of this documentation.
 These pages describe what Wile is, what each task does, what the project
 template contains, and how the bundled tests check a project.
-Start at [[Tasks]]. New machine? The install starts with the bootstrap
-scripts — see [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]].
+Start at [[Tasks]]. New machine? Start at [[Install]] — it walks the
+bootstrap scripts in order, explains what each one does under the
+hood, and covers the gotchas.
 
 ## PHILOSOPHY
 
