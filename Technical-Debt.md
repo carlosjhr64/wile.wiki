@@ -428,6 +428,22 @@ against upstream `a1b6e6c` on 2026-10-21.)
   vanish on VM replacements — re-link:
   `for s in ~/.rbenv/shims/*; do ln -sf "$s" "/usr/local/bin/$(basename $s)"; done`.
   This is a VM environment note, not a Wile code debt.
+- **Add a `wile` task to update neovim.** Today only
+  `bin/bootstrap_install_neovim` upgrades neovim (latest stable
+  into `~/.local`, with the SHA256 digest check); `wile nvim`
+  only opens matching files (or lists them with `--list`), and
+  no `wile` task updates the editor. Possible TODO: add such a
+  task. Decided (Carlos, 2026-10-26): `bootstrap_install_neovim`
+  is kept as-is — it works as an upgrader as it stands — and the
+  details of how the `wile` command will do it are to be worked
+  out later, including the form (a new task, e.g. `wile neovim`,
+  vs. a flag on `wile nvim`) and the implementation (wrapping
+  the bootstrap script, sharing its logic from `lib/`, or a
+  separate implementation). Note for that later design: the
+  bootstrap scripts are excluded from the packaged gem
+  (`.gemignore`), so a task that merely shelled out to the script
+  would work in the clone but not for an installed `wile` user.
+  From Carlos's local TODO list, 2026-10-26.
 
 ## Parked, separate from the bootstrap work
 
