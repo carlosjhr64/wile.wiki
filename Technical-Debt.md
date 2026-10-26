@@ -159,6 +159,51 @@ decides what gets picked up; the standing labels say where an item stands:
   `tc_lexicon` now silences `ruby-parse` errors
   (`err: File::NULL`), so a broken file surfaces only as a lexicon
   diff.
+- **Write the unit tests and cucumber tests — Wile has no actual
+  tests on itself; the suite is very general.** The 11 `tc_*`
+  files in `test/` are all project-wide and thematic, none
+  asserting a Wile class's behavior: `tc_comments`,
+  `tc_dictionary`/`tc_lexicon` (generated word lists match the
+  committed dotfiles), `tc_long_chains` (warn-only),
+  `tc_readme_rocket_check` (README console examples' outputs
+  match actual runs — the closest to functional, but only for
+  examples already in the README), `tc_reek`/`tc_rubocop` (lint),
+  `tc_ruby_syntax`, `tc_version` (version consistency),
+  `tc_weird_filenames`, `tc_cucumber` (runs the cucumber suite
+  and flunks if rotten). Cucumber is 3 features, 6 scenarios
+  total: help (3), version (2), and `wile_tasks` (1: `content
+  test/local/sample.rb`, exit status 0 only, no output
+  assertion) — the step definitions already support stdout
+  exact/match/includes and JSON assertions, the scenarios just
+  do not use them for any other task. Nothing asserts, for
+  example, that `Dependencies` scrapes a given file to a given
+  gem set, that `bump` increments a version correctly, that
+  `CodeData` reports the right dependencies for a fixture, or
+  that `Smell` classifies a known method correctly — so the
+  functional bugs from the original review (`File.sub!` wiping
+  files on no-match, `wile publish` crashing because `pkg/`
+  was never created, unescaped project-name interpolation)
+  would all sail through this suite. Two symptoms already in
+  the code: `test/test_module.rb` provides a `Coverage` helper
+  that prints "Missing …" for every class method without a
+  corresponding `test_<method>`, but no `tc_*` file calls it
+  and it only prints, never flunks; and `tc_lib_tests` — the
+  test demanding a dedicated `test/tc_*` file for every
+  `lib/**/*.rb` — exists only in the template (`cache/test/`)
+  and is deliberately excluded from Wile's own root via
+  `.wileignore`, precisely because Wile has 55 lib files and
+  zero per-file tests. Possible TODO, two halves: unit tests
+  for Wile's own `lib/` (Wile-specific, not template twins —
+  template projects have their own `lib/`; they would need
+  `tc_*` naming to be auto-run by `wile test`, which finds
+  `test/tc_\w+`, and sandbox fixtures, since most Wile classes
+  are coupled to the current directory, git, and shell
+  commands), and cucumber scenarios per task (`bump`,
+  `dependencies`, `compare`, `smell`, `order`, etc.) with
+  stdout/exit assertions using the existing step definitions.
+  If per-lib unit tests ever landed, the `tc_lib_tests`
+  exclusion could be revisited. From Carlos's local TODO list,
+  2026-10-26.
 
 ## Release and template
 
