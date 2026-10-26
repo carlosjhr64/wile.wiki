@@ -187,6 +187,26 @@ decides what gets picked up; the standing labels say where an item stands:
   both copies (the generated Gemfile entry then disappears on its
   own), or keep it if a use is coming. Marked a TODO by Carlos on
   2026-10-21.
+- **`tc_version` checks `data/VERSION`, which `wile bump` does not
+  maintain.** `test/tc_version:40-42` (byte-identical in the
+  `cache/` twin) asserts `data/VERSION` equals `.version` — but
+  only if the file exists, so in Wile itself, which has no `data/`
+  directory, it passes vacuously. `wile bump`
+  (`lib/wile/tasks/bump.rb`) writes `.version` and substitutes
+  the version triple only in `[project_rb, readme, gemspec]`;
+  `data/VERSION` is not in the list, and appears nowhere else in
+  the repo — no code reads it, the template does not create it,
+  and its only history is the initial commit. The `.version`
+  migration (`2df9059`, `461dc22`, `64c2983`) reworked both
+  twins around `.version` as authoritative but left this check
+  in place. The trap: any scaffolded project that *does* have a
+  `data/VERSION` fails `wile test` after every `wile bump`.
+  Possible TODO, fork undecided: either drop the check from both
+  twins (consistent with `.version` as the single authoritative
+  source), or make bump maintain `data/VERSION` if present,
+  following its existing `File.exist?` idiom — the right side
+  depends on whether any project Carlos maintains actually uses
+  `data/VERSION`. From Carlos's local TODO list, 2026-10-26.
 
 ## Install story and bootstrapping
 
