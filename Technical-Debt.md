@@ -230,6 +230,40 @@ decides what gets picked up; the standing labels say where an item stands:
   following its existing `File.exist?` idiom — the right side
   depends on whether any project Carlos maintains actually uses
   `data/VERSION`. From Carlos's local TODO list, 2026-10-26.
+- **Requires in `.irbrc` are missed — `irbtools` is missing from
+  the requirement list.** `.irbrc` (root and `cache/` twin,
+  byte-identical) requires `colorize` and `irbtools/configure`,
+  with the `irbtools` require outside the `begin`/`rescue` block,
+  so a missing `irbtools` makes `irb` in the project fail rather
+  than degrading gracefully. But `wile dependencies` / `gemfile`
+  / `gemspec` all flow from `Dependencies`, which scrapes only
+  `Project.rbfiles` (`project.rb:30-33`): files ending `.rb`, or
+  executable files with a `#!...ruby` shebang. `.irbrc` is
+  neither — extensionless, non-executable, no shebang — so it is
+  never scraped. The scrape pattern itself would work
+  (`\brequire\s*'([-\w/]+)'` captures `irbtools/configure`);
+  it is the file selection that drops it. `colorize` masks the
+  gap (required all over the `.rb` files, so it lands in the
+  gemspec anyway); `irbtools` is required only in `.irbrc`,
+  nowhere else in the repo, so it is absent from the gemspec,
+  the `Gemfile.lock`, and the installed gems. Possible TODO:
+  scrape `.irbrc` explicitly in `Dependencies` — it is already a
+  known template file (`compare.rb:31` special-cases it in
+  `EXPECTED_CHANGES`), and it is the only Ruby dotfile in the
+  template, so no general dotfile widening is needed. If scraped,
+  it would land in the *dev* set (`.gemignore` excludes all dot
+  files except `.version`, and `Dependencies` puts
+  gemignore-matching files in `dev`), which fits: `irbtools` is
+  a developer's interactive-shell dependency, and would then
+  show up in `wile gemfile`'s development section. Workarounds
+  to avoid: a manual gemspec/Gemfile entry would be overwritten
+  by the next `wile update gemspec` / `wile gemfile`, and a
+  `# wile: require` in a `.rb` file would misdescribe it — that
+  special comment (item above) is for gems used externally via
+  `system`/backticks, while `irbtools` is genuinely
+  Ruby-required, just from a file the scraper never reads.
+  Distinct from the `# wile: require` item above. From Carlos's
+  local TODO list, 2026-10-26.
 
 ## Install story and bootstrapping
 
