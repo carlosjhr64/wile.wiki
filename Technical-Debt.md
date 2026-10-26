@@ -80,6 +80,48 @@ decides what gets picked up; the standing labels say where an item stands:
   `lib/wile/tasks/dictionary.rb:32`, `lib/wile/tasks/lexicon.rb:31`.
   Lowercase "yes" is rejected. Possible TODO: accept case-insensitive
   yes, the way most prompts do.
+- **Bare `wile` should give its manpage — an actual beefy
+  manpage.** Today bare `wile` (and `wile help` with no args)
+  prints only the `help` and `list` usage blocks: `Run` falls
+  back to `help`, which defaults to `%i[help list]`, exiting 0
+  with no description, task list, options, or examples.
+  `wile --help` is just the `bin/wile` heredoc (one usage line,
+  global options, WORD/FILE types); `wile list --list` is 27
+  tasks, one terse line each, scraped from task headers; `wile
+  help <task>` is that task's header block, uneven across
+  tasks (`smell` gets a full classification list, `bump` a
+  single usage line). There is no man page in the repo — no
+  `man/` directory, no `.1` file, nothing in the gemspec.
+  Possible TODO, format undecided: a real Unix man page
+  (`wile.1`, viewable via `man wile`) and/or bare `wile`
+  printing the manual to stdout (like `git` with no args).
+  Wrinkles: RubyGems does not put gem man pages on `MANPATH`
+  automatically, especially under rbenv, so `man wile` after
+  `wile install` may not find it without user `MANPATH`
+  configuration; bare-`wile` printing needs a paging decision
+  (plain stdout like `--help` today, or through `less`/`man`).
+  Source-of-truth question, also undecided: generated from
+  task headers (`Help.scrape_help` already does this — single
+  source, always in sync, but headers are terse, so making
+  them beefy is a 27-file header-writing job that would also
+  improve `wile help <task>` and `wile list`), generated from
+  the wiki (`Tasks.md` plus 27 `wile-*.md` pages, ~1,500 lines
+  already written, but the wiki is a separate repo not in the
+  gem build, and is stale in places), or hand-written in the
+  repo (simplest to write, drifts from both unless owned).
+  Content for "beefy": NAME/DESCRIPTION (README summary:
+  prescriptive dispatcher, living template, no config file),
+  SYNOPSIS, global options, all 27 tasks grouped (project
+  maintenance, code analysis, template, etc.) with usage and
+  a paragraph each, EXAMPLES (fish/`goto`/`wile install` flow,
+  `wile mkdir`, `wile test`), FILES (`.version`,
+  `.ruby-version`, `cache/`, `.wileignore`, `.gemignore`),
+  EXIT CODES (sysexits table, already on the Install page),
+  and ENVIRONMENT (`RUBYLIB`, the `RBENV_VERSION` pin,
+  fish/`goto`). Note: the global options list includes
+  `--config=FILE`, advertised but never read (L2 above) — a
+  beefy manpage would either document a dead option or force
+  that decision. From Carlos's local TODO list, 2026-10-26.
 
 ## Code health
 
