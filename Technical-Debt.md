@@ -353,6 +353,35 @@ against upstream `a1b6e6c` on 2026-10-21.)
   against the running Ruby, not the floor, and the bash rbenv
   script echoes the `rbenv >= 1.3` floor — both additional drift
   channels under any option.
+- **Extract the bootstrap scripts' common helpers into a shared
+  module.** The five Ruby bootstrap scripts duplicate, verbatim:
+  `confirm?` (identical 7-line body in all five:
+  `bootstrap_ruby_gems:136`, `bootstrap_fish:209`,
+  `bootstrap_fisher_plugins:161`, `bootstrap_system_commands:130`,
+  `bootstrap_install_neovim:196`), `error!` (identical 3 lines in
+  all five), `which` + `paths` (verbatim in four — fish, fisher,
+  system commands, neovim; gems uses backtick `` `which` ``
+  instead), and `verify_linux!` (verbatim in fish, system
+  commands, neovim; gems deliberately has none). Possible TODO:
+  extract `confirm?`, `error!`, `which`/`paths`,
+  `verify_linux!`, and a generalized `version_ok?(version, min)`
+  (fisher's form) into a shared module, required directly like
+  `Wile::Sysexits` (`lib/wile/sysexits.rb`, already included by
+  all five scripts) — a direct `require_relative` into
+  `lib/wile/autoloads/`, since autoloads register only in
+  `Run#initialize` — and consider reusing `confirm?` in wile
+  tasks, which would also close L11 above (`dictionary.rb:32`,
+  `lexicon.rb:31` accept only uppercase `Y`). Design wrinkles to
+  settle first: the gems script's prompts warn plain, the other
+  four use `.yellow`/`.red`, because gems does not load
+  `colorize` — a shared helper either drops the colour or
+  requires it. Out of scope: bash `bootstrap_ruby_rbenv`, which
+  cannot share Ruby methods, and the non-identical gates —
+  `verify_rbenv!` (fish checks only the executable path, gems
+  also checks PATH) and `verify_ruby_version!` (exact
+  `.ruby-version` vs. a `>=` floor). Distinct from the
+  single-sourcing item above: that is floors/constants, this is
+  methods. From Carlos's local TODO list, 2026-10-26.
 - **The final `wile install` still has friction.** The INSTALL TODO
   itself closed 2026-10-25 (`ac4e912` + `61a9a6a`: the README tail,
   and the `RBENV_VERSION` per-invocation pin for outside-the-clone
