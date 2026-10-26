@@ -33,6 +33,29 @@ decides what gets picked up; the standing labels say where an item stands:
   raw at `:98`), unlike the sibling plain branch, which escapes both
   paths (`:89-90`). Possible fix: `Shellwords.escape(pfile)`.
   See [[wile compare|wile-compare]].
+- **Shellwords review — validate the input before running, not
+  escape-and-run.** Shell escaping itself is fine, but it is not
+  the guard: if the input string is not a filename (or not the
+  expected input at all — a malicious string), the command must
+  not be run on it at all, escaped or not. Escaping makes a
+  string safe *as a shell word*; it does not check that it is
+  what we think it is, and it does not cover option injection —
+  verified 2026-10-26, `Shellwords.escape("-leading")` returns
+  `"-leading"` unchanged, and none of the escaped sites use a
+  `--` separator, so a leading-dash string is still parsed as an
+  option by `egrep`/`diff`/`reek`/`rubocop`. Possible TODO:
+  review every shell-call site and add validation *before* the
+  call — e.g. a real file in the project tree, matching the
+  allowed filename pattern (`tc_weird_filenames`), not starting
+  with `-` — and refuse invalid input instead of escaping it
+  and proceeding. Sites in scope: the escaped calls
+  (`note.rb:18`, `todo.rb:32`, `review.rb:128-150`,
+  `compare.rb:89-90`, `gem_utils.rb:64`), the unescaped ERB
+  branch (M7 above), and the unescaped `GemUtils` project-name
+  calls (M4 above, project name unconstrained for pre-existing
+  directories). Distinct from M4/M7's escape fixes: this is
+  validation-first, not just escaping. From Carlos's local TODO
+  list, 2026-10-26; principle confirmed by Carlos the same day.
 - **L1.** A broken pipe is an internal error: `wile compare | head -5`
   exits 70 with a backtrace. There is no `Errno::EPIPE` rescue in
   `lib/wile.rb`. Possible TODO: rescue `EPIPE` and exit quietly.
