@@ -73,15 +73,18 @@ unnecessary complication in the daemon is the right architecture in
 the tool, and vice versa.
 
 Wile's own settlement is a mix, and the mix is the point. The entry
-point registers the autoloadable modules by scanning the autoloads
-directory, and each task's file is required only when that task is
-actually dispatched — so `wile help` does not pay for the machinery
-of tasks it will never run. At the same time, a few things are loaded
-eagerly because every path needs them: the colour library, for
-instance, is required up front because error and help output use it
-throughout, and the task registry itself has to exist before dispatch
-can happen. A pure rule — "always lazy" or "always eager" — would be
-simpler to state and worse in both directions.
+point is thin: `lib/wile.rb` only declares the stdlib autoloads, the
+`HelpParser` autoload, and the `colorize` require, plus autoload
+entries for `Run`, `Sysexits`, and `Refinement`. The autoload-directory
+scanning lives in `Wile.autoloads` (`lib/wile/run.rb`), called from
+`Run`'s initialize — and each task's file is still required only when
+that task is actually dispatched, so `wile help` does not pay for the
+machinery of tasks it will never run. At the same time, a few things
+are loaded eagerly because every path needs them: the colour library
+is required up front because error and help output use it throughout,
+and the task registry itself has to exist before dispatch can happen.
+A pure rule — "always lazy" or "always eager" — would be simpler to
+state and worse in both directions.
 
 ## Size against maintainability
 
