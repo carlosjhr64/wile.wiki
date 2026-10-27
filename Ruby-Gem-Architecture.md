@@ -270,6 +270,46 @@ called internal. The point of naming it is to say which
 libraries carry a promise to outside users, and which may
 change as internal machinery without that promise.
 
+### Where libraries are loaded
+
+The loading rule, stated 2026-10-27, is to limit the locations
+where libraries are loaded, so `require` statements are not
+sprinkled all over the place:
+
+- Any external library should be stated in
+  `lib/<project>.rb`.
+- Anything else must be loaded in `lib/<project>/run.rb`,
+  and may only load internal libraries.
+
+In other words, there are two loading locations to check:
+external libraries in the entry manifest, internal libraries
+in `Run`. A task file, an autoload file, or any other feature
+file should not introduce its own external require, and should
+not become a third loading location.
+
+Current tensions at Wile `00fff62`, recorded here rather than
+resolved, because the changes to meet this rule are still to
+be made:
+
+- `lib/wile/utilities.rb` requires `rbconfig`, an external
+  stdlib library, and requires `sysexits` directly. That is
+  the `00fff62` pre-load used by the bootstrap scripts, so
+  moving it will need to reckon with why that pre-load
+  exists.
+- `bin/bootstrap_install_neovim` requires `digest` and
+  `tmpdir`, and `bin/bootstrap_ruby_gems` requires
+  `rbconfig`, directly in the bootstrap scripts rather than
+  in `lib/wile.rb`.
+- `lib/wile.rb` itself autoloads internal modules (`Run`,
+  `Sysexits`, `Refinement`, `Utilities`) as well as external
+  ones. Whether those core internal autoload registrations
+  count as loading in `lib/wile.rb`, or as an exception for
+  the entry point that must start `Run`, is part of the
+  change to be worked out, not settled here.
+- No task or autoload file currently has a real `require`
+  statement; the only `require` mentions there are comments
+  and scrape patterns. That part already fits the rule.
+
 In Wile today, that shape is already visible: `bin/wile`
 requires only `wile` and hands the parsed options to
 `Wile::Run`; `lib/wile.rb` is the entry manifest, with stdlib
