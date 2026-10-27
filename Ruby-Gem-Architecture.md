@@ -1,0 +1,270 @@
+# Ruby Gem Architecture
+
+A gem is three things bundled together: code, a manifest, and a
+contract with its users. The manifest is the gemspec. The code is
+what you promise to keep stable. Everything else, tests, docs,
+executables, and release tooling, exists to protect that promise.
+
+This page states the conventional best practices first, then how
+Wile deliberately drifts from them, then the goal architecture
+Wile is moving toward. A drift listed here is not, by itself, a
+defect. Some drifts are the design. Where a point is still
+undecided, it is marked as such.
+
+## The conventional layout
+
+```
+my_gem/
+  lib/my_gem.rb
+  lib/my_gem/version.rb
+  lib/my_gem/client.rb
+  lib/my_gem/errors.rb
+  bin/my_gem
+  test/ or spec/
+  README.md
+  CHANGELOG.md
+  LICENSE.txt
+  my_gem.gemspec
+```
+
+`lib/my_gem.rb` is the entry point. It defines the public
+namespace and loads, or registers for lazy loading, the rest.
+Files under `lib/my_gem/` stay namespaced under `MyGem`, so they
+do not collide with other gems.
+
+## Best practices
+
+### The gemspec is a manifest, not application code
+
+The gemspec should be readable without loading the whole library.
+That is why the usual pattern is a tiny, dependency-free
+`version.rb` defining `MyGem::VERSION`, which the gemspec
+requires. If the gemspec has to boot the library to find its own
+version, files, or dependencies, the build becomes fragile.
+
+The gemspec should also carry the metadata tools and humans use
+to find the project: name, version, homepage, author, license
+identifier, and, where they exist, source code, changelog, and
+bug tracker URIs. Its file list should be generated from version
+control rather than hand-maintained, so a moved file does not
+silently disappear from the built gem.
+
+### The entry point loads, it does not fix the environment
+
+`bin/my_gem` should normally just require the gem and hand off
+to its runner. It should not manipulate `$LOAD_PATH` to make
+development work. In development that job belongs to Bundler or
+`-Ilib`; in production it belongs to RubyGems. A gem that fixes
+its own load path inside `lib/` is papering over an environment
+problem in the wrong place.
+
+For larger gems, autoloading or a loader like Zeitwerk keeps
+startup fast and file organization predictable: one constant per
+file, with matching names and paths. For smaller gems, explicit
+requires are simpler and easier to reason about. Either is fine;
+mixing both without a rule is where confusion starts.
+
+### The library and the executable are separate concerns
+
+A gem that is both a library and a command line tool should keep
+those concerns separate. The library should raise errors, return
+values, and know nothing about stdout, exit codes, or argument
+parsing. The executable should be thin: parse arguments, call
+the library, print human-friendly output, and translate
+exceptions into exit codes. See [[Wile Sysexits|Wile-Sysexits]]
+for one vocabulary for that translation.
+
+When those layers mix, the library becomes hard to test and hard
+to reuse, and the CLI becomes hard to change without breaking
+programmatic users.
+
+### One version source, and a version that means something
+
+Version in one place only. Semantic versioning is the usual
+contract: patch for bug fixes, minor for backward-compatible
+features, major for breaking changes. See
+[[Semantic Versions|Semantic-Versions]].
+
+Changing the version string without changing behaviour, or
+changing behaviour without changing the version, breaks trust
+faster than almost anything else.
+
+### Dependencies are a liability, not a feature list
+
+Keep runtime dependencies as small as possible. Every dependency
+is code you did not write, but whose breakage you will own. Use
+pessimistic constraints like `~> 2.1` rather than exact pins for
+runtime dependencies, so users can get patch fixes without a new
+release from you. Put development tools, test frameworks, and
+linters in development dependencies or the Gemfile, not in the
+runtime list: users installing the gem should not pay for the
+test suite. Declare `required_ruby_version` honestly, and test
+against the oldest Ruby claimed, not just the newest one run.
+
+Do not depend on a gem just for one trivial helper if the
+standard library already does it well.
+
+### A small public surface, no global side effects
+
+Expose a few well-named entry points, a configuration object
+rather than scattered globals, and a clear error hierarchy, for
+example `MyGem::Error` with subclasses, rather than raising
+generic `RuntimeError` everywhere.
+
+Avoid monkey-patching core classes or other libraries. If an
+extension is needed, do it in a clearly marked, opt-in
+refinement or module, not as a side effect of requiring the gem.
+Avoid global mutable state. If configuration is needed, prefer
+an explicit object the caller passes in, or a single documented
+configuration block, over hidden class variables that change
+behaviour from a distance.
+
+### Tests, docs, and release protect the contract
+
+Tests belong in the repository but not in the shipped gem,
+unless they are part of the product. Test the public API rather
+than private internals, and include the awkward cases: bad
+input, missing files, network failure, empty results.
+
+The README should answer, in order: what this is, how to
+install it, how to use it in five minutes, and where to go for
+detail. Detailed API docs belong in guides or generated docs,
+not crammed into the README. A changelog is human-written, per
+release, and user-facing; a git log is not a substitute for it.
+See [[Changelog|Changelog]] and
+[[GitHub Releases|GitHub-Releases]].
+
+For release, the checklist is short but worth automating:
+version bumped in one place, changelog updated, tests and
+linters green, `gem build` succeeding from a clean checkout,
+and the gem pushed with MFA enabled or, better, trusted
+publishing from CI.
+
+## How Wile drifts, deliberately
+
+Wile follows the conventional shape where that shape serves a
+task dispatcher, and drifts where the dispatcher role, the
+living template, or its own rules require something else.
+
+- **Wile is an application, not a reusable library.** There is
+  no documented public API beyond its CLI tasks. Judging it for
+  lacking a library surface misses the point: its consumers are
+  the projects it manages, not other gems requiring it.
+- **The clone is the configuration.** There is no
+  configuration file and no general-purpose configuration
+  object. The `cache/` template plus the code itself are meant
+  to be edited and installed locally. That inverts the usual
+  advice to keep configuration separate from code, but it is
+  the stated design.
+- **The template ships inside the gem.** The gemspec file list
+  is long because `cache/` is the product: scaffold files,
+  template tests, hooks, and dotfiles. A conventional gem would
+  look bloated here; Wile would be useless without that
+  payload. Only `wile` is listed as an executable. The
+  `bin/bootstrap_*` scripts are install tooling, excluded from
+  the gem by `.gemignore`, as are `Gemfile`, `test/`, and
+  `features/`.
+- **The version source is `.version`, not `version.rb`.**
+  `lib/wile.rb` reads it via `ROOT`, and `Info#version` reads
+  it the same way. The gemspec carries a propagated copy, kept
+  in sync by `wile bump` and `wile update gemspec`, not read
+  dynamically from `.version` at build time. That propagation
+  is a known lag point: a gemspec copy can trail the version
+  until the next update run.
+- **The version is not SemVer.** `wile bump` stamps the third
+  segment with the date, `YYMMDD`, giving versions like
+  `0.2.261026`. Major and minor still move, but the third
+  segment is a build date, not a patch counter.
+- **The toolchain is a runtime dependency.** The gemspec has
+  nine runtime dependencies and zero development dependencies,
+  including `cucumber`, `reek`, `rubocop`, and `test-unit`.
+  Normally those would be development-only, but Wile runs them
+  against other projects, so for its dispatcher role they are
+  runtime needs.
+- **System requirements are a probe registry.** The gemspec
+  `requirements` list includes tools such as `git`, `tmux`,
+  and `rbenv`. That list serves every project Wile helps
+  maintain, not just Wile itself, so registry membership does
+  not mean Wile strictly needs each row.
+- **The license lives in the README, not in `LICENSE.txt`.**
+  The full MIT text is the final section of `README.md`, and
+  the same text is embedded in the template
+  `cache/README.md.erb`. The gemspec declares `MIT` only. The
+  section does not currently bloat the README: it is 27 lines
+  of a 152-line file.
+- **`History.txt` is not a changelog.** `Project.archive`
+  moves a built gem into `pkg/` and appends only version,
+  timestamp, and md5sum to `History.txt`. It records no
+  description of changes. The changelog lives in the wiki, as
+  [[Changelog|Changelog]], and as of 2026-10-27 it has no
+  entries, because no version of Wile has been published or
+  released yet.
+- **Linux, fish, and tmux only, by design.** That is a
+  deliberate scope narrowing, not a portability gap. Other
+  platforms get the generic what-to-do, not a supported path.
+  Methods follow the system Wile's author runs, Debian-family
+  `apt-get`, rather than every Linux flavour.
+
+Current notes, not design points: as of Wile `00fff62`, the
+gemspec has no `metadata` block, so no `source_code_uri`,
+`changelog_uri`, or `bug_tracker_uri`, even though the README
+links to GitHub and to releases. The gemspec date can also lag
+the version date until the next `wile update gemspec` run.
+
+## The intended goal architecture
+
+This is the direction stated 2026-10-27, in progress. Most of
+it already matches Wile's current layout; the one open point is
+marked below.
+
+```
+bin/<project>
+  Handles the option-parsing effects.
+  Keeps a minimal require. Currently just one in bin/wile.
+
+lib/<project>.rb
+  Responsible for all the libraries needed.
+
+lib/<project>/requires.rb
+  The local-libraries list, if kept.
+  See the open point below.
+
+lib/<project>/run.rb
+  Holds Run, called as Run.new from bin/<project>.
+  A pattern used in other projects as well.
+
+lib/<project>/autoloads/
+  On-demand additional features, not core files.
+  Implicitly autoloaded when a constant is first referenced.
+
+lib/<project>/tasks/
+  Almost like autoloads, but not implicitly autoloaded.
+  The registry knows a task by its filename, and Run
+  explicitly requires that one task file when dispatching
+  to it.
+```
+
+In Wile today, that shape is already visible: `bin/wile`
+requires only `wile` and hands the parsed options to
+`Wile::Run`; `lib/wile.rb` is the entry manifest, with stdlib
+autoloads, an autoloaded `HelpParser`, an eager `colorize`
+require, and autoload entries for `Run`, `Sysexits`,
+`Refinement`, and `Utilities`; `lib/wile/run.rb` holds `Run`
+together with `Wile.autoloads` and the task dispatch; and
+`lib/wile/tasks/` files reopen `Wile::Tasks` with one task
+method each, loaded only on dispatch.
+
+Open point: whether to keep `lib/wile/requires.rb`. If it is
+kept, its `require_relative` would move into `lib/wile.rb`, so
+the entry manifest owns all library loading. It currently lives
+in `Run#initialize`, which loads the local libraries
+(`help`, `usage`, `tasks`) before dispatch.
+
+The through-line, and the point of the
+[[Developers Trilemma|Developers-Trilemma]] discussion, is
+that loading is a budget: core stays small and always present,
+features load on demand, and tasks load only when commanded.
+Nothing in the goal architecture changes that budget; it names
+where each kind of file belongs in it.
+
+Current as of Wile `0.2.261026` (`00fff62`), 2026-10-27.

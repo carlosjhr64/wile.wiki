@@ -56,3 +56,4 @@
   - [[Semantic Versions|Semantic-Versions]]
   - [[GitHub Releases|GitHub-Releases]]
   - [[Changelog|Changelog]]
+  - [[Ruby Gem Architecture|Ruby-Gem-Architecture]]
