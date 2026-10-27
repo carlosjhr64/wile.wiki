@@ -223,7 +223,10 @@ bin/<project>
   Keeps a minimal require. Currently just one in bin/wile.
 
 lib/<project>.rb
-  Responsible for all the libraries needed.
+  Entry manifest: defines the namespace and version, and
+  the core libraries the project always needs. It does
+  not have to load every library; features load on
+  demand, and tasks load on dispatch.
 
 lib/<project>/requires.rb
   The local-libraries list, if kept.
@@ -244,6 +247,29 @@ lib/<project>/tasks/
   to it.
 ```
 
+### Public and internal libraries
+
+Like a Ruby class has public and private methods, a project
+has public and internal libraries. The distinction is about
+what is meant to be available outside the project's core, not
+about where a file happens to live.
+
+- Public: a library intended for use outside the core. In
+  Wile, `Wile::Sysexits` is the example. Its constants are a
+  vocabulary other code, including the bootstrap scripts and
+  tasks, can use, and its exit codes are observable from
+  outside the process.
+- Internal: a library that is machinery, not meant to provide
+  public access. In Wile, `Wile::Tasks` is the example. Only
+  `Run` instantiates it to dispatch a command; its task
+  methods are commands, not a library API to depend on.
+
+This is a design classification, not yet a Ruby enforcement
+mechanism. Ruby does not hide a module merely because it is
+called internal. The point of naming it is to say which
+libraries carry a promise to outside users, and which may
+change as internal machinery without that promise.
+
 In Wile today, that shape is already visible: `bin/wile`
 requires only `wile` and hands the parsed options to
 `Wile::Run`; `lib/wile.rb` is the entry manifest, with stdlib
@@ -256,9 +282,11 @@ method each, loaded only on dispatch.
 
 Open point: whether to keep `lib/wile/requires.rb`. If it is
 kept, its `require_relative` would move into `lib/wile.rb`, so
-the entry manifest owns all library loading. It currently lives
-in `Run#initialize`, which loads the local libraries
-(`help`, `usage`, `tasks`) before dispatch.
+the entry manifest lists the core local libraries. It
+currently lives in `Run#initialize`, which loads the local
+libraries (`help`, `usage`, `tasks`) before dispatch. That
+move would not change the softened rule above: the manifest
+still would not have to load every library.
 
 The through-line, and the point of the
 [[Developers Trilemma|Developers-Trilemma]] discussion, is
