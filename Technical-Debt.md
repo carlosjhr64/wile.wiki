@@ -556,7 +556,24 @@ against upstream `a1b6e6c` on 2026-10-21.)
   script echoes the `rbenv >= 1.3` floor — both additional drift
   channels under any option.
 - **Extract the bootstrap scripts' common helpers into a shared
-  module.** The five Ruby bootstrap scripts duplicate, verbatim:
+  module — Closed (2026-10-26).** Landed as `lib/wile/utilities.rb`
+  (`Wile::Utilities`, autoloaded from `lib/wile.rb`) in upstream
+  `fb6134d` "Bootstrap script use Wile::Utilities", with the
+  bare-run fix in `00fff62` "bootstrap bug fixes and nits"
+  (all five scripts `require_relative '../lib/wile/utilities'`
+  before `require_relative '../lib/wile'`, so the autoloads never
+  fire for them; the `verify_ruby_project_version!` re-run hint
+  restored, and the fisher fish-version message reformatted).
+  All five Ruby scripts now `include Wile::Utilities` and drop
+  their local copies, keeping only script-specific methods.
+  The colour wrinkle is settled in favour of requiring colorize
+  (via `lib/wile.rb`) — which leaves one open review finding,
+  pending Carlos's word, not a new item here: on a truly fresh
+  Ruby, `bootstrap_ruby_gems` fails at load on the missing
+  `colorize` gem, the very gem its `bundle update --all` is
+  supposed to install. Bash `bootstrap_ruby_rbenv` stays out of
+  scope, as the item said. The five Ruby bootstrap scripts
+  duplicate, verbatim:
   `confirm?` (identical 7-line body in all five:
   `bootstrap_ruby_gems:136`, `bootstrap_fish:209`,
   `bootstrap_fisher_plugins:161`, `bootstrap_system_commands:130`,
