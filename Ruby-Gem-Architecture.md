@@ -214,8 +214,8 @@ the version date until the next `wile update gemspec` run.
 ## The intended goal architecture
 
 This is the direction stated 2026-10-27, in progress. Most of
-it already matches Wile's current layout; the one open point is
-marked below.
+it already matches Wile's current layout; points still to be
+worked out are marked below.
 
 ```
 bin/<project>
@@ -229,8 +229,7 @@ lib/<project>.rb
   demand, and tasks load on dispatch.
 
 lib/<project>/requires.rb
-  The local-libraries list, if kept.
-  See the open point below.
+  The list of required local libraries, loaded by Run.
 
 lib/<project>/run.rb
   Holds Run, called as Run.new from bin/<project>.
@@ -320,13 +319,13 @@ together with `Wile.autoloads` and the task dispatch; and
 `lib/wile/tasks/` files reopen `Wile::Tasks` with one task
 method each, loaded only on dispatch.
 
-Open point: whether to keep `lib/wile/requires.rb`. If it is
-kept, its `require_relative` would move into `lib/wile.rb`, so
-the entry manifest lists the core local libraries. It
-currently lives in `Run#initialize`, which loads the local
+Decided 2026-10-27: `lib/wile/requires.rb` is kept, and it
+is to be considered as a list of required local libraries
+being loaded by `Wile::Run`, so it is OK as it stands. It
+stays loaded from `Run#initialize`, which loads the local
 libraries (`help`, `usage`, `tasks`) before dispatch. That
-move would not change the softened rule above: the manifest
-still would not have to load every library.
+is the internal-loading side of the rule above, not a move
+into `lib/wile.rb`.
 
 The through-line, and the point of the
 [[Developers Trilemma|Developers-Trilemma]] discussion, is
