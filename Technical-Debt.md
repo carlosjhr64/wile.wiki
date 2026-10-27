@@ -7,7 +7,11 @@ install-story work that followed, and is listed so it isn't lost. Items
 closed since are marked as such in place (this page was reconciled against
 upstream `697a4da` on 2026-10-23, and merged 2026-10-26 from the
 Artifacts Library's `OpenIssues.md`, which was then deleted — this page
-is now the sole TODO list for Wile). Carlos
+is now the sole TODO list for Wile). Reconciled again 2026-10-27 against
+upstream `2e07926` for the Wile continued 12 rollover: no items newly
+closed; three mechanism notes below were updated to the post-restart
+state (single-sourcing caveat, helpers-extraction count, bootstrap-flags
+residue verification). Carlos
 decides what gets picked up; the standing labels say where an item stands:
 
 - **Deferred** — Carlos has seen it and put it off on purpose.
@@ -437,6 +441,9 @@ against upstream `a1b6e6c` on 2026-10-21.)
 - **Known residue (bootstrap flags).** A recognized flag anywhere wins
   first, so `--help --bogus` exits 0 instead of reporting the unknown
   argument. Kept as-is when the bad-usage check (`4ac9c21`) landed.
+  Verified 2026-10-27: still 0 on all six Ruby scripts
+  (`--help --bogus` prints help/usage and exits 0, HelpParser scripts
+  and the Ruby rbenv script alike).
 - **Wording nit (bootstrap packages) — Closed (2026-10-22).** Carlos
   ruled to broaden the wording and keep the single list (it is
   dissonant to read that one needs `git` to compile Ruby): `bff6984`
@@ -522,12 +529,13 @@ against upstream `a1b6e6c` on 2026-10-21.)
   `c6fc1bf`.) Carlos's distillation (2026-10-22): there are two
   candidate mechanisms and **no reason to do both** —
   - **Ask `Wile::CommandVersion`.** An accessor the scripts call
-    for their floors. Grounding caveat, verified: the scripts no
-    longer require `lib/wile` at all (since `7377d25` they read
-    `.version` directly for `--version`), and requiring it would
-    only *register* the autoloads anyway
-    (`Wile.autoloads` runs in `Run#initialize`), so a script or
-    test needs a direct
+    for their floors. Grounding caveat, updated 2026-10-27: the scripts
+    now require `lib/wile` (since `fb6134d`/`00fff62`; the 2026-10-27
+    restart dropped the separate utilities pre-load, but the
+    `lib/wile` require stands), yet `lib/wile.rb` does not autoload
+    `CommandVersion` (verified 2026-10-27 — it loads only via the
+    `Wile.autoloads` scan in `Run#initialize`), so a script or
+    test still needs a direct
     `require_relative '../lib/wile/autoloads/command_version'`.
   - **A drift test.** A new `test/tc_command_versions` (or an
     extended `test/tc_version`) that fails when a script's floor
@@ -601,6 +609,13 @@ against upstream `a1b6e6c` on 2026-10-21.)
   `.ruby-version` vs. a `>=` floor). Distinct from the
   single-sourcing item above: that is floors/constants, this is
   methods. From Carlos's local TODO list, 2026-10-26.
+  Update (2026-10-27): the utilities pre-load described above was
+  dropped again (`3da0e6a`–`2e07926` — all six Ruby scripts now
+  require only `lib/wile`); the bare-run safety now comes from
+  `lib/wile.rb`'s absolute autoload paths (`905c9cd`), and
+  `bootstrap_ruby_rbenv` is itself Ruby now (`a9f2442`) and also
+  includes `Wile::Utilities`, so the count is six scripts, not
+  five. The closure itself (helpers extracted) is unchanged.
 - **The final `wile install` still has friction.** The INSTALL TODO
   itself closed 2026-10-25 (`ac4e912` + `61a9a6a`: the README tail,
   and the `RBENV_VERSION` per-invocation pin for outside-the-clone
