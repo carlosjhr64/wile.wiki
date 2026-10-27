@@ -55,3 +55,4 @@
   - [[Developers Trilemma|Developers-Trilemma]]
   - [[Semantic Versions|Semantic-Versions]]
   - [[GitHub Releases|GitHub-Releases]]
+  - [[Changelog|Changelog]]
