@@ -46,6 +46,8 @@
   - [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]]
   - [[bootstrap_system_commands|Bootstrap-System-Commands]]
   - [[bootstrap_install_neovim|Bootstrap-Install-Neovim]]
+- Workflow
+  - [[Workflow]]
 - [[Technical Debt|Technical-Debt]]
 - References
   - [[Exit Codes|Exit-Codes]]
