@@ -48,6 +48,7 @@
   - [[bootstrap_install_neovim|Bootstrap-Install-Neovim]]
 - Workflow
   - [[Workflow]]
+  - [[Neovim]]
 - [[Technical Debt|Technical-Debt]]
 - References
   - [[Exit Codes|Exit-Codes]]
