@@ -16,7 +16,15 @@ residue verification). Reconciled again 2026-10-29 against upstream
 reconciliation): no items newly closed; the sysexits item's mechanism
 attribution was corrected, the helpers-extraction item's require/colour
 rationale was corrected, and its open colorize finding was narrowed to
-the standalone-gems case by the rbenv postamble (see that item). Carlos
+the standalone-gems case by the rbenv postamble (see that item).
+Reconciled again 2026-10-29 against upstream `f559a30` for the Wile
+continued 13 rollover: no items newly closed, and no item's
+open/deferred status changed; the pull review of `4e8fd4c..f559a30`
+completed the same day (27 per-file reports, 1 bug —
+`cache/test/tc_encoding` missing from `wile.gemspec` `s.files` — and 2
+open questions, on the `lib/wile.rb` `VERSION` literal and on
+`test/tc_tags`; reports downloaded by Carlos and then moved to
+recoverable trash at his direction, expiry 2026-11-28). Carlos
 decides what gets picked up; the standing labels say where an item stands:
 
 - **Deferred** — Carlos has seen it and put it off on purpose.
