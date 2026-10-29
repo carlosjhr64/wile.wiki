@@ -34,10 +34,12 @@ anything else runs.
 
 ## tc_version
 
-Checks that the version string agrees everywhere. The reference is the first
-`\d+\.\d+\.\d+` found in `lib/*.rb`:
+Checks that the version string agrees everywhere. The reference is
+`.version` itself, when it exists (only if it is missing does the test
+fall back to the first `\d+\.\d+\.\d+` found in `lib/*.rb`, warning
+that `.version` should be the authoritative source):
 
-- `.version` equals it
+- the first version string in `lib/*.rb` equals it
 - `data/VERSION` equals it (if the file exists)
 - `bin/* --version` prints it (if a bin executable exists)
 - the gemspec's first version string equals it
@@ -51,10 +53,11 @@ writes the version everywhere, `tc_version` proves it.
 
 Spelling hygiene for prose and identifiers. Extracts every word from
 `README.md`, `bin/*`, and `lib/**/*.rb` (egrep → strip escapes → split
-camelCase → lowercase → sort unique), then flags words whose 3-letter chunks
-are all missing from the compressed word list `test/cons.gz`. The survivors
-are written to `tmp/dictionary` and diffed against `.dictionary`. Any
-difference fails. `wile dictionary` shows the diff and offers to accept the
+camelCase → lowercase → sort unique), then flags words with any 3-letter
+chunk missing from the compressed word list `test/cons.gz` — a word is
+known only when every trigram is present. (Words shorter than 3 letters
+are assumed good.) The survivors are written to `tmp/dictionary` and
+diffed against `.dictionary`. Any difference fails. `wile dictionary` shows the diff and offers to accept the
 new words.
 
 ## tc_lexicon
@@ -66,11 +69,12 @@ and diffs against `.lexicon`. New symbols fail the test until accepted via
 
 ## tc_comments
 
-Not a style rule — a parsing guard. It fails on side comments ending in
-`' " / ) \ } ]`, because a trailing quote or bracket makes it harder to
-split the comment out from the Ruby code on that line. The boundary stays
-unambiguous when side comments never end in a character that could belong
-to the code's strings or brackets. Full-line comments are exempt.
+Not a style rule — a parsing guard. It fails on side comments containing
+`' " / ) \ } ]` anywhere in the comment, because a quote or bracket in
+the comment makes it harder to split the comment out from the Ruby code
+on that line. The boundary stays unambiguous when side comments never
+contain a character that could belong to the code's strings or brackets.
+Full-line comments are exempt.
 
 ## tc_long_chains
 
@@ -108,6 +112,28 @@ Requires every `lib/**/*.rb` to have a corresponding `test/tc_*` unit test
 the test. Wile itself does not keep this file (it's the one template test
 Wile excludes), which is why `wile tc` reports no custom tests in the Wile
 repo.
+
+## tc_encoding
+
+Reports non-ASCII lines and fails on invalid UTF-8 sequences in
+git-tracked text files (binary files, detected by a NUL byte, are
+skipped). Entry points are expected to set
+`Encoding.default_external = Encoding::UTF_8` first, so this test
+guards the data the project actually reads.
+
+## tc_weird_filenames
+
+Checks every filename in the tree (pruning `./.git` and `./tmp`) is
+valid-encoded and matches `/\A[a-zA-Z0-9._][a-zA-Z0-9._-]*\z/` — no
+spaces, no leading dash, no characters outside letters, digits, dot,
+underscore, and hyphen.
+
+## tc_tags
+
+Wile's own suite only — not shipped in the template. Regenerates the
+`tags` file with `ripper-tags` over `lib/**/*.rb`, `bin/*`,
+`test/tc_*`, and `test/test_module.rb`, and reports if it changed.
+It never fails on a change; it just keeps the tags file current.
 
 ## test_module.rb
 

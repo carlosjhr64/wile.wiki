@@ -21,7 +21,9 @@ extensionless `test/tc_*` scripts — optionally filtered by matchers against
 the path, and runs each one directly as an executable with
 `--verbose=important-only --ignore-name=test_rubocop_and_reek`. The first
 failure raises `failed: <file>` and aborts the run. On success it prints the
-elapsed time and `OK`.
+elapsed time and `OK` — but a filter matching no files still prints the
+elapsed time and `OK`: it iterates zero files and never fails, so `OK`
+does not by itself mean any test ran.
 
 See [[Project Tests|Project-Tests]] for what each `tc_*` test checks.
 
@@ -35,7 +37,9 @@ $ wile test dictionary lexicon
 
 ## Gotchas
 
-- Matchers filter by path substring, so `wile test version` matches
-  `test/tc_version`.
+- Matchers are regexes matched against the path (`tf.match?`), not plain
+  substrings — plain words behave substring-like because the regex is
+  unanchored, but metacharacters are active. So `wile test version`
+  matches `test/tc_version`.
 - A failing test aborts the whole run — later tests don't execute.
   [[wile publish|wile-publish]] runs this, so a red suite blocks releases.

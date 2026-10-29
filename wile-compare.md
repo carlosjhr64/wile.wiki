@@ -44,13 +44,17 @@ $ wile compare test/
 
 ## Gotchas
 
-- `compare` always exits `0`, even with missing or drifted files. This is by
+- `compare` exits `0` with missing or drifted files. This is by
   design: the task is purely informational. You may diverge from the template
   in any way you like, so drift is not an error. No mismatch count is even
   computed — `compare` just prints, and the dispatcher discards the task's
-  return value (`lib/wile.rb:33`); it is not meant to gate CI.
-- `--trace` is not a whitelisted option for `compare`; the README console
-  markers claim otherwise, but `wile compare --trace` exits `64`.
+  return value (`lib/wile/run.rb`); it is not meant to gate CI. The one
+  exception is an empty comparison: `check_p2c!` raises when the map is
+  empty or matchers filter everything out, so `wile compare zzznopezzz`
+  exits `1`.
+- `--trace` is not a whitelisted option for `compare`; the README's
+  *global* options list (not any compare passage) is the only place
+  `--trace` appears there, but `wile compare --trace` exits `64`.
 - Possible TODOs (see [[Technical Debt|Technical-Debt]]): the ERB diff
   branch (`diff_erb`) doesn't `Shellwords.escape` the filename the way
   the plain branch does (M7), and `COMPARE_USAGE`'s wording wrongly

@@ -21,7 +21,8 @@ prompts `Update lexicon(Yes/No)?: `, copying `tmp/lexicon` over `.lexicon`
 on confirmation. Prints `OK` on success, `Fail` and exit `1` otherwise.
 
 The test (`cache/test/tc_lexicon`) runs `ruby-parse` over `bin/*` and
-`lib/**/*.rb`, extracts every symbol (`egrep -o ':@?\w+'`), sorts and dedupes
+`lib/**/*.rb`, extracts every symbol via Ruby `text.scan(/:@?(\w+)/)`
+over the `ruby-parse` output, sorts and dedupes
 them into `tmp/lexicon`, and fails if it differs from `.lexicon`. So the
 lexicon is the project's accepted vocabulary of symbols.
 
@@ -36,5 +37,13 @@ $ wile lexicon --check
 
 - Like `dictionary`, the prompt only accepts an answer containing uppercase
   `Y` (`lexicon.rb:28`).
+- If `colordiff` is absent, the task shows no diff on failure: it runs
+  `system 'colordiff .lexicon tmp/lexicon'` and ignores the result. The
+  test itself falls back to plain `diff`.
 - Requires the `parser` gem (`ruby-parse`); the test file notes this in a
-  commented-out require.
+  commented-out require. Forward note: under the decided Technical Debt
+  #21 semantics, that bare `# require 'parser'` comment
+  (`cache/test/tc_lexicon:9`) will count for nothing and will need
+  `# wile: require 'parser'` — the `ruby-parse` invocation via
+  `IO.popen` matches no system/spawn OS scrape, so the comment is its
+  only declaration.

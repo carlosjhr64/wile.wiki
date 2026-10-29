@@ -1,15 +1,24 @@
 # bootstrap_ruby_rbenv
 
-Phase 1 of the fresh-machine install story: a standalone bash script
-(`bin/bootstrap_ruby_rbenv`) that guarantees a working Ruby via rbenv —
-before anything Ruby-side can run. It is interactive throughout: every
-step asks, every prompt defaults to No, and EOF/closed stdin declines
-cleanly instead of hanging. Current as of upstream `697a4da` (2026-10-22).
+Phase 1 of the fresh-machine install story: a Ruby script
+(`bin/bootstrap_ruby_rbenv`) that guarantees the *project* Ruby via
+rbenv. It is interactive throughout: every step asks, every prompt
+defaults to No, and EOF/closed stdin declines cleanly instead of
+hanging. Current as of upstream `f559a30` (2026-10-29), version
+`0.2.261029`.
 
-It is *not* a `wile` task — it can't be, since Ruby isn't guaranteed to
-exist yet. The follow-on phases are written in Ruby now that this script
-guarantees one: [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] (landed)
-and [[bootstrap_fish|Bootstrap-Fish]] (landed) so far.
+It is *not* a `wile` task — it can't be, since the project Ruby and
+its gems aren't guaranteed to exist yet. The script itself is Ruby,
+so it runs on whatever Ruby you already have — the bootstrap Ruby.
+The policy floor for that bootstrap Ruby is 3.3: distinct from
+Wile's own `>= 4.0` project Ruby and from the gemspec floors
+(`help_parser >= 0`, `colorize >= 2.6`). The script itself enforces
+no Ruby-version gate, so a sub-3.3 bootstrap Ruby gets no warning
+from it — README's framing is "less than 4, just try it and see"
+(Carlos's own system Ruby is 3.1, below the floor). The follow-on
+phases are written in Ruby now that this script guarantees the
+project Ruby: [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] (landed)
+and [[bootstrap_fish|Bootstrap-Fish]] (landed).
 
 ## Gates (up front, in this order)
 
@@ -29,6 +38,23 @@ and [[bootstrap_fish|Bootstrap-Fish]] (landed) so far.
   plus usage and exits 64 (`EX_USAGE`, Wile's convention). A recognized
   flag anywhere wins first (`--help --bogus` still exits 0) — known
   residue, kept as-is.
+
+## The preamble: gems for the bootstrap Ruby
+
+The gates above run first; the preamble runs next, before
+`lib/wile` is even loaded — because the phases below need gems
+that may be missing. `REQUIRED_BOOTSTRAP_GEMS` is `help_parser`
+and `colorize`. If either is missing from the *running*
+bootstrap Ruby, the script offers a confirm-gated
+`gem install --user-install` of the missing ones. Declining
+exits 1; an install failure exits 71; after installing, each
+gem is required, and a load failure exits 69. Decline and
+failure here are not success — a user who goes on to the next
+script anyway is not following instructions, and the failure
+that follows is user error, not a script gap.
+
+Only then does the script load `lib/wile` and run the four
+phases.
 
 ## The four phases
 
@@ -65,16 +91,39 @@ and [[bootstrap_fish|Bootstrap-Fish]] (landed) so far.
    version, else it exits 78 (`EX_CONFIG`) with the fish/bash
    `rbenv init` lines (your shell's shims aren't initialized). On success: `Ruby verified: …`
 
+## The postamble: gems for the target Ruby
+
+After the four phases complete, the script does the same gem
+check once more — this time in the *target* Ruby just
+installed, read from `.ruby-version`. It probes each of
+`help_parser` and `colorize` in that Ruby via
+`Wile::Utilities.gem_installed?` — a `gem list -i` probe run
+with `RBENV_VERSION` set to the target — and, if any are
+missing, offers a confirm-gated `gem install` into the target
+Ruby. Declining exits 1; an install failure exits 71; after a
+successful install it runs `rbenv rehash` if rbenv is
+available. Decline and failure are not success, as in the
+preamble.
+
+This is what closes the clean-gem-home gap for the documented
+sequence: `lib/wile.rb` requires `colorize` at load, so
+`bootstrap_ruby_gems` run standalone on a Ruby whose gem home
+lacks `colorize` dies with a LoadError before its gates run.
+The postamble prevents that for the rbenv-first sequence —
+but only if you accept its prompt. Decline it, and the gems
+phase will meet that LoadError next.
+
 ## Gotchas
 
 - Nothing runs without your confirmation; the script aborts (exit 1)
   rather than forcing anything.
 - README's INSTALL block runs it as `./bin/bootstrap_ruby_rbenv` right
   after `cd wile`.
-- The full install sequence is settled and shown in README's INSTALL
+- The full install sequence is shown in README's INSTALL
   block: this script, then `bootstrap_ruby_gems`,
-  `bootstrap_fish`, `bootstrap_fisher_plugins` (the gems and plugins
-  scripts still marked TODO there), and a final `wile install`.
+  `bootstrap_fish`, `bootstrap_fisher_plugins`,
+  `bootstrap_system_commands`, `bootstrap_install_neovim`,
+  and a final `wile install`.
 
 ## Possible TODOs
 

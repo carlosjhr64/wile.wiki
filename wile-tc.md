@@ -18,9 +18,18 @@ Usage:
 `lib/wile/tasks/tc.rb:19-40`. It takes the template's test list
 (`Cache#p2c_hash` keys matching `^test/tc_`, honoring `.wileignore`) and
 subtracts it from the project's `test/tc_*` files. What remains is custom —
-tests the project added beyond the template. They're printed in the order
-the ranked lib files imply (via `NvimFiles`), then any leftovers sorted.
-If there are none, it warns `No custom test/tc_*` in red.
+tests the project added beyond the template. The ordered section prints
+only the custom tests the ranked lib files imply (via `NvimFiles`), in
+that order; custom tests with no ranked-lib counterpart are silently
+dropped, never printed. If there are none, it warns `No custom test/tc_*`
+in red.
+
+The ranked-lib → test mapping is mechanical: strip `lib/`, join the
+remaining path segments with `_`, strip `.rb`, and prefix `test/tc_` —
+with one quirk, for a multi-segment path the first segment after `lib/`
+(the top-level namespace directory) is dropped before joining. So
+`lib/wile.rb` → `test/tc_wile`, `lib/wile/tasks.rb` → `test/tc_tasks`,
+and `lib/wile/autoloads/readme.rb` → `test/tc_autoloads_readme`.
 
 ## Examples
 

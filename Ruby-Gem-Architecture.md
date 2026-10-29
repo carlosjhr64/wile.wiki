@@ -190,8 +190,8 @@ living template, or its own rules require something else.
   The full MIT text is the final section of `README.md`, and
   the same text is embedded in the template
   `cache/README.md.erb`. The gemspec declares `MIT` only. The
-  section does not currently bloat the README: it is 27 lines
-  of a 152-line file.
+  section does not currently bloat the README: it is 26 lines
+  of a 160-line file.
 - **`History.txt` is not a changelog.** `Project.archive`
   moves a built gem into `pkg/` and appends only version,
   timestamp, and md5sum to `History.txt`. It records no
@@ -205,7 +205,7 @@ living template, or its own rules require something else.
   Methods follow the system Wile's author runs, Debian-family
   `apt-get`, rather than every Linux flavour.
 
-Current notes, not design points: as of Wile `00fff62`, the
+Current notes, not design points: as of Wile `f559a30`, the
 gemspec has no `metadata` block, so no `source_code_uri`,
 `changelog_uri`, or `bug_tracker_uri`, even though the README
 links to GitHub and to releases. The gemspec date can also lag
@@ -286,19 +286,25 @@ in `Run`. A task file, an autoload file, or any other feature
 file should not introduce its own external require, and should
 not become a third loading location.
 
-Current tensions at Wile `00fff62`, recorded here rather than
+Current tensions at Wile `f559a30`, recorded here rather than
 resolved, because the changes to meet this rule are still to
-be made:
+be made. Two tensions from the `00fff62` snapshot are now
+resolved and are not repeated here: the bootstrap scripts no
+longer pre-load `utilities`, and `bin/bootstrap_install_neovim`
+no longer requires `digest` and `tmpdir` directly, nor
+`bin/bootstrap_ruby_gems` `rbconfig` — all six scripts do a
+single `require_relative '../lib/wile'` (with the one exception
+below), and `lib/wile.rb` carries `tmpdir`, the `Digest`
+autoload, and the `RbConfig` autoload:
 
-- `lib/wile/utilities.rb` requires `rbconfig`, an external
-  stdlib library, and requires `sysexits` directly. That is
-  the `00fff62` pre-load used by the bootstrap scripts, so
-  moving it will need to reckon with why that pre-load
-  exists.
-- `bin/bootstrap_install_neovim` requires `digest` and
-  `tmpdir`, and `bin/bootstrap_ruby_gems` requires
-  `rbconfig`, directly in the bootstrap scripts rather than
-  in `lib/wile.rb`.
+- `bin/bootstrap_ruby_rbenv`'s preamble does a dynamic
+  `require gem_name` (`bin/bootstrap_ruby_rbenv:79`) for
+  `help_parser` and `colorize` before its
+  `require_relative '../lib/wile'`. That is a third loading
+  location outside `lib/wile.rb` / `run.rb`, forced by the
+  preamble's job — the main script needs those gems before
+  `lib/wile.rb` can load `colorize` — but it is a loading
+  location all the same.
 - `lib/wile.rb` itself autoloads internal modules (`Run`,
   `Sysexits`, `Refinement`, `Utilities`) as well as external
   ones. Whether those core internal autoload registrations
@@ -312,7 +318,7 @@ be made:
 In Wile today, that shape is already visible: `bin/wile`
 requires only `wile` and hands the parsed options to
 `Wile::Run`; `lib/wile.rb` is the entry manifest, with stdlib
-autoloads, an autoloaded `HelpParser`, an eager `colorize`
+autoloads (including `RbConfig`), an autoloaded `HelpParser`, an eager `colorize`
 require, and autoload entries for `Run`, `Sysexits`,
 `Refinement`, and `Utilities`; `lib/wile/run.rb` holds `Run`
 together with `Wile.autoloads` and the task dispatch; and
@@ -334,4 +340,4 @@ features load on demand, and tasks load only when commanded.
 Nothing in the goal architecture changes that budget; it names
 where each kind of file belongs in it.
 
-Current as of Wile `0.2.261026` (`00fff62`), 2026-10-27.
+Current as of Wile `0.2.261029` (`f559a30`), 2026-10-29.

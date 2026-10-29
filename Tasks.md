@@ -2,7 +2,8 @@
 
 Wile dispatches to task files in `lib/wile/tasks/`.
 `bin/wile` parses global options with `help_parser`, fuzzy-matches the task
-name, and calls the matching task method (`lib/wile.rb:29-35`).
+name, and calls the matching task method (dispatch in `lib/wile/run.rb`,
+fuzzy matching in `lib/wile/tasks.rb`).
 
 ## The dispatcher
 
@@ -12,16 +13,17 @@ name, and calls the matching task method (`lib/wile.rb:29-35`).
   `--config=FILE` is advertised but never read.
 - **Fuzzy matching** (`lib/wile/tasks.rb:13-20`): a task name matches by prefix,
   then suffix, then substring. Minimum 2 characters. Only a *unique* match
-  counts: `wile upd` → `update`, but `wile c` matches nothing useful and falls
-  back to help. `wile <task> --help` shows the global help; task help comes
+  counts: `wile upd` → `update`, but `wile c` matches nothing and raises
+  `UsageError` (exit `64`, with a list-help fragment in the message) — only
+  bare `wile` shows help. `wile <task> --help` shows the global help; task help comes
   from `wile help <task>`.
 - **Argument validation**: each task declares a `Usage` contract
   (`lib/wile/usage.rb`). Bad args raise `UsageError`.
-- **Exit codes** (`lib/wile.rb`, `handle_error`, sysexits): `64` bad usage,
+- **Exit codes** (`lib/wile/run.rb`, `handle_error`, sysexits): `64` bad usage,
   `1` runtime error, `70` internal software error (backtrace to stderr).
-  The `Wile::Sysexits` constants exist (landed `f9377a3`), but
-  `handle_error` still emits the literals — converting `wile` itself is
-  the open half of [[Wile Sysexits|Wile-Sysexits]].
+  The conversion landed at `c695f10`: `handle_error` exits `EX_USAGE` /
+  `EX_FAIL` / `EX_SOFTWARE` via the `Wile::Sysexits` constants (landed
+  `f9377a3`) — see [[Wile Sysexits|Wile-Sysexits]].
 - **Known debt**: piping into a closing reader (`wile compare | head -5`)
   raises `EPIPE` and exits `70` with a backtrace, and `UsageError`
   construction can mask the real error — these and all other open review
@@ -63,7 +65,8 @@ name, and calls the matching task method (`lib/wile.rb:29-35`).
 
 Wile is not on RubyGems, and it runs only on Linux. The README's
 INSTALL block is the flow: clone, run the bootstrap chain (one gated
-script per layer — Ruby, gems, fish, fisher plugins), then install:
+script per layer — Ruby, gems, fish, fisher plugins, system commands,
+neovim), then install:
 
 ```console
 $ git clone https://github.com/carlosjhr64/wile.git
@@ -72,14 +75,15 @@ $ ./bin/bootstrap_ruby_rbenv
 $ ./bin/bootstrap_ruby_gems
 $ ./bin/bootstrap_fish
 $ ./bin/bootstrap_fisher_plugins
-$ # TODO more bootstraping to be determined
+$ ./bin/bootstrap_system_commands
+$ ./bin/bootstrap_install_neovim
 $ wile install
 ```
 
 The bootstrap scripts come first because `bin/wile` does
-`require 'wile'` (via `help_parser` and the bundled gems) before the
-gem exists — on a fresh machine there is no plain `./bin/wile` until
-the gems phase has run. In Carlos's own environment the `cd` above
+`require_relative '../lib/wile'`, and `lib/wile.rb` requires `colorize`
+(while autoloading `HelpParser`) before the gem exists — on a fresh
+machine there is no plain `./bin/wile` until the gems phase has run. In Carlos's own environment the `cd` above
 is a [[goto]] `wile`: `pkg-goto` + `theme-local` source the project's
 `.config/fish` on arrival, putting `bin`/`.bin` on the path and `lib`
 on `RUBYLIB`, so bare `wile` resolves even pre-install. The final

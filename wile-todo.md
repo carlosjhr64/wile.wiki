@@ -18,11 +18,14 @@ Usage:
 ## How it works
 
 `lib/wile/tasks/todo.rb:17-25`. With no arguments, it runs
-`colora --on='^#\sTODO' --off='^#' TODO.md` — highlighting the TODO section
-heading of `TODO.md` via the `colora` gem. With matchers, it instead walks
-every Ruby file whose path matches, runs `egrep '#\s+TODO'` on each
-(shell-escaped filename), and prints the filename in blue with its TODO
-lines.
+`colora --on='^#\sTODO' --off='^#' TODO.md` — the `--on`/`--off`
+highlighting is colora's doing, not wile's; wile just shells out to it.
+With matchers, it instead walks `Project.rbfiles` (project files
+excluding `.git`, filtered to `.rb` files or executable files with a Ruby
+shebang — including `cache/` template and `test/` files, excluding
+non-executable shebang-less scripts), runs `egrep '#\s+TODO'` on each
+file whose path matches (shell-escaped filename), and prints the filename
+in blue with its TODO lines.
 
 ## Examples
 
@@ -33,8 +36,11 @@ $ wile todo order
 
 ## Gotchas
 
-- The no-argument form requires `TODO.md` to exist and the `colora` gem to
-  be installed; otherwise it fails silently-ish (system returns false).
+- The no-argument form is just `system "colora … TODO.md"` — wile code
+  itself establishes nothing about what happens if `colora` is missing or
+  `TODO.md` does not exist; whether anything prints in those cases
+  depends on the shell and colora, not wile. (Wile's own tree has no root
+  `TODO.md`, only `cache/TODO.md`.)
 - The two forms are unrelated: one reads `TODO.md`, the other greps code
   comments. `# TODO` comments in code never appear in the plain `wile todo`
   output.

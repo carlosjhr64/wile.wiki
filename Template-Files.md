@@ -27,13 +27,18 @@ comparison is "what would the template generate here", not the raw ERB.
 ## Exclusions
 
 `.wileignore` is a regex (extended mode) matched against template-relative
-paths. It currently excludes `examples/`:
+paths. The template's own file, `cache/.wileignore`, currently excludes
+`examples/`:
 
 ```console
 ^(
 examples
 )
 ```
+
+Wile's own root `.wileignore` additionally excludes `test/tc_lib_tests`
+— which is why Wile's own suite lacks `tc_lib_tests` while template
+projects keep and run it (see below).
 
 Excluded files are invisible to `compare`, `cp`, and `tc` — but `mkdir`
 still copies them.
@@ -42,8 +47,9 @@ still copies them.
 
 ### Root dotfiles
 
-- **`.version`** — `0.0.0`. The seed version. `wile bump` rewrites it;
-  `tc_version` checks it matches the code.
+- **`.version`** — `0.0.0` in the template, the seed version. It is the
+  authoritative version source: `wile bump` rewrites it (and the version
+  elsewhere), and `tc_version` checks everything else against it.
 - **`.ruby-version.erb`** → `.ruby-version` — the Ruby that scaffolded the
   project (`<%=RUBY_VERSION%>`). rbenv reads this.
 - **`.title.erb`** → `.title` — the project name in title case.
@@ -58,12 +64,14 @@ still copies them.
 - **`.lexicon`** — empty seed for the accepted-symbols list. See
   [[wile lexicon|wile-lexicon]] and `tc_lexicon`.
 - **`.gemignore`** — regex of paths excluded from the gem package *and*
-  from runtime dependencies (matched files count as development): dotfiles,
-  the gemspec, `cucumber.*`, `examples/`, `features/`, `Gemfile`,
-  `History.*`, `img/`, `sig/`, `test/`, `tmp/`, `TODO.*`.
+  from runtime dependencies (matched files count as development): dotfiles
+  except `.version`, `bin/bootstrap` executables, the gemspec,
+  `cucumber.*`, `examples/`, `features/`, `Gemfile`, `History.*`, `img/`,
+  `sig/`, `test/`, `tmp/`, `TODO.*`.
 - **`.gitignore`** — `TODO.*`, `*.swp`, `pkg/*.gem`, `tags`, `tmp`,
   `.git-backup-*`, `.solargraph.yml`.
-- **`.wileignore`** — the template exclusion regex (see above).
+- **`.wileignore`** — the template exclusion regex (see above); Wile's
+  own root `.wileignore` additionally excludes `test/tc_lib_tests`.
 - **`.rubocop.yml`** — `NewCops: enable`, line length 80. Enforced by
   `tc_rubocop`.
 - **`.rubocop-strict.yml`** — identical to `.rubocop.yml` today; used by
@@ -109,17 +117,18 @@ still copies them.
 
 ### `lib/`
 
-- **`lib/project.rb.erb`** → `lib/<project>.rb` — the version constant:
-  `module <Module>; VERSION = '0.0.0'; end`. The canonical version source;
-  `tc_version` and `wile bump` key off it.
+- **`lib/project.rb.erb`** → `lib/<project>.rb` — the version constant
+  reads the authoritative source at runtime:
+  `VERSION = File.read("#{ROOT}/.version").chomp`. `tc_version` and
+  `wile bump` key off `.version`, not off the lib constant.
 
 ### `git/`
 
 - **`git/hooks/pre-commit`** — installed to `.git/hooks/` by `mkdir`.
-  On commit it runs `ruby -c` over `lib/`, verifies the VERSION build
-  segment matches the last commit date (or today, if the tree is dirty),
-  and checks the README copyright year/author. A failing check aborts the
-  commit.
+  On commit it runs `ruby -c` over `lib/` and `bin/` (when `bin/` exists),
+  verifies the VERSION build segment matches the last commit date (or
+  today, if the tree is dirty), and checks the README copyright year. A
+  failing check aborts the commit.
 
 ### `test/`
 
@@ -128,14 +137,19 @@ by `wile test`. See [[Project Tests|Project-Tests]] for details.
 
 - **`test/tc_rubocop`** — all git-tracked Ruby files pass
   `rubocop --config .rubocop.yml`.
+- **`test/tc_reek`** — all git-tracked `.rb` files (excluding `cache/`)
+  pass `reek --config .reek.yml`.
 - **`test/tc_ruby_syntax`** — all git-tracked Ruby files pass `ruby -c`.
 - **`test/tc_version`** — `.version`, `data/VERSION`, `bin/* --version`,
-  the gemspec, and the README all agree on the version from `lib/*.rb`.
+  the gemspec, and the README all agree with `.version`, the
+  authoritative version source.
 - **`test/tc_dictionary`** — every word in README/`bin`/`lib` is a known
   word (3-letter chunks against `test/cons.gz`) or listed in `.dictionary`.
 - **`test/tc_lexicon`** — every symbol in `bin`/`lib` (via `ruby-parse`)
   is listed in `.lexicon`.
-- **`test/tc_comments`** — no trailing side-comments end with `'"/)\}]`
+- **`test/tc_encoding`** — git-tracked text files are valid UTF-8;
+  non-ASCII lines are reported.
+- **`test/tc_comments`** — no side-comments contain `'"/)\}]`
   (Prism-based).
 - **`test/tc_long_chains`** — warns (never fails) on 4+ method chains in
   `lib/`.
@@ -146,10 +160,17 @@ by `wile test`. See [[Project Tests|Project-Tests]] for details.
 - **`test/tc_lib_tests`** — every `lib/**/*.rb` has a matching
   `test/tc_*` file. (Excluded from Wile's own suite via `.wileignore`
   semantics — Wile doesn't keep this one.)
+- **`test/tc_weird_filenames`** — every filename (pruning `./.git` and
+  `./tmp`) is valid-encoded and matches
+  `/\A[a-zA-Z0-9._][a-zA-Z0-9._-]*\z/`.
 - **`test/test_module.rb`** — shared helpers: `TestModule::Coverage`
   (warns about methods lacking tests), `rubocop`/`reek` runner helpers,
   mock utilities.
 - **`test/cons.gz`** — gzipped word list backing the dictionary test.
+
+Wile's own `test/` additionally has `tc_tags` — it regenerates the
+`tags` file with `ripper-tags` and reports if it changed — which is not
+shipped in the template.
 
 ### `features/`
 
@@ -197,9 +218,10 @@ Cucumber suite, run by `tc_cucumber`.
   no decision yet.
 
   Standing rule: `tmp/` is part of the project's directory
-  structure — the place for scratch work — not cruft to be cleaned
-  up. Do not delete it. The tests write there, and anything else
-  temporary belongs there too. The tracked `README.md` is what
+  structure — the staging area where dictionary and lexicon outputs
+  land before you approve copying them to the dotfiles — not cruft
+  to be cleaned up. Do not delete it. The tests write there, and
+  anything else temporary belongs there too. The tracked `README.md` is what
   guarantees the directory on every clone and scaffold, and nothing
   removes it automatically: the system tmp cleaners only touch the
   OS `/tmp`, and `git clean` preserves the directory while the

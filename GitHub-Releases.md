@@ -83,7 +83,11 @@ things that happen to share a tag:
 - On the consuming side, [[bootstrap_install_neovim|Bootstrap-Install-Neovim]]
   is built entirely on GitHub releases: one fetch of Neovim's
   `releases/latest` gives both the latest stable version and the
-  per-asset digest, and the script downloads the prebuilt tarball
-  asset for its platform. That is the release as a distribution
+  per-asset digest — but the script does *not* download that
+  fetched asset's URL. It downloads from the
+  `/releases/latest/download/` redirect instead, so a release
+  landing between the fetch and the download would mismatch the
+  fetched digest. That is the release as a distribution
   channel — the version, the file, and something to verify the
-  file against, all in one place.
+  file against, all in one place — with that one race in the
+  wiring between the fetch and the download.

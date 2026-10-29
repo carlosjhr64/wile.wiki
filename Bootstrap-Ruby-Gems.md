@@ -20,11 +20,13 @@ fetches nothing. This phase is the one that downloads.
 
 ## Gates (up front, in this order)
 
-1. **Project root.** `.ruby-version` and `Gemfile` must both exist and
-   be non-empty, else it exits **66** (`EX_NOINPUT`) with "run this
-   from a Wile project's root directory." (This runs before argument
-   parsing, so `--help` outside a project root exits 66 — the same
-   deliberate ordering the rbenv script uses.)
+1. **Project root.** `.version`, `.ruby-version`, and `Gemfile` must
+   all exist and be non-empty, else it exits **66** (`EX_NOINPUT`)
+   with "run this from a Wile project's root directory." (HelpParser
+   runs at load, *before* this gate, so `--help` outside a project
+   root exits 0 — unlike the rbenv script, whose root gate runs
+   first and makes `--help` outside a project root exit 66 by
+   design.)
 2. **Arguments.** `-h`/`--help` prints usage, `-v`/`--version` prints
    `.version`; anything else unknown exits **64**. A recognized flag
    anywhere wins first, so `--help --bogus` exits 0 — the known
@@ -33,7 +35,7 @@ fetches nothing. This phase is the one that downloads.
    `rbenv` must resolve in `PATH`; otherwise it exits **69**
    (`EX_UNAVAILABLE`) with run-`./bin/bootstrap_ruby_rbenv`-first and
    re-run. On success it prints the `rbenv --version`.
-4. **`verify_ruby_version!`.** The running Ruby must match
+4. **`verify_ruby_project_version!`.** The running Ruby must match
    `.ruby-version` exactly **and** `RbConfig.ruby` must sit under
    `` `rbenv root`/versions/<expected>/ `` — the resolved root, not a
    hard-coded path, and not version equality alone (a system Ruby of
@@ -64,10 +66,23 @@ declines cleanly):
    lockfile commitments to honour, so resolve everything to the
    newest the Gemfile allows.
 3. `rbenv rehash` — so the new gem executables get their shims.
+4. `verify_gems!` — runs the resolved Ruby with
+   `-rbundler/setup -rhelp_parser` as a child, proving the gems
+   the next phases need actually load.
 
-Any command failing exits **71** (`EX_OSERR`) with the command
-named; there is no rehash or success line after a failure. Success prints
+Failures in steps 1–3 exit **71** (`EX_OSERR`) with the command
+named; there is no rehash or success line after a failure. A
+failure in step 4 exits **69** (`EX_UNAVAILABLE`) instead of
+printing "setup complete". Success prints
 "Ruby gems setup complete for Ruby *version*."
+
+Clean-gem-home caveat: `lib/wile.rb` requires `colorize` at
+load, so this script run standalone on a Ruby whose gem home
+lacks `colorize` dies with a LoadError before its gates run.
+In the documented sequence the rbenv postamble installs
+`colorize` into the target Ruby — but only if you accept its
+prompt (declining exits 1). Decline it, and this LoadError is
+what you will meet next.
 
 Verified on the VM (2026-10-21): every gate aborts before the
 prompt when it should — wrong `.ruby-version`, right version under a

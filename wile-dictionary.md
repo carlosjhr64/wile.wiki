@@ -22,9 +22,14 @@ Usage:
 `Fail` and exits `1`.
 
 The test (`cache/test/tc_dictionary`) extracts every word from `README.md`,
-`bin/*`, and `lib/**/*.rb`, lowercases and dedupes them, and flags words whose
-3-letter chunks are all absent from the compressed word list `test/cons.gz`.
-New words land in `tmp/dictionary`; `.dictionary` is the accepted list.
+`bin/*`, and `lib/**/*.rb`, lowercases and dedupes them, and flags a word
+when *any* of its 3-letter chunks is absent from the compressed word list
+`test/cons.gz` (`unrecognized?` is `!each_cons(3).all? { VALID.include? }`).
+Words shorter than 3 letters are assumed good — `each_cons(3)` is empty
+and `.all?` on it is true. The test writes the *entire* unrecognized set
+(sorted) to `tmp/dictionary` and asserts the diff against `.dictionary` is
+empty, so `.dictionary` must equal `tmp/dictionary` exactly: extra
+hand-added entries fail just as missing ones do.
 
 ## Examples
 

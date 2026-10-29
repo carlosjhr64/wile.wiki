@@ -48,10 +48,10 @@ earns a notice, not a failure.
 - **Form:** a Ruby script in the family idiom (HelpParser CLI,
   unknown arguments exit 64, confirm prompt defaults to No,
   `which`-based presence checks). Its position in the sequence
-  guarantees Ruby and `help_parser` are already present — the
-  constraint that forced
-  [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] to be bash does
-  not apply to the last phase.
+  guarantees Ruby and `help_parser` are already present. It is
+  phase 5, not the last phase —
+  [[bootstrap_install_neovim|Bootstrap-Install-Neovim]] follows
+  it — and the rbenv script it follows is Ruby, not bash.
 - **A Linux gate is correct here** — the mirror image of the
   no-Linux-gate decisions for the gems and fisher phases. This
   script's install work is apt work on a Debian-family Linux, so

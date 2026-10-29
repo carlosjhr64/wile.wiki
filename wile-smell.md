@@ -1,7 +1,8 @@
 # wile smell
 
-Classifies every method in `lib/` into lists: undefined, unused,
-independent, isolated, shared, reused.
+Classifies every method in `lib/` into overlapping lists: undefined,
+unused, independent, isolated, shared, reused. The lists are not a
+partition — see below.
 
 ## Help
 
@@ -28,21 +29,35 @@ Usage:
 references — then resolves cross-file references: an external call that
 matches a defined method links the two files' dependency/dependant lists
 (`add_undefined_methods`, `smell.rb:53-65`). Whatever external calls remain
-unresolved land in `undefined_methods`.
+unresolved land in `undefined_methods` — unless they resolve to a known
+constant (`known_constant?`), and some never get that far: `CodeData`'s
+`add_external` already diverts stdlib calls elsewhere and drops Kernel
+calls, so not every unresolved call lands in Undefined.
 
 Each list is then printed under a blue heading (`display`, `smell.rb:42-48`):
 
 - **Undefined** — called but never defined (red, unless it's a known
   `Class` method like `String.new`, which prints uncolored).
 - **Unused** — defined but never called.
-- **Independent** — called but calls nothing itself.
+- **Independent** — calls nothing itself, whether or not it is called.
 - **Isolate** — neither calls nor is called.
 - **Shared** — called from a different file than its own.
 - **Reused** — the same method name defined in more than one scope
   (`initialize` excluded).
 
-Matchers (regexes) filter methods by name; `--name=<list>` shows only one
-list, e.g. `--name=unused`.
+Matchers (regexes) filter methods by name; `--name=<pattern>` is an
+unanchored pattern match over the list names, not an exact list name — a
+short pattern matching several list names shows several lists (the
+`--name=unused` example works because it matches only Unused).
+
+The lists overlap: Isolate (neither calls nor is called) is a subset of
+both Unused (not called) and Independent (calls nothing), so one method
+can appear in three lists at once.
+
+Note: the Help block above is quoted verbatim, and its Independent
+wording ("methods that are used but do not depend on other methods")
+differs from the implementation too — Independent never checks whether
+a method is called.
 
 ## Examples
 

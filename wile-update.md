@@ -25,21 +25,28 @@ Usage:
 
 `lib/wile/tasks/update.rb:19-26`. Requires a clean git tree unless
 `--force`. With no argument, updates both; `README` or `gemspec` selects one.
-Afterwards it shows `git diff` of the two files (or `up-to-date` in green)
+Afterwards it shows `git diff` of the two files (or `up-to-date` in green;
+in the diff case it also prints `verify updated changes` in red)
 so you can verify before committing (`do_update_report`, `update.rb:28-35`).
 
 **README update** — `Readme#update!` (`lib/wile/autoloads/readme.rb:28-34`)
 rewrites three things in place:
 
-1. The first `\d+\.\d+\.\d+` line becomes the current version
+1. Only the version token on the first `\d+\.\d+\.\d+` line is replaced
+   (with `Info#version`, i.e. the project's `.version` file, the
+   authoritative version); the rest of the line is preserved
    (`readme_version_check`, `readme.rb:38-44`).
 2. The copyright line becomes `Copyright (c) <year> <username>`
    (`readme_copyright_check`, `readme.rb:47-54`).
-3. Every ```` ```console ```` block containing a line of the form
-   `$ <project> <args> #>>` has that command **executed** and its output
-   spliced in after the `$` line, replacing whatever was there before
-   (`readme_console_check`, `readme.rb:58-73`;
-   `readme_console_insert`, `readme.rb:76-82`).
+3. Only a ```` ```console ```` block whose *first* line after the fence
+   matches `$ <project> <args> #>>` has that command **executed** and its
+   output spliced in after the `$` line, replacing whatever was there
+   before (`readme_console_check`, `readme.rb:58-73`;
+   `readme_console_insert`, `readme.rb:76-82`). A block whose `$` line is
+   second is skipped entirely.
+
+   The console check runs only if `bin/<project>` exists — version and
+   copyright still update without it; console blocks do not.
 
 **Gemspec update** — `Gemspec#update!`
 (`lib/wile/autoloads/gemspec.rb:9-11`) regenerates the whole
@@ -47,7 +54,11 @@ rewrites three things in place:
 [[wile dependencies|wile-dependencies]]): name, version, homepage, author,
 email, date, file list (git files minus `.gemignore`), executables, runtime
 deps as `~> x.y, >= x.y.z`, `required_ruby_version`, and `s.requirements`
-for OS commands. The gemspec is built from git-tracked files
+for runtime OS commands. `Gemspec.new` defaults `verbose: false`, so dev
+gems and dev OS requirements are excluded from a default `wile update`.
+The generated gemspec also contains `s.licenses = ['MIT']`,
+summary/description from the README, and `s.require_paths = ['lib']`. The
+gemspec is built from git-tracked files
 (`Gemspec#files` uses `Git.files`, `gemspec.rb:25-27`).
 
 ## Examples

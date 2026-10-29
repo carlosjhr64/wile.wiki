@@ -23,6 +23,12 @@ by how the code requires itself — `lib/<project>.rb` first, then files in
 the order its `require_relative`/`autoload` lines pull them in
 (`nvim_ranks`, `nvim_files.rb:57-66`), then `lib/<project>/requires.rb`
 ordering (`more_ranks`, `nvim_files.rb:47-55`), then the rest sorted by depth.
+That sequence is right, but the mechanism is depth-major, not pull order:
+both rank lists end with a depth sort (`sort_by! { it.count('/') }`), and
+`more` is appended after `ranks` — so pull order survives only within the
+same depth. Live `wile nvim --list` happens to show pull order (all
+depth 2), but a deeper file pulled early would sort after a shallower
+file pulled later.
 With `--list` it prints the list; otherwise it `exec`s `nvim` with the files.
 Matchers filter the list by filename regex.
 

@@ -11,7 +11,12 @@ is now the sole TODO list for Wile). Reconciled again 2026-10-27 against
 upstream `2e07926` for the Wile continued 12 rollover: no items newly
 closed; three mechanism notes below were updated to the post-restart
 state (single-sourcing caveat, helpers-extraction count, bootstrap-flags
-residue verification). Carlos
+residue verification). Reconciled again 2026-10-29 against upstream
+`f559a30` for the P0/P1 wiki-fix application (not a rollover
+reconciliation): no items newly closed; the sysexits item's mechanism
+attribution was corrected, the helpers-extraction item's require/colour
+rationale was corrected, and its open colorize finding was narrowed to
+the standalone-gems case by the rbenv postamble (see that item). Carlos
 decides what gets picked up; the standing labels say where an item stands:
 
 - **Deferred** — Carlos has seen it and put it off on purpose.
@@ -427,9 +432,11 @@ against upstream `a1b6e6c` on 2026-10-21.)
   were its first landed piece.
 - **Sysexits across `wile` itself — landed (2026-10-25, `c695f10`),
   close pending Carlos's explicit word.** `Run#handle_error` now
-  uses `EX_USAGE`/`EX_FAIL`/`EX_SOFTWARE`, with the more specific
-  `EX_DATAERR` for QC failure and `EX_UNAVAILABLE` for a failed gem
-  install, as picked by Antigravity and agreed by Fluffy. Carlos
+  uses `EX_USAGE`/`EX_FAIL`/`EX_SOFTWARE` only; the more specific
+  codes live outside it, as direct exits — `EX_DATAERR` for QC
+  failure (`lib/wile/autoloads/code_data_function.rb:47`) and
+  `EX_UNAVAILABLE` for a failed gem install
+  (`lib/wile/tasks/gemcheck.rb:65`). Carlos
   answered the open questions the same day (wiki
   `Wile-Sysexits.md`, `13a1361`): `requirements` stays a pure
   report, always 0, for now; decline = `EX_NO` ratified;
@@ -599,10 +606,13 @@ against upstream `a1b6e6c` on 2026-10-21.)
   `Run#initialize` — and consider reusing `confirm?` in wile
   tasks, which would also close L11 above (`dictionary.rb:32`,
   `lexicon.rb:31` accept only uppercase `Y`). Design wrinkles to
-  settle first: the gems script's prompts warn plain, the other
-  four use `.yellow`/`.red`, because gems does not load
-  `colorize` — a shared helper either drops the colour or
-  requires it. Out of scope: bash `bootstrap_ruby_rbenv`, which
+  settle first: the gems script's own prompts are plain
+  `puts`/`print`, while the other four colour their own
+  messages with `.yellow`/`.red` — not, as this note once
+  said, because gems does not load `colorize`: at `f559a30`
+  gems loads it via `lib/wile.rb`'s `require 'colorize'`, and
+  `Wile::Utilities#error!` warns red for every script. A
+  shared helper either drops the colour or requires it. Out of scope: bash `bootstrap_ruby_rbenv`, which
   cannot share Ruby methods, and the non-identical gates —
   `verify_rbenv!` (fish checks only the executable path, gems
   also checks PATH) and `verify_ruby_version!` (exact
@@ -610,12 +620,24 @@ against upstream `a1b6e6c` on 2026-10-21.)
   single-sourcing item above: that is floors/constants, this is
   methods. From Carlos's local TODO list, 2026-10-26.
   Update (2026-10-27): the utilities pre-load described above was
-  dropped again (`3da0e6a`–`2e07926` — all six Ruby scripts now
-  require only `lib/wile`); the bare-run safety now comes from
+  dropped again (`3da0e6a`–`2e07926` — five of the six Ruby
+  scripts now require only `lib/wile`; `bootstrap_ruby_rbenv`
+  additionally requires its preamble gems dynamically,
+  `require gem_name`, before `require_relative '../lib/wile'`);
+  the bare-run safety now comes from
   `lib/wile.rb`'s absolute autoload paths (`905c9cd`), and
   `bootstrap_ruby_rbenv` is itself Ruby now (`a9f2442`) and also
   includes `Wile::Utilities`, so the count is six scripts, not
   five. The closure itself (helpers extracted) is unchanged.
+  Update (2026-10-29, `f559a30`): the rbenv postamble
+  (`bin/bootstrap_ruby_rbenv` postamble: checks `help_parser` /
+  `colorize` in the target rbenv Ruby and prompts to install
+  them, decline 1, install failure 71) closes the documented
+  rbenv-first sequence for the open colorize finding above —
+  the finding now covers only running `bootstrap_ruby_gems`
+  standalone on a fresh Ruby, or declining the postamble
+  prompt. The item itself is not closed on this basis: the
+  finding remains pending Carlos's word, not a new item here.
 - **The final `wile install` still has friction.** The INSTALL TODO
   itself closed 2026-10-25 (`ac4e912` + `61a9a6a`: the README tail,
   and the `RBENV_VERSION` per-invocation pin for outside-the-clone

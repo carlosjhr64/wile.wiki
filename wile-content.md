@@ -27,28 +27,36 @@ everything a method body references. `Content`
 
 - **green** — defined in this file (`@mlc`, from
   `CodeStats.method_line_count`, `lib/wile/autoloads/code_stats.rb`)
-- **light blue** — a known stdlib method (checked against a pristine Ruby
-  subprocess via `Responds`, `lib/wile/autoloads/responds.rb`)
+- **light blue** — a `Const.method` form the pristine Ruby subprocess
+  confirms responds to (checked via `Responds`,
+  `lib/wile/autoloads/responds.rb`, which only ever matches
+  `/^[A-Z]\w+\.\w+/` — a core/stdlib class method, not stdlib specifically)
 - **cyan** — a `Kernel` method or reserved word (`private`, `using`, `pp`, ...)
-- **magenta** — a constant of unknown or wrong type
+- **magenta** — a constant of unknown or wrong type; also `.new` with no
+  `#initialize`, and a method call on a constant of unknown type
 - **red** — unresolvable; sets a flag and `content` exits `1`
   (`content.rb:25`)
 
-`--raw` skips the colorized analysis and prints the normalized outline.
+`--raw` skips the colorized analysis but still prints the `pp`'d
+method-line-count hash before the normalized outline.
 `--dump` skips everything and prints the raw Prism AST
-(`CodeContent.ast`, `content.rb:37-42`).
+(`CodeContent.ast`, `content.rb:37-42`), warning a gray `# <filename>`
+heading to stderr first.
 
 ## Examples
 
 ```console
 $ wile content lib/wile/tasks/bump.rb
-$ wile content --raw lib/wile.rb
-$ wile content --dump lib/wile/usage.rb
+$ wile content lib/wile.rb --raw
+$ wile content lib/wile/usage.rb --dump
 ```
 
 ## Gotchas
 
 - Missing files warn (`File not found: ...`) and are skipped; with no valid
-  files it raises and exits `70`.
-- The stdlib check shells out to a fresh `ruby` per name (via `Responds`),
-  so it is slow on files with many external calls.
+  files it raises `No files selected.` — a `RuntimeError`, so it exits `1`,
+  not `70`.
+- The stdlib check opens exactly one persistent `ruby` subprocess
+  (`IO.popen`, via `Responds`) and reuses it for every name, so it is
+  slow on files with many external calls but not one-subprocess-per-name
+  slow.

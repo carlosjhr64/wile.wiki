@@ -2,14 +2,27 @@
 
 Installing Wile is installing a *workflow*, not just a gem. Wile is
 not published to RubyGems, it runs only on Linux, and it assumes
-Ruby `>= 4.0`, fish `>= 4.0`, and a handful of system tools. The
-clone itself is the configuration — project structure, template
-conventions, and environment expectations are hardcoded into the
-Ruby source and the `cache/` template — so you clone it, provision
-the machine it expects, customize the clone if you want to, and
-install it locally from that clone.
+a project Ruby `>= 4.0`, fish `>= 4.0`, and a handful of system
+tools. The clone itself is the configuration — project structure,
+template conventions, and environment expectations are hardcoded
+into the Ruby source and the `cache/` template — so you clone it,
+provision the machine it expects, customize the clone if you want
+to, and install it locally from that clone.
 
-Current as of wile `61a9a6a` (2026-10-25), version `0.1.261025`.
+Two Ruby numbers, kept apart: Wile's own project Ruby is `>= 4.0`,
+but the system Ruby you run the first bootstrap script with —
+the bootstrap Ruby — has a policy floor of 3.3, distinct from
+the gemspec floors (`help_parser >= 0`, `colorize >= 2.6`). The
+rbenv script enforces no version gate, so a sub-3.3 bootstrap
+Ruby gets no warning from it; README's framing is "less than 4,
+just try it and see" (Carlos's own system Ruby is 3.1, below
+the floor). Whether a system Ruby is an acceptable *final*
+runtime, or only the bootstrap interpreter before the rbenv
+script runs, is still an open question — the sequence below is
+the documented rbenv-first path, not a settled ruling that it
+is the only path.
+
+Current as of wile `f559a30` (2026-10-29), version `0.2.261029`.
 The README's INSTALL block is the short form; this page is the
 long form: what each step does, why it is there, and what to do
 when it bites.
@@ -45,13 +58,14 @@ There you will see the skeleton of your new Awesome project.
 ## Why six bootstrap scripts, in this order
 
 The scripts are *not* `wile` tasks. They cannot be: on a fresh
-machine there is no working Ruby, no gems, and no `wile` yet to
-dispatch them. Each script provisions one layer, and each layer is
-the precondition for the next:
+machine there is no project Ruby yet — only whatever bootstrap
+Ruby you run the first script with — no project gems, and no
+`wile` yet to dispatch them. Each script provisions one layer,
+and each layer is the precondition for the next:
 
 | Step | Script | Layer it provisions | Why it must come here |
 |---|---|---|---|
-| 1 | `bootstrap_ruby_rbenv` | Ruby, via rbenv | Nothing Ruby-side can run until a Ruby exists, so this one is bash, not Ruby |
+| 1 | `bootstrap_ruby_rbenv` | Ruby, via rbenv | No project Ruby or gems exist yet; the script itself is Ruby and runs on the bootstrap Ruby you already have |
 | 2 | `bootstrap_ruby_gems` | The project's gems (`help_parser`, etc.) | `bin/wile` and the later Ruby scripts `require` gems that do not exist yet |
 | 3 | `bootstrap_fish` | fish `>= 4.0`, rbenv init in fish, optional default shell | The shell the workflow lives in |
 | 4 | `bootstrap_fisher_plugins` | Fisher, `pkg-goto`, `theme-local` | The directory-jump + arrival-hook mechanism the workflow depends on |
@@ -78,6 +92,7 @@ hanging. Exit codes are classified by cause — see
 | `0` | Verified completion — not just "no error" |
 | `1` (`EX_NO`) | You declined a prompt |
 | `64` | Bad usage (unknown argument) |
+| `65` | Checksum mismatch — the neovim phase only (`EX_DATAERR`) |
 | `66` | Missing project files (run from the wrong directory) |
 | `69` | A prerequisite is unavailable |
 | `71` | A child command failed (apt, `git clone`, a download, `chsh`) |
@@ -189,8 +204,13 @@ It has two guards worth knowing before you run it:
 ### 1. `bootstrap_ruby_rbenv` — the Ruby
 
 See [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] for the full
-page. In short, in four phases:
+page. In short, a preamble, four phases, and a postamble:
 
+- **Preamble.** If `help_parser` or `colorize` is missing from
+  the running bootstrap Ruby, it offers a confirm-gated
+  `gem install --user-install` of the missing ones (declining
+  exits 1, an install failure exits 71, a load failure after
+  installing exits 69).
 1. **Build dependencies.** Checks each of the 12 packages needed
    to compile Ruby (`autoconf`, `build-essential`, `git`, `patch`,
    `rustc`, `libffi-dev`, `libgmp-dev`, `libncurses-dev`,
@@ -201,8 +221,10 @@ page. In short, in four phases:
    This is the one place in the chain where `git` is the script's
    own requirement, not Ruby's — it clones rbenv and ruby-build
    below.
-2. **rbenv.** Clones `rbenv/rbenv` into `~/.rbenv` if needed,
-   detects your shell from the parent process (falling back to
+2. **rbenv.** If rbenv is already on PATH, it reports "rbenv
+   found" and returns at once — no clone, no config. Otherwise
+   it clones `rbenv/rbenv` into `~/.rbenv` if needed, detects
+   your shell from the parent process (falling back to
    `$SHELL`), and runs `rbenv init <shell>`, which writes the
    config itself.
 3. **ruby-build.** Clones or refreshes
@@ -213,6 +235,13 @@ page. In short, in four phases:
    and runs `rbenv install` + `rehash` if it is missing, then
    verifies `` ruby -e 'print RUBY_VERSION' `` equals that
    version.
+- **Postamble.** After the phases, it checks `help_parser` and
+  `colorize` in the just-installed target Ruby and, if any are
+  missing, offers a confirm-gated `gem install` into that Ruby
+  (declining exits 1, an install failure exits 71), with
+  `rbenv rehash` after a successful install. This is what
+  closes the clean-gem-home gap for the documented sequence —
+  but only if you accept its prompt (see the gems step below).
 
 It must run from a project root: `.version` and `.ruby-version`
 must both exist and be non-empty, or it exits 66 — and that
@@ -238,6 +267,14 @@ one confirm prompt runs:
    `-rbundler/setup -rhelp_parser` as a child, proving the gems
    the next phases need actually load. A failure here exits 69
    instead of printing "setup complete".
+
+Clean-gem-home caveat: `lib/wile.rb` requires `colorize` at
+load, so this script run standalone on a Ruby whose gem home
+lacks `colorize` dies with a LoadError before its gates run.
+In the documented sequence the rbenv postamble installs
+`colorize` into the target Ruby — but only if you accept its
+prompt. Decline that prompt (exit 1) and this LoadError is
+what you will meet next.
 
 No Linux gate, deliberately: everything here is Ruby-land work
 that behaves the same anywhere an rbenv Ruby runs.
@@ -407,15 +444,20 @@ the clone expects. Check, in order:
 3. Re-run `./bin/bootstrap_ruby_rbenv` first, restart your
    shell, then re-run `./bin/bootstrap_ruby_gems`.
 
-### `--help` exits 66
+### `--help` exits 66 — the rbenv script only
 
-By design, not a bug. The rbenv and gems scripts check the
+By design, not a bug — for the rbenv script. It checks the
 project root *before* parsing arguments, so `--help` from
 outside a Wile project exits 66 (`EX_NOINPUT`) with "run this
 from a Wile project's root directory." `cd` (or `goto`) into
-the clone first. The later, HOME-level scripts (fisher plugins,
-system commands, neovim) do not have this guard and work from
-anywhere.
+the clone first.
+
+The gems script is the exception: its HelpParser runs at load,
+before the root gate, so `bootstrap_ruby_gems --help` exits 0
+from anywhere (and `--help --bogus` exits 0 too — the known
+flags residue, kept as-is). The later, HOME-level scripts
+(fisher plugins, system commands, neovim) do not have this
+guard and work from anywhere.
 
 ### Prompts default to No, and EOF declines
 
@@ -460,9 +502,7 @@ that is almost certainly why.
 
 Two name traps: the plugin repo is `carlosjhr64/pkg-goto`,
 not `carlosjhr64/goto` (that 404s), and `wile requirements`
-probes it under the key `carlosjhr64/goto` — the probe key and
-the repo name differ, which is confusing but intentional in
-the registry. Fisher itself has no versioning and no lockfile:
+probes it under the same key, `carlosjhr64/pkg-goto`. Fisher itself has no versioning and no lockfile:
 `fish_plugins` records only slugs, and installing an
 already-installed plugin *is* Fisher's update path — it
 re-fetches HEAD every time. So re-running the fisher phase

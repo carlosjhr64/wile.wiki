@@ -26,7 +26,9 @@ reported as `name: versions` (`gemcheck_report`, `gemcheck.rb:45-51`).
 
 If anything is missing, it asks `Would you like to install them all? (Y/n)`.
 Answering exactly `Y` installs each missing gem with plain `gem install
-<name>` (`gemcheck_install`, `gemcheck.rb:63-69`); anything else exits `1`.
+<name>` (`gemcheck_install`, `gemcheck.rb:63-69`); anything else exits `1` —
+but a failed install exits `EX_UNAVAILABLE` (`69`), and an EOF on stdin
+raises `NoMethodError` instead (exit `70`).
 If nothing is missing, it prints `OK`.
 
 ## Examples

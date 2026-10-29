@@ -2,20 +2,25 @@
 
 **Status: aspirational proposal** — written by Fluffy, 2026-10-22, for Carlos to
 adopt, amend, or reject. Nothing here describes current behaviour except where
-a row is marked *Keep*; today Wile uses only 0, 1, 64, and 70 (plus 78 inside
-`help_parser`). **First pieces landed 2026-10-22:** `Wile::Sysexits`
+a row is marked *Keep*; today Wile uses 0, 1, 64, and 70 through the
+dispatcher, plus the classified bootstrap codes 66, 69, 71, and 78, the task
+codes 65 (`qc` failure) and 69 (failed `gemcheck` install), and 78 inside
+`help_parser`. **First pieces landed 2026-10-22:** `Wile::Sysexits`
 (upstream `f9377a3`) defines the constants table — `EX_OK`, `EX_FAIL`/`EX_NO`
-for 1, 64–78 — and the four bootstrap scripts (upstream `2983a35` +
+for 1, 64–78 — and the six bootstrap scripts (upstream `2983a35` +
 follow-ups) now classify their exits by cause — 66, 69, 71, and 78
-alongside 0/1/64; see [[Technical Debt|Technical-Debt]]. Extending the scheme
-across `wile` itself remains proposed, not adopted. **Update 2026-10-25:** Carlos answered the four open questions; his decisions are recorded in *Carlos's decisions* at the end, and the table examples they supersede have been corrected. Companion to `Sysexits.md` (the exhaustive 0–255 reference, also
+alongside 0/1/64; see [[Technical Debt|Technical-Debt]]. The dispatcher
+conversion landed 2026-10-25 (`c695f10`): `Run#handle_error` maps
+`UsageError` → 64, `RuntimeError` → 1 (`EX_FAIL`), and any other
+`StandardError` → 70. What remains proposed is the full table — one
+exception class per adopted code — not the dispatcher mapping itself. **Update 2026-10-25:** Carlos answered the four open questions; his decisions are recorded in *Carlos's decisions* at the end, and the table examples they supersede have been corrected. Companion to `Sysexits.md` (the exhaustive 0–255 reference, also
 in the Wile wiki as *Exit Codes*), which surveys every definition set this
 proposal draws from.
 
 The decision already taken stands: Wile keeps BSD `sysexits.h`, because
 `help_parser` uses it. This proposal answers the next question — what would it
 mean to use sysexits *fully*, as the whole of Wile's exit-code language,
-instead of the four-code slice Wile uses today?
+instead of the small slice the dispatcher uses today?
 
 ## Design principles
 
@@ -71,13 +76,13 @@ instead of the four-code slice Wile uses today?
 | 0 | `EX_OK` | Success. Also: `--help` / `--version` requested and delivered; user quits an interactive task (`review`'s `q`); `compare` finds drift — drift is informational, exit stays 0 **by design**. | Every task completing; `help_parser`'s `HelpException` / `VersionException`. | Keep |
 | 1 | `EX_FAIL`, `EX_NO` | The task ran correctly; the outcome is failure (`EX_FAIL`) or *no* (`EX_NO`). Not an error. | `EX_FAIL`: tests fail (`wile test`); `content` reports red findings; `dictionary` / `lexicon` checks fail. `requirements` is *not* a gate: it is a pure report, always 0 (see Carlos's decisions, 1). `EX_NO`: user declines a bootstrap confirm prompt (a caller in the install sequence must not proceed as if the step succeeded, so decline is 1, never 0) — ratified, see Carlos's decisions, 2. | Keep, narrowed — today 1 also swallows most errors below |
 | 64 | `EX_USAGE` | The command was used incorrectly: wrong arguments, bad flag, bad syntax. The caller should fix the invocation, not the project. | Unknown task name; any `Usage` validator failure; unknown arguments to a bootstrap script; `publish` given a malformed version string. | Keep (`UsageError`, `help_parser` agrees) |
-| 65 | `EX_DATAERR` | User-authored data exists but its contents are wrong. Fix the data. | A project data file that won't parse or fails validation (e.g. malformed entries for `order`). An invalid gemspec is *not* 65 — see Carlos's decisions, 4: it collapses to `EX_FAIL` via `gem build failed!` (a missing gemspec is still 66 in this proposal). | New — today these surface as 1 |
-| 66 | `EX_NOINPUT` | A required input file does not exist or is not readable. Supply the file, or run from the right place. | Bootstrap run outside a project root (the `ROOT_FILES` check: `.ruby-version`, `Gemfile`, …) — today `abort` → 1; missing gemspec (`GemUtils`: "missing gemspec!"); `content` / `order` / `cp` naming a file that doesn't exist; `compare` / `cp` match that finds no files. | New — today 1 |
+| 65 | `EX_DATAERR` | User-authored data exists but its contents are wrong. Fix the data. | A project data file that won't parse or fails validation (e.g. malformed entries for `order`). An invalid gemspec is *not* 65 — see Carlos's decisions, 4: it collapses to `EX_FAIL` via `gem build failed!` (a missing gemspec is still 66 in this proposal). | Landed for `qc` failure and the neovim checksum mismatch; other data-error cases still surface as 1 |
+| 66 | `EX_NOINPUT` | A required input file does not exist or is not readable. Supply the file, or run from the right place. | Bootstrap run outside a project root (the `ROOT_FILES` check: `.version`, `.ruby-version`, `Gemfile`) — landed in the bootstraps, which exit 66 there; missing gemspec (`GemUtils`: "missing gemspec!"); `content` / `order` / `cp` naming a file that doesn't exist; `compare` / `cp` match that finds no files. | Landed in bootstraps; task cases still surface as 1 via `RuntimeError` |
 | 67 | `EX_NOUSER` | **Not adopted.** Wile has no addressee or user-account concept; sysexits is mail-born and this code doesn't transplant. Reserved — do not use. | — | — |
 | 68 | `EX_NOHOST` | **Not adopted.** Wile names no hosts. A remote being unreachable is 75 (transient) or 69 (the needed thing isn't there), never 68. Reserved — do not use. | — | — |
-| 69 | `EX_UNAVAILABLE` | Something Wile needs is not there: a required command, gem, or service is missing or below its required version. Install it, then retry. | Bootstrap gate: `rbenv` not found (today `abort` → 1); fish < 4.0 for `bootstrap_fisher_plugins`; a `COMMAND_VERSION` row missing entirely when a task actually needs that command; `gemcheck` finding a required gem uninstalled. This is the install story's most important code: 69 means *the environment is incomplete*, which is exactly what the bootstraps exist to fix. | New — today 1 |
+| 69 | `EX_UNAVAILABLE` | Something Wile needs is not there: a required command, gem, or service is missing or below its required version. Install it, then retry. | Bootstrap gate: `rbenv` not found; fish < 4.0 for `bootstrap_fisher_plugins`; a `COMMAND_VERSION` row missing entirely when a task actually needs that command; `gemcheck` finding a required gem uninstalled, and a failed `gemcheck` install exits 69 directly. This is the install story's most important code: 69 means *the environment is incomplete*, which is exactly what the bootstraps exist to fix. | Landed in bootstraps and `gemcheck` |
 | 70 | `EX_SOFTWARE` | An internal error: a bug in Wile (or in `help_parser`'s own machinery). Reaching 70 should be reportable as a defect, with the backtrace Wile already prints. | Any unclassified `StandardError` (today's catch-all — keep it as exactly that); the invalid-validator `StandardError` in `lib/wile/usage.rb`, which is definitionally a bug in the task, not in the user's invocation; `help_parser`'s `SoftwareError` / `NoMatch`. | Keep |
-| 71 | `EX_OSERR` | The operating system refused: a subprocess could not be spawned or a system call failed beneath Wile. | `system('git', …)` / `system('gem', …)` infrastructure failures in `Git` / `GemUtils`, as distinct from the tool running and reporting its own failure (classify that by its cause). | New — today 1 via the tool's `raise` |
+| 71 | `EX_OSERR` | The operating system refused: a subprocess could not be spawned or a system call failed beneath Wile. | `system('git', …)` / `system('gem', …)` infrastructure failures in `Git` / `GemUtils`, as distinct from the tool running and reporting its own failure (classify that by its cause). | Landed in bootstraps: child-command failures exit 71 via `Wile::Utilities#error!` |
 | 72 | `EX_OSFILE` | Wile's *own* files are broken: the installed template (`cache/`) is missing or corrupt, a library file cannot be read. Reinstall Wile. The mirror of 66: **project files → 66, Wile's files → 72.** | `Cache` failing to read the template; a scaffold run with a damaged `cache/`. | New — today 1 or 70 |
 | 73 | `EX_CANTCREAT` | An output file cannot be created. | `mkdir` cannot create the project directory; `update` / `cp` cannot write their target; the `.gem` package file cannot be written (being unable to *write the package* is 73; an invalid gemspec is not 65 — see Carlos's decisions, 4). | New — today 1 |
 | 74 | `EX_IOERR` | An I/O error after files were successfully opened: a read or write fails mid-operation. Exception: a closed output pipe (`Errno::EPIPE`, e.g. piping to `head`) is 0, following Thor — the user got what they asked for. | Disk error during `update`; failed read mid-`compare`. | New — today 1 or 70 |
@@ -112,9 +117,10 @@ install sequence driving them. Under this proposal each bootstrap gains a
 small classified-exit helper in place of bare `abort`: wrong root / missing
 project file → 66, missing prerequisite → 69, Ruby version mismatch → 78,
 subprocess failure → 71 (or 75 when it's a lock or a network flake), unknown
-argument → 64 (already true), user declines → 1 (`EX_NO`). The bash bootstrap
-(`bootstrap_ruby_rbenv`) follows the same table — it already hand-rolls its
-exits, so this is a renumbering, not a restructuring.
+argument → 64 (already true), user declines → 1 (`EX_NO`). The Ruby bootstrap
+(`bootstrap_ruby_rbenv`) follows the same table — its preamble still
+hand-rolls numeric exits (66, 69, 71, 1), so this is a renumbering, not a
+restructuring.
 
 **Signals stay the shell's business.** If Wile is interrupted, the shell
 reports 130; Wile neither emits nor documents 128+n codes as its own. If a
@@ -131,7 +137,7 @@ killed.
    `Cache`) — this is where most of today's misleading 1s come from.
 3. Make the outcome tasks' 1s explicit and intentional rather than incidental
    `RuntimeError`s.
-4. Give the four bootstrap scripts the classified-exit helper and renumber
+4. Give the six bootstrap scripts the classified-exit helper and renumber
    their gates per the table above.
 5. Pin it down: `tc_` tests that run tasks as subprocesses and assert the
    codes, and a wiki page (this document, adopted) so the codes are public

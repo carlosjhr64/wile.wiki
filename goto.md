@@ -99,7 +99,7 @@ $ fisher install carlosjhr64/theme-local
 ```
 
 Mind the names: the repo is **pkg-goto** (`carlosjhr64/goto`
-404s). `wile requirements` probes them as `carlosjhr64/goto`
+404s). `wile requirements` probes them as `carlosjhr64/pkg-goto`
 (`fish -c 'goto --version'`, floor `2.1`) and
 `carlosjhr64/theme-local` (a `:fish_plugin` presence probe, floor
 `0` — theme-local reports no version anywhere). See

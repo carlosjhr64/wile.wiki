@@ -73,9 +73,10 @@ unnecessary complication in the daemon is the right architecture in
 the tool, and vice versa.
 
 Wile's own settlement is a mix, and the mix is the point. The entry
-point is thin: `lib/wile.rb` only declares the stdlib autoloads, the
-`HelpParser` autoload, and the `colorize` require, plus autoload
-entries for `Run`, `Sysexits`, and `Refinement`. The autoload-directory
+point is thin: `lib/wile.rb` only declares the stdlib autoloads
+(including `RbConfig`), the `HelpParser` autoload, and the `colorize`
+require, plus autoload entries for `Run`, `Sysexits`, `Refinement`,
+and `Utilities` — and it eagerly requires `English` and `tmpdir`. The autoload-directory
 scanning lives in `Wile.autoloads` (`lib/wile/run.rb`), called from
 `Run`'s initialize — and each task's file is still required only when
 that task is actually dispatched, so `wile help` does not pay for the

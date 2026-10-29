@@ -54,8 +54,9 @@ The second argument can also be a *special* (`CodeDataFunction`,
 `lib/wile/autoloads/code_data_function.rb`): `dump` (JSON of the raw data),
 `index` (name→dependency line indexes), `isolate` (methods with no
 dependencies or dependants), `total` (traced valuation of current order),
-`qc` (dependency/dependant symmetry and circularity checks, exits `1` on
-failure).
+`qc` (dependency/dependant symmetry and mutual-dependency checks — only
+direct mutual calls, A→B and B→A, are flagged; a longer cycle such as
+A→B→C→A passes — exits `65` (`EX_DATAERR`) on failure).
 
 ## Examples
 

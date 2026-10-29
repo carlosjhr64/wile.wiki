@@ -16,23 +16,31 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/review.rb:21-25`. The optional argument is a directory (all
-its `.rb` files), a file, or a filename matcher. Otherwise the file list is
+`lib/wile/tasks/review.rb:21-25`. The optional argument is a directory (its
+top-level `.rb` files only — `Dir.glob("#{name}/**.rb")`
+(`review.rb:30`) is not recursive, so `wile review lib` reviews only
+`lib/*.rb` and silently misses `lib/wile/**/*.rb`), a file, or a filename
+matcher. Otherwise the file list is
 `NvimFiles#nvim_files` minus `README.md` — the same ranked list
 [[wile nvim|wile-nvim]] uses.
 
 `Review` (`review.rb:35-134`) loops: clears the screen, prints the file
 header, and runs each check in `@checks` (`content`, `order`, `reek`,
 `rubocop` by default). `content` and `order` shell out to `wile` itself;
-`reek` and `rubocop` run with `--config .reek.yml` / default configs, or the
-`-strict` variants with `--strict`. Then it prompts:
+`reek` and `rubocop` run with no `--config` at all in non-strict mode
+(`reek` with `--no-documentation`, `rubocop` on its defaults); with
+`--strict` they run with `--config .reek-strict.yml` /
+`--config .rubocop-strict.yml` — never a `--strict` flag to either tool.
+Then it prompts:
 
 ```console
 Next(Enter) Quit(q) Redo(r) Previous(p) or file match:
 ```
 
-`--check=CSV` (e.g. `--check=content,rubocop`) switches to auto mode: no
-prompt — it advances on pass and quits at the last file (or on `q`). Unknown
+`--check=CSV` (e.g. `--check=content,rubocop`) switches to auto mode: it
+advances on pass and quits at the last file (or on `q`) — but on a failed
+check it falls through to the interactive prompt. Auto mode prompts
+exactly when something fails, including at the last file. Unknown
 check names raise.
 
 ## Examples

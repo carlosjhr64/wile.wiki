@@ -35,4 +35,7 @@ $ wile build --force
 
 - If you get "gemspec has not been touched in the last 5 minutes", run
   `wile update gemspec` first.
-- `--force` skips both the git-clean check and the leftover-gem check.
+- `--force` skips both the git-clean check and the leftover-gem check —
+  but not the gemspec-freshness check: `ready!` runs unconditionally
+  after them, so `wile build --force` still fails with a stale gemspec
+  until `wile update gemspec` refreshes it.

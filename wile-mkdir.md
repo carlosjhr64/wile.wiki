@@ -20,9 +20,12 @@ digits, underscore — no dashes) and must not exist. Then `Cache#make`
 
 1. Copies the whole `cache/` tree to `<dirname>` (`FileUtils.cp_r`).
 2. Renders every `.erb` file with the new project's info (`erb_convert`,
-   `cache.rb:88-102`): the `.erb` suffix is dropped, and a file or directory
+   `cache.rb:88-102`): the `.erb` suffix is dropped, and a *trailing*
    segment named `project` is renamed to the project name
-   (`cfile2pfile`, `cache.rb:65-69`). Template variables come from `Info`
+   (`erb_convert`'s own rename, `cache.rb:104`). A mid-path `project/`
+   segment is not renamed, and `make` does not call `cfile2pfile`
+   (`cache.rb:59-63`) — that trailing-segment rename is the one used by
+   `compare`/`cp`. Template variables come from `Info`
    (`@project`, `@module` = PascalCase, `@username`, `@email`, `@year`,
    `@date`) plus `RUBY_VERSION`.
 3. Runs `git init` in the new directory and moves the template's
@@ -40,7 +43,9 @@ $ cd mygem
 
 - Dirname is the project name. It must be a single `\w+` word, and the
   directory must not already exist.
-- `.wileignore` (currently excluding `examples/`) is honored by
+- The project's `.wileignore` (root: excluding `examples/` *and*
+  `test/tc_lib_tests`, the settled deliberate exclusion — only the
+  template's `cache/.wileignore` excludes `examples/` alone) is honored by
   [[wile compare|wile-compare]], [[wile cp|wile-cp]], and [[wile tc|wile-tc]],
   but *not* by `mkdir` itself — `make` copies the whole cache tree, so
   `examples/` ships in new projects.

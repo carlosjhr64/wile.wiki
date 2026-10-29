@@ -124,7 +124,7 @@ Carlos's prompting:
 Gates in order: `verify_fish!` (PATH fish ≥ 4.0, the spec's abort
 shape — verified on fish 3.7 and on a dead fish shim), then two
 gates the implementation added on its own, both mirroring real
-dependencies of this layer: `verify_ruby_version!` (Ruby ≥ 4.0 —
+dependencies of this layer: `verify_ruby_min_version!` (Ruby ≥ 4.0 —
 `pkg-goto`'s matching is an embedded Ruby script) and
 `verify_curl!` (Fisher downloads with `curl`). Fisher is
 confirm-gated (install or upgrade), plugins are installed

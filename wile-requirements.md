@@ -1,7 +1,11 @@
 # wile requirements
 
-Checks that every system command Wile's workflow needs exists, and reports
-each command's version against the expected one.
+Checks that every system command in Wile's version-probe registry exists,
+and reports each command's version against the expected one. Read the
+scope right: the registry serves every project Wile helps maintain, not
+just Wile itself — so a red row is not automatically a Wile problem. The
+tables below say which rows Wile actually runs; red rows in the third
+table cost nothing.
 
 ## Help
 
@@ -20,7 +24,7 @@ Usage:
 `lib/wile/tasks/requirements.rb:18-28`. It iterates `CommandVersion`
 (`lib/wile/autoloads/command_version.rb`), which maps ~40 commands to a
 version probe and an expected version — from `bash 5.2` and `git 2.39`
-through Carlos's own fish plugins (`carlosjhr64/goto`, `theme-local`).
+through Carlos's own fish plugins (`carlosjhr64/pkg-goto`, `theme-local`).
 Probes are shell snippets (`COMMAND_VERSION`, `command_version.rb:7-48`),
 `:fish_plugin` (greps `~/.config/fish/fish_plugins`), or `:man` (scrapes a
 year from the man page).
@@ -44,7 +48,7 @@ red `-` really costs you.
 |---|---|---|---|
 | `fish` | The shell. Wile assumes fish, not bash. | The whole environment system (below) | Ubuntu: `ppa:fish-shell/release-4`; Debian: the `deb.griffo.io` `bookworm`/`trixie` suite. Distro archives carry old 3.x builds. |
 | `jorgebucaran/fisher` | Fish plugin manager | Installs the two plugins below | `curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish \| source && fisher install jorgebucaran/fisher` |
-| `carlosjhr64/goto` | Directory jumper (the repo is `carlosjhr64/pkg-goto`). Pattern-matches paths, `cd`s, then runs `fish_greeting`. | The environment system: jumping to a project applies its env | `fisher install carlosjhr64/pkg-goto` |
+| `carlosjhr64/pkg-goto` | Directory jumper. Pattern-matches paths, `cd`s, then runs `fish_greeting`. | The environment system: jumping to a project applies its env | `fisher install carlosjhr64/pkg-goto` |
 | `carlosjhr64/theme-local` | Provides `fish_greeting`: sources `./.config/fish` on arrival if present | Applies per-project env (`fish_user_paths bin .bin`, `RUBYLIB lib`, …) | `fisher install carlosjhr64/theme-local` |
 | `tmux` | Terminal multiplexer. Wile assumes the 11-pane layout defined in `.bin/pane`. | `.bin/pane` | `sudo apt install tmux` |
 | `colora` | Carlos's own gem ([carlosjhr64/colora](https://github.com/carlosjhr64/colora)): colorizes terminal output via Rouge's `Terminal256` formatter; color-codes git diff | `wile todo` (`todo.rb:24`), `.bin/pane` | `gem install colora` |
@@ -69,13 +73,15 @@ setup on fresh `wile mkdir` projects.
 | Command | What it is | Used by | Install |
 |---|---|---|---|
 | `cucumber` | BDD test runner | `cache/test/tc_cucumber:12` (`system 'cucumber -f progress'`); the template also ships `cache/cucumber.yml` + `cache/features/` | `gem install cucumber` |
-| `ruby-parse` | Ruby AST inspector | `cache/test/tc_lexicon:14`; provided by the `parser` gem (see the comment at `tc_lexicon:6`) | `gem install parser` |
+| `ruby-parse` | Ruby AST inspector | `cache/test/tc_lexicon:34`; provided by the `parser` gem (see the comment at `tc_lexicon:9` — the old bare `# require` pattern, stale under Technical Debt #21; the real provenance is the gemspec `parser` dependency) | `gem install parser` |
 
 Note: `cache/Gemfile` — the template's Gemfile — declares only
 `help_parser` (runtime) and `wile` (development), but these two gems are
 not undeclared: both are runtime dependencies of Wile itself
-(`wile.gemspec`: `cucumber ~> 11.0`, `parser ~> 3.3`), so a generated
-project gets them transitively via `gem 'wile'`. (An earlier version of
+(`wile.gemspec`: `cucumber ~> 12.0, >= 12.0.0`, `parser ~> 3.3`), so a generated
+project gets them transitively via `gem 'wile'`. Note the registry's own
+expected `cucumber` version (`11.1`, `command_version.rb`) sits below
+that gemspec floor. (An earlier version of
 this page called this an undeclared-deps gap; that was wrong and has
 been corrected.)
 
@@ -102,6 +108,13 @@ only `:man`-probed, never invoked.)
 | `todo.sh` | todo.txt command-line client | From GitHub: [todotxt/todo.txt-cli](https://github.com/todotxt/todo.txt-cli) |
 | `xdg-open` | Opens files/URLs with the default app | `sudo apt install xdg-utils` |
 | `kill` | Probed via its man page (`:man` probe) | Base system (`procps`) |
+
+The fortieth registry entry, `wile` (`wile --version`, expected `0.0`,
+`command_version.rb:46`), appears in none of the tables above: it probes
+the installed wile gem itself. With the tables above (30 invoked, 2
+generated, 6 registry-only) plus the `tmuxinator` paragraph below, that
+accounts for all 40 entries in `COMMAND_VERSION`
+(`command_version.rb:7-48`).
 
 **No longer in this table: `tmuxinator`** (expected version `3.4`,
 `gem install tmuxinator`). An earlier version of this page listed it as

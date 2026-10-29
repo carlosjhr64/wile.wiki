@@ -73,7 +73,7 @@ The test, again, is a change:
 
 Wile's bootstrap scripts are SRP at the scale of whole programs: one
 script per layer of the environment — Ruby, gems, shell, plugins,
-system commands (see [[Tasks]]) — each gating only on what its own
+system commands, neovim (see [[Tasks]]) — each gating only on what its own
 layer needs, each changing only when that layer changes. Nothing else
 in the script's layer is its business, and no other layer is either.
 
@@ -131,11 +131,12 @@ governs:
    it. The same fix being applied in two places a second time is
    telling you the knowledge has two homes: single-source it.
 
-### A worked judgement call: `verify_linux!`
+### A worked judgement call: `verify_linux!` — now historical
 
-Two of Wile's bootstrap scripts carry a byte-identical `verify_linux!`,
-and a third carries its bash equivalent. Textually, that is
-duplication. By the tests on this page, Fluffy's call is to *leave it*:
+Two of Wile's bootstrap scripts once carried a byte-identical
+`verify_linux!`, and a third carried its bash equivalent. Textually,
+that was duplication. By the tests on this page, Fluffy's call at the
+time was to *leave it*:
 
 - The policy itself — Wile runs on Linux — is one piece of knowledge,
   so DRY pulls toward extracting it.
@@ -144,6 +145,15 @@ duplication. By the tests on this page, Fluffy's call is to *leave it*:
   scripts a shared dependency for almost no saved maintenance: the
   policy has changed zero times, and if it ever did, three identical,
   easily found copies is a cheap fix.
+
+That call did not stand: the helpers extraction (`fb6134d`) did
+extract it, and today there is a single definition —
+`Wile::Utilities#verify_linux!` (`lib/wile/utilities.rb:117`),
+called from fish, neovim, and system-commands — and no bash
+bootstrap script remains. The example is kept here as the judgement
+call it was, not as the current shape of the code: the extraction
+that this section argued against is exactly what happened, once the
+shared module existed for other reasons too.
 
 That is the shape of most real DRY/SRP decisions: both principles
 point somewhere, the costs are concrete and small on both sides, and

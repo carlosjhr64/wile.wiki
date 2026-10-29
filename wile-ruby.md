@@ -33,5 +33,10 @@ $ wile ruby git
 
 ## Gotchas
 
-- Extensionless executables only count if they're executable *and* start
-  with `#!...ruby`. A non-executable script is invisible to this task.
+- It's not extensionless-only: any executable file except `*.erb` counts
+  if its first line (from the first 80 bytes, stripped) is a shebang
+  ending in `ruby` — an executable `foo.txt` with a ruby shebang counts
+  too, and `.rb` files count regardless of executability or shebang.
+  Extensionless is the common case, not the rule. A non-executable,
+  non-`.rb` script is invisible to this task, and a shebang with trailing
+  flags does not match: `#!/usr/bin/env ruby -w` ends in `-w`, not `ruby`.
