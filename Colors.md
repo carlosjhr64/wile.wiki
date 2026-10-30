@@ -279,6 +279,137 @@ Gate them; do not redesign them.
   never piped, per principle 8 — and are the one place where no gate is
   owed.
 
+### Plain today, should be colorized (once gated)
+
+The first version of this page underplayed this side: it listed what is
+colored, and what should not be, but not what is plain and should not
+stay plain. The audit below is at the same `accf3e59`. The pattern is
+narrower than "color everything plain" — most plain output is data and
+stays plain (next section) — and the genuine gaps are prompts, headings,
+informational lines, and missing confirmations.
+
+- **Prompts that are plain while `Utilities#confirm?` is yellow.**
+  `review`'s `Next(Enter) Quit(q) ...` prompt (`tasks/review.rb:114`)
+  and the `Update dictionary(Yes/No)?:` / `Update lexicon(Yes/No)?:`
+  prompts (`tasks/dictionary.rb:31`, `tasks/lexicon.rb:30`) are plain
+  `print`s. A prompt is a prompt: yellow, like `confirm?`
+  (`utilities.rb:95`) and like `gemcheck`'s prompt once it is fixed
+  above. `review` and these prompts run on a terminal by construction,
+  so the gate changes nothing for them; the color is purely about
+  consistency.
+- **The `review` screen's file header.** `puts "#{@i + 1}. #{@file}"`
+  (`tasks/review.rb:99`) is plain, while every section heading below
+  it (`# Content`, `# Reek`, ...) is blue. The file header is the most
+  important heading on that screen; it should be blue bold, like
+  `content --dump`'s filename (`tasks/content.rb:30`).
+- **`wile info`'s headings, inverted.** The section headings
+  (`## Files`, `## Executables`, `## Runtime gems`, `## Description`,
+  `tasks/info.rb:29,39,57,64,71,78`) are plain text while the items
+  under them are colored — the reverse of the vocabulary. The fix is a
+  swap, not an addition: headings blue (gated), items plain (see
+  *Should not be colorized*). `gemcheck`'s report has the same shape
+  in miniature: its header (`Gems missing in current found in other
+  versions:`, `tasks/gemcheck.rb:41`) is plain while its prompt and
+  `OK` are colored; the header should be blue, the missing names
+  themselves staying plain data.
+- **Informational lines, in gray.** Gray is the color for lines the
+  user may skip, and it is already used well for exactly that:
+  `Cache` trace lines (`autoloads/cache.rb:20`, `light_black`),
+  `wile info`'s description (`tasks/info.rb:39`), `list`'s `# ...`
+  comment lines (`tasks/list.rb:41`), and `content`'s `#`
+  (`autoloads/content.rb:55` area). The plain lines that belong in
+  that same class, and should gain gray (gated), are:
+  `bootstrap_fish`'s `Your current login shell is ...` and
+  `Skipping default shell change.` (`bin/bootstrap_fish:48,51`) —
+  that script already colors success green, warnings yellow, and
+  errors red, so its informational lines are the visible gap;
+  `bootstrap_ruby_rbenv`'s `Skipping ruby-build update.`
+  (`bin/bootstrap_ruby_rbenv:284`) and its explanatory heredocs;
+  `gemcheck`'s `Current Ruby version:` line (`tasks/gemcheck.rb:40`);
+  and `tc_encoding`'s non-ASCII lines (`cache/test/tc_encoding:37`) —
+  those are informational reports, distinct from the invalid lines
+  that already go red into the failure list. Gray must stay dim
+  secondary matter, not become the default text color: if every
+  informational line is gray, the dimming stops meaning "skippable".
+- **`wile help` and `wile list --list`, inconsistent with `wile list`.**
+  Plain `wile list` colors the task name blue bold
+  (`tasks/list.rb:40`), but `wile list --list` prints
+  `+ <task>: <comment>` plain (`:32`), and `wile help` prints the
+  scraped help block plain (`tasks/help.rb:22`). If these are human
+  displays, the task name should take the same blue bold treatment,
+  gated — the gate makes it safe for the README case, since the
+  TASKS section is generated from a captured `wile list --list`
+  console block (see [[wile list|wile-list]]), and captured output
+  is never a terminal. If `--list` is instead meant as
+  machine-parseable output, it stays plain and the inconsistency is
+  deliberate — that is a decision, not an oversight, and it should be
+  recorded as one.
+- **`wile tc`'s two lists, unlabelled as well as uncolored.**
+  `tasks/tc.rb:30-31` prints the ordered list and the leftover list
+  back to back with no heading of either. Color alone would not fix
+  this; the lists need headings first (blue, gated), and only then
+  does it matter whether the lists themselves stay plain data.
+- **Bootstrap errors and successes that are plain after the libraries
+  load.** `bootstrap_ruby_gems`'s `Ruby gems setup complete ...`
+  (`bin/bootstrap_ruby_gems:44`) is a success and should be green,
+  like `bootstrap_system_commands`'s `System commands setup OK.`
+  (`bin/bootstrap_system_commands:35`). In `bootstrap_ruby_rbenv`,
+  several post-load warnings are plain `warn`s — `Aborted. You can
+  install it manually ...` (`:204,300,345`), `Error: Could not detect
+  a supported shell ...` (`:226`), `Aborted. Configure your shell
+  manually:` (`:243`), `Git pull failed, proceeding anyway...`
+  (`:282`) — where neighboring lines in the same script already use
+  `.red` (`:328`), `.yellow` (`:340`), and `Utilities#error!`
+  (`:367`). The `Error:` lines should be red; the `Aborted` lines
+  are outcomes, not errors, and should take the outcome color once
+  the decline vocabulary is settled (see the Sysexits `EX_NO`
+  discussion), not stay plain by default.
+- **A warning in a test file that does not even load colorize.**
+  `tc_version`'s `Consider using \`.version\` ...`
+  (`cache/test/tc_version:23`) is a plain `warn` and the file, unlike
+  every other `tc_*` runner, does not `require 'colorize'` at all.
+  As a warning it should be yellow — which first requires the
+  require.
+- **Missing confirmations, not just missing color.** `bump` writes
+  `.version` and prints nothing (`tasks/bump.rb`); `mkdir` is silent
+  (`tasks/mkdir.rb`, via `Cache#make`, which copies without the
+  per-file green `copy2project` gives `cp`); `build`, `install`,
+  and `publish` end with no verdict of their own — only the blue
+  command echoes from `system2` (`refinement.rb:55`) and the gem/git
+  tools' own output. Every check task ends with a green `OK`; the
+  release tasks should end with an equivalent green confirmation
+  (word green, version or package name plain, per principle 5).
+
+### Plain today, and rightly so
+
+So that the section above is not read as "color the rest": these plain
+outputs must stay plain, and their plainness is a finding, not a gap.
+
+- **`wile gemfile` is a file, not a report.** Its help says it
+  "Outputs to STDOUT a Gemfile" (`tasks/gemfile.rb:4`), and its
+  output is redirected into a Gemfile. Coloring its `## runtime ##`
+  headings would corrupt the file it produces — the exact inverse of
+  the `dependencies` headings, which are a human report and are
+  already gated blue.
+- **Data lists:** `wile ruby` (`tasks/ruby.rb:17`), `wile nvim
+  --list` (`tasks/nvim.rb:20`), `order`'s `index` / `isolate` /
+  `total` subcommands (`autoloads/code_data_function.rb:15-33`),
+  `note` / `todo` matched lines (filename blue, lines plain —
+  already right), and `compare`'s diff lines. These are meant to be
+  piped, copied, or pasted into source.
+- **The `bootstrap_ruby_rbenv` preamble, by necessity.** Its plain
+  `warn`s (`bin/bootstrap_ruby_rbenv:14,21,51,66,72,81` — Linux check,
+  root-file check, usage, aborted install, failed command, failed
+  gem load) run *before* colorize can be required: installing
+  colorize is the preamble's own job. Those lines cannot be colored
+  with colorize, and that is a design constraint, not an oversight.
+  The plain warnings after line 86, where `lib/wile` is loaded, are
+  the ones listed above as gaps.
+- **Subprocess output Wile does not own.** `gem build`, `gem push`,
+  `git`, and the test runners' own output stay as those tools emit
+  them; Wile colors only its own echo of the command (`system2`,
+  blue) and its own verdict after it.
+
 ### Inappropriately colored (color present, meaning wrong)
 
 - **Warnings in cyan** — `Readme`'s three warnings
