@@ -62,3 +62,4 @@
   - [[Ruby Gem Architecture|Ruby-Gem-Architecture]]
   - [[Encoding]]
   - [[Colors]]
+  - [[Options Dictionary|Options-Dictionary]]
