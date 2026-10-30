@@ -5,6 +5,10 @@ adopt, amend, or reject. Nothing here describes current behaviour except where
 a row is marked *Today*; today Wile colors unconditionally (see *The Wile
 problem* below). Anchored to wile `accf3e59` and to the versions in its
 gemspec: cucumber 12.0.0, rubocop 1.92.0, reek 6.6.0, colorize 1.1.0.
+**Revised 2026-10-30:** at Carlos's prompting, the plain-output audit below
+was added, and Carlos endorsed the gray-for-info rule (see the gray row and
+*Keeping an eye on color*). No code has changed; this page remains a proposal
+until Carlos adopts it, in whole or in part.
 Companion to [[Wile Sysexits|Wile-Sysexits]]: exit codes say *what happened*,
 colors say *how urgently to look at it*, and neither may be the only carrier
 of its meaning.
@@ -198,7 +202,7 @@ working out what it should gate, and what color should mean once it does.
 | blue | heading, label, identity | section headings (`## ... ##`, `# Content`, `# Reek`), file names in listings, task names in `wile list`, the "newer than floor" leg of `requirements` |
 | magenta | a difference that is not a failure | the "older than floor" leg of `requirements`, a type or method that exists but is not the expected kind — *only* in those documented scales, never as a decoration |
 | cyan | known / external, as opposed to here | stdlib methods in `wile content`, Kernel/reserved words — the `content` scale only |
-| gray / light_black | dimmed secondary matter | trace lines, the `#` in headings, `wile info`'s description, comments |
+| gray / light_black | dimmed secondary matter: informational lines the user may skip | trace lines, the `#` in headings, `wile info`'s description, comments — and, per Carlos's endorsement 2026-10-30, informational lines generally (see *Plain today, should be colorized*) |
 | bold | emphasis within a color, never color by itself | file names in headings, task names; and never `black.bold` (see below) |
 
 Two deliberate narrowings. First, magenta is demoted from a general
@@ -281,12 +285,12 @@ Gate them; do not redesign them.
 
 ### Plain today, should be colorized (once gated)
 
-The first version of this page underplayed this side: it listed what is
-colored, and what should not be, but not what is plain and should not
-stay plain. The audit below is at the same `accf3e59`. The pattern is
-narrower than "color everything plain" — most plain output is data and
-stays plain (next section) — and the genuine gaps are prompts, headings,
-informational lines, and missing confirmations.
+Added 2026-10-30 at Carlos's prompting, after he asked whether plain
+outputs had been reviewed at all. The audit below is at the same
+`accf3e59`. The pattern is narrower than "color everything plain" —
+most plain output is data and stays plain (next section) — and the
+genuine gaps are prompts, headings, informational lines, and missing
+confirmations.
 
 - **Prompts that are plain while `Utilities#confirm?` is yellow.**
   `review`'s `Next(Enter) Quit(q) ...` prompt (`tasks/review.rb:114`)
@@ -540,16 +544,59 @@ enough to be implemented without further design:
    global flag through `help_parser`, given that task options are
    per-task today, is an open question below — the gate in (1) is the
    fix, the flag is the polish.
-3. Apply the vocabulary corrections in *Inappropriately colored* and
-   the plain-data corrections in *Should not be colorized* — most are
-   one-word changes (`.cyan` → `.yellow`, `.red` → `.blue` or plain,
-   `.black.bold` → `.bold`, magenta trace → gray).
+3. Apply the vocabulary corrections in *Inappropriately colored*, the
+   plain-output corrections in *Plain today, should be colorized*,
+   and the plain-data corrections in *Should not be colorized* — most
+   are one-word changes (`.cyan` → `.yellow`, `.red` → `.blue` or
+   plain, `.black.bold` → `.bold`, magenta trace → gray, plain info
+   line → gray, plain prompt → yellow).
 4. Route the subprocess cases: `diff` instead of `colordiff`, plain
    output instead of `colora`, when stdout is not a terminal; and
    route `tc_*` runners and `.bin/pane` through the same gate where
    they color (they `require 'colorize'` independently today).
 5. Delete the now-redundant per-call gate in `tasks/dependencies.rb:30`
    once the entry-point gate exists, so there is one gate to audit.
+
+## Keeping an eye on color
+
+Carlos, 2026-10-30: "We'll keep an eye on our use of color from now
+on." That is a standing practice, not a one-off audit, so it belongs in
+this page rather than only in a chat log. From now on, every new or
+changed output in Wile — a task, a bootstrap step, a `tc_*` runner, a
+pane — gets checked against this page before it lands, in reviews as
+well as in implementation. The check is short, and it is the same every
+time:
+
+1. **Is it gated?** Would this line still be plain if stdout were a
+   pipe, a file, or a README console block? If the answer depends on
+   the call site remembering to gate, the entry point has missed a
+   path.
+2. **Is the color in the vocabulary, with its one meaning?** A new
+   color, or a familiar color doing a new job, amends the table above
+   first — it does not just appear in a task.
+3. **Verdict or label, not data?** If the line is a name, a version, a
+   file list, JSON, or anything to be parsed or copied, it stays
+   plain; only its heading or its verdict word takes color.
+4. **Does it survive uncolorized?** Read the line with the escapes
+   stripped. If a distinction vanishes with them — a `compare`
+   filename's class, a `content` method's kind — add the word, not a
+   brighter color.
+5. **Is it gray, not invisible?** Informational lines take gray, per
+   Carlos's endorsement — but gray is for lines the user may skip. A
+   line the user must act on is yellow (prompt, warning) or red
+   (failure), never gray, and gray never becomes the default text
+   color.
+6. **Is it Wile's output to color?** Subprocess output (gem, git,
+   colordiff, colora, reek, rubocop, cucumber) is colored, if at all,
+   by that tool's own gate — Wile's gate does not cover it, and
+   choosing the subprocess is choosing its color behaviour.
+
+A review finding that is only "this line is the wrong color" is
+incomplete without saying which row of the vocabulary it should be,
+and a finding that is only "this line is uncolored" is incomplete
+without saying whether it is a prompt, a heading, an informational
+line, or data that must stay plain. That is what "keeping an eye on
+it" means in practice.
 
 ## Open questions for Carlos
 
