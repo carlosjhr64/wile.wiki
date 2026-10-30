@@ -315,9 +315,9 @@ informational lines, and missing confirmations.
 - **Informational lines, in gray.** Gray is the color for lines the
   user may skip, and it is already used well for exactly that:
   `Cache` trace lines (`autoloads/cache.rb:20`, `light_black`),
-  `wile info`'s description (`tasks/info.rb:39`), `list`'s `# ...`
-  comment lines (`tasks/list.rb:41`), and `content`'s `#`
-  (`autoloads/content.rb:55` area). The plain lines that belong in
+  wile info's description (tasks/info.rb:41), `list`'s `# ...`
+  comment lines (`tasks/list.rb:39`), and `content`'s `#`
+  (`autoloads/content.rb:49`). The plain lines that belong in
   that same class, and should gain gray (gated), are:
   `bootstrap_fish`'s `Your current login shell is ...` and
   `Skipping default shell change.` (`bin/bootstrap_fish:48,51`) —
