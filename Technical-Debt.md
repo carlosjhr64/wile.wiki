@@ -24,7 +24,7 @@ completed the same day (27 per-file reports, 1 bug —
 `cache/test/tc_encoding` missing from `wile.gemspec` `s.files` — and 2
 open questions, on the `lib/wile.rb` `VERSION` literal and on
 `test/tc_tags`; reports downloaded by Carlos and then moved to
-recoverable trash at his direction, expiry 2026-11-28). Carlos
+recoverable trash at his direction, expiry 2026-11-28). Reconciled again 2026-10-30 against upstream `accf3e59` for the Wile continued 14 rollover: no items newly closed, and no item's open/deferred status changed; the man-page pull review of `c5011ae..accf3e59` completed in Wile continued 13 (8 per-file reports + index, 3 bugs, 1 open question, 2 nits; the Markdown versions are the canonical Library set, the PDFs and the goal copies moved to recoverable trash at Carlos's direction, expiry 2026-11-29). Carlos
 decides what gets picked up; the standing labels say where an item stands:
 
 - **Deferred** — Carlos has seen it and put it off on purpose.
