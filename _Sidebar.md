@@ -61,3 +61,4 @@
   - [[Changelog|Changelog]]
   - [[Ruby Gem Architecture|Ruby-Gem-Architecture]]
   - [[Encoding]]
+  - [[Colors]]
