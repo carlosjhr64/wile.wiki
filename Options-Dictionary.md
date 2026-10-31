@@ -3,14 +3,17 @@
 **Status: prescriptive proposal** — written by Fluffy, 2026-10-30, for Carlos to
 adopt, amend, or reject. Nothing here describes current behaviour except where
 a row is marked *Today*; today `bin/wile`'s HELP block already is the parser's
-green-list (see *What the Dictionary is* below), but its entries are not all
+allow-list (see *What the Dictionary is* below), but its entries are not all
 in use, and three of its long names have meanings outside Wile that pull
 against Wile's short letters. Anchored to wile `2fe7379` (the commit that
 unified the option descriptions across `bin/wile`, README, and `man/`).
-**Revised 2026-10-31:** at Carlos's direction, the page adopted
-green-list, gray-list, and red-list terminology (see the terminology
-note below); the dictionary contents and open questions are unchanged
-by that revision.
+**Revised 2026-10-31:** at Carlos's direction, the page first adopted
+green-list, gray-list, and red-list terminology, then the same day
+superseded it with allow-list and deny-list (see the terminology note
+below): [[Colors]] defines green as pass and red as failure, not
+allow and deny, so allow-list/deny-list is the more specific meaning.
+The dictionary contents and open questions are unchanged by either
+revision.
 Companion to [[Wile Sysexits|Wile-Sysexits]] and [[Colors]]: exit codes say
 *what happened*, colors say *how urgently to look at it*, and options say
 *how to ask* — and, like the other two, this vocabulary is small on purpose.
@@ -24,44 +27,43 @@ that added `-a`, `--format`, `--output`, `-q`, and `-y` to it is titled
 "Expand and sort options dictionary in bin/wile" (`fec56d9`) — so this page
 keeps that name rather than coining a new one.
 
-**Terminology, adopted 2026-10-31:** this page uses green-list,
-gray-list, and red-list, consistent with [[Colors]] — green is pass,
-red is failure/must-fix, gray is dimmed secondary matter. A
-**green-list** entry is allowed: an option a task may accept, or a
-short-letter pairing that may be used. A **gray-list** entry is
-present but not live: an option in the dictionary — in `bin/wile`,
-where it parses but no task accepts it yet, or proposed for `bin/wile`
-but not yet adopted — that no task accepts yet (what this page
-formerly called Reserved). A
-**red-list** entry is forbidden: a short-letter pairing that must
-never be used for that long name (for example, `-f` for format, `-c`
-for config, `-r` for recursive, `-v` for verbose). The words carry
-the meaning even uncolorized, which is [[Colors]]' own test. For
-readers of the first version of this page: green-list is what it
-called the whitelist, and red-list is what it called the blacklist;
-those two words appear nowhere else in this page.
+**Terminology, adopted 2026-10-31:** this page uses allow-list,
+deny-list, and Reserved. An **allow-list** entry is permitted: an
+option the parser recognizes (the global allow-list, `bin/wile`'s
+HELP block) or an option a task accepts (that task's allow-list, its
+`*_USAGE` `Set`). A **deny-list** entry is forbidden: a short-letter
+pairing that must never be used for that long name (for example, `-f`
+for format, `-c` for config, `-r` for recursive, `-v` for verbose).
+**Reserved** is a status, not a list: an option on the global
+allow-list that no task accepts yet. Allow and deny are the verbs
+themselves, so they need no other vocabulary to be understood — which
+is why they supersede the green-list/gray-list/red-list wording this
+page briefly used the same day. [[Colors]] defines green as pass and
+red as failure, not allow and deny (and red in `compare` is drift
+with exit 0, not failure at all), so the color terms would have been
+a metaphor stretched over a permission, not the permission itself.
 
 ## What the Dictionary is
 
 `bin/wile`'s HELP text is not just documentation. It is the specification
-that `help_parser` parses, and it is therefore a green-list with a
-gray-list beside it and a red-list behind it, all verified at `2fe7379`:
+that `help_parser` parses, and it is therefore an allow-list with a
+deny-list behind it, all verified at `2fe7379`:
 
-1. **Parse list (`bin/wile`): green-list plus gray-list.** An option
+1. **Parse allow-list (`bin/wile`).** An option
    not listed there does not parse at all. Verified: `wile list
    --verbose` prints `Unrecognized: verbose` and exits 64, because
    `--verbose` is not in the block — even though `--verbose` is
    arguably the most common long flag in Linux (see below). Adding a
    flag to `bin/wile` is what makes it *parseable*; it puts the flag
-   on the gray-list, it does not make it *available*.
-2. **Per-task green-list (each task's `*_USAGE` `Set`).** A task accepts
+   on the global allow-list as Reserved, it does not make it *available*.
+2. **Per-task allow-list (each task's `*_USAGE` `Set`).** A task accepts
    only the options in its own `Set`. A flag that parses globally but is
    not in the task's `Set` is a usage error. Verified: `wile list --quiet`
    prints the `list` task's help block as a `UsageError` and exits 64,
    because `list`'s `Set` is only `['list']` — even though `--quiet` is
-   in `bin/wile`. When a task opts in to a gray-list flag, that flag
-   moves to the green-list for that task. So `wile --help` lists the
-   green-list plus the gray-list, and `wile help <task>` lists what
+   in `bin/wile`. When a task opts in to a Reserved flag, that flag
+   joins that task's allow-list. So `wile --help` lists the global
+   allow-list, and `wile help <task>` lists what
    that task actually accepts. The HELP block is the parseable pool;
    the task header is the availability.
 
@@ -120,11 +122,11 @@ Only eight long names are actually accepted by any task today
 
 The other six — `all`, `config`, `format`, `output`, `quiet`, `yes` —
 appear in no task's `Set` and are read by no code in `lib/`. They are a
-gray-list pool, not live flags. `config` is explicitly reserved on that
+Reserved pool, not live flags. `config` is explicitly reserved on that
 understanding (it was already in the block before `fec56d9` added the
 other five). This page keeps all six in the proposed dictionary, but
-labels them *gray-list* (Reserved) throughout, so the pool and the live set are never
-again confused. Whether the HELP text itself should say "gray-list" is
+labels them *Reserved* throughout, so the pool and the live set are never
+again confused. Whether the HELP text itself should say "Reserved" is
 open question 1 below — the proposal deliberately does not rewrite
 Carlos's `2fe7379` descriptions here, it only records the status.
 
@@ -186,12 +188,12 @@ pick shorts by analogy to a single tool:
 | `-t` | **list** in `tar`; **todo** in `reek`; **tags** in `cucumber`; **times** in `rsync`; **separator** in `sort`; **sort-by-time** in `ls`; **type** in `df` | `--trace` | No consensus at all. Trace is a Wile-specific diagnostic flag, and `-t` is its short by Wile's choice, not by tradition. Do not read anything universal into it. |
 | `-d` | **debug** in `man`, `rubocop`; **dry-run** in `cucumber`; **directory** in `ls`; **dump** in Wile | `--dump` | Wile-specific again. Cucumber's `-d` = dry-run is the live trap for a Wile user who also runs features: in Wile, `-d` dumps an AST, it does not preview anything. |
 | `-s` | **silent** in `sed`/`grep` families; **stdin** in `rubocop`; **single-line** in `reek`; **summarize** in `du`; **strict** in Wile | `--strict` | Wile-specific. No outside tool surveyed uses `-s` for strict. |
-| `-q` | **quiet** in `grep`, `head`, `tail`, `rsync`, `chmod`, `cucumber`, `wget`; **silent** as its synonym in `sed`, `grep`, `head`, `tail` | `--quiet` (gray-list) | The *strongest* short consensus in the survey. GNU's table adds the rule that every `--quiet` should accept `--silent` as a synonym — an open question for Wile (see below), not a proposal yet, because `help_parser` would need two keys for one meaning. |
-| `-y` | **yes** in `apt-get` (`-y` / `--yes`, `--assume-yes`) and the package-manager family; **side-by-side** in `diff`; **fuzzy** in `rsync` | `--yes` (gray-list) | Matches the confirmation family, which is exactly Wile's use (answer the `dictionary` / `lexicon` / `gemcheck` prompts). The `diff -y` collision is irrelevant in Wile, which has no side-by-side mode — but it is why `-y` must never be reused for one. |
+| `-q` | **quiet** in `grep`, `head`, `tail`, `rsync`, `chmod`, `cucumber`, `wget`; **silent** as its synonym in `sed`, `grep`, `head`, `tail` | `--quiet` (Reserved) | The *strongest* short consensus in the survey. GNU's table adds the rule that every `--quiet` should accept `--silent` as a synonym — an open question for Wile (see below), not a proposal yet, because `help_parser` would need two keys for one meaning. |
+| `-y` | **yes** in `apt-get` (`-y` / `--yes`, `--assume-yes`) and the package-manager family; **side-by-side** in `diff`; **fuzzy** in `rsync` | `--yes` (Reserved) | Matches the confirmation family, which is exactly Wile's use (answer the `dictionary` / `lexicon` / `gemcheck` prompts). The `diff -y` collision is irrelevant in Wile, which has no side-by-side mode — but it is why `-y` must never be reused for one. |
 | `-n` | **dry-run** in `rsync`, `git add`; **line-number** in `grep`; **numeric-sort** in `sort`; **no-clobber** in `mv`; **no-dereference** in `ln` | *(free)* | Free in Wile, and deliberately left free (see the proposed additions): `-n` is the natural short for `--dry-run` in the rsync/git family, but it is also line-number and no-clobber elsewhere, so the proposal takes the long name first and reserves the short. |
 | `-o` | **output** in `sort`, `curl`, `cucumber`, `wget` (`-O` for document); **owner** in `rsync`; **long-without-group** in `ls` | *(free; proposed)* | The output family is the dominant `-o` meaning, and it is GNU's own recommendation (`-o` / `--output`). This is the one short the proposal actually adds (see below). |
 | `-i` | **interactive** in `cp`, `mv`, `rm`, `ln`, `git add`; **include** in `curl`; **ignore-case** in `grep`/`diff` | *(free)* | Not proposed. Wile already prompts by default where it prompts at all, so an explicit `--interactive` would currently mean nothing; see *Deliberately not added*. |
-| `-R` | **recursive** in `cp`, `rm` (alongside `-r`) | *(free)* | The only safe short for recursive in Wile, *because* `-r` is raw. Gray-list candidate only, not in the proposed HELP block (see below). |
+| `-R` | **recursive** in `cp`, `rm` (alongside `-r`) | *(free)* | The only safe short for recursive in Wile, *because* `-r` is raw. Reserve candidate only, not in the proposed HELP block (see below). |
 
 Two further collisions are long-only, and therefore safe, but worth
 recording because a future author might try to shorten them:
@@ -233,7 +235,7 @@ recording because a future author might try to shorten them:
    is force, it is never file or format in Wile, in any task, for any
    reason. Once `-c` is check, it is never config. Once `-r` is raw,
    it is never recursive or reverse. The collision table above is the
-   red-list; a new flag whose natural short is taken gets a
+   deny-list; a new flag whose natural short is taken gets a
    different short or, preferably, no short at all.
 5. **Valued flags take `=`, and their type is part of the definition.**
    In Wile, valued long flags are written `--name=WORD`,
@@ -255,11 +257,11 @@ recording because a future author might try to shorten them:
    be resolved, not a pattern to extend. In particular, a boolean
    flag never gains an optional `=value` in one task while staying
    boolean in another.
-7. **The HELP block is the green-list plus the gray-list; the task
-   `Set` is the availability.** Adding a flag to `bin/wile` puts it
-   on the gray-list: parseable everywhere, usable nowhere until a
-   task opts in, at which point it moves to the green-list for that
-   task. Removing a flag from `bin/wile` makes it unparseable
+7. **The HELP block is the global allow-list; the task `Set` is
+   the availability.** Adding a flag to `bin/wile` puts it on the
+   global allow-list as Reserved: parseable everywhere, usable nowhere
+   until a task opts in, at which point it joins that task's
+   allow-list. Removing a flag from `bin/wile` makes it unparseable
    everywhere, even for a task whose `Set` still names it. Both edits
    are therefore dictionary edits and belong in this page's changelog
    (see *Keeping an eye on options*), not silent one-line changes to
@@ -315,39 +317,39 @@ noted under `check`:
   Wile-specific, kept. If Wile ever gains a `--debug` flag, it must
   be long-only: `-d` is dump.
 
-### Keep, as Gray-list (Reserved)
+### Keep, as Reserved
 
 These six are in `bin/wile` today and in no task's `Set`. The proposal
 keeps them in the dictionary — Carlos added five of them in `fec56d9`
 as the pool, and dropping them a day later would undo that decision
-without a reason — but records them honestly as gray-list, meaning
+without a reason — but records them honestly as Reserved, meaning
 "parseable, not yet usable anywhere":
 
-- `-a --all` — Apply to all targets. Gray-list. Matches `ls`/`du`/`git
+- `-a --all` — Apply to all targets. Reserved. Matches `ls`/`du`/`git
   add`. The future use is obvious (a task that today takes a match
   and could take all), and `-a` must never become archive mode.
-- `--config=FILE` — Configuration file path. Gray-list. Long-only,
+- `--config=FILE` — Configuration file path. Reserved. Long-only,
   because `-c` is check (see the table). Note the trap inside Wile
   itself: `review --strict` already passes `--config` *to reek and
   rubocop* as a subprocess flag; a future Wile-level `--config`
   must not be confused with those subprocess configs, and its
   description will need to say which config it is.
-- `--format=WORD` — Output format. Gray-list. Long-only, because `-f`
+- `--format=WORD` — Output format. Reserved. Long-only, because `-f`
   is force, even though rubocop, reek, and cucumber all use `-f`
   for format. The most likely first use is a `content` / `order`
   dump format, or a `list` format — but until a task opts in, it is
   a name waiting for a meaning, not a meaning waiting for a task.
-- `-o --output=FILE` — Write output to file. Gray-list *today*,
+- `-o --output=FILE` — Write output to file. Reserved *today*,
   proposed to gain the `-o` short below. Even without the short,
   the long name is the GNU recommendation and the curl/sort/
   cucumber spelling, and it is the right name for "write this
   report to a file instead of stdout" wherever Wile eventually
   needs it (a `gemfile` output, an `order` dump, a `list` capture).
-- `-q --quiet` — Suppress non-essential output. Gray-list. The
+- `-q --quiet` — Suppress non-essential output. Reserved. The
   strongest short consensus in the survey; the first task to need
   "less output" should take it as-is, with the `silent` question
   (below) decided at the same time.
-- `-y --yes` — Assume yes to confirmation prompts. Gray-list. The
+- `-y --yes` — Assume yes to confirmation prompts. Reserved. The
   package-manager spelling, and the natural counterpart to Wile's
   existing prompts (`dictionary` / `lexicon`'s `Update ... (Yes/No)?`
   — which today only accepts an uppercase `Y` — and `gemcheck`'s
@@ -357,7 +359,7 @@ without a reason — but records them honestly as gray-list, meaning
 
 ### Add to the HELP block
 
-Three additions, all as *gray-list* entries in the same sense as the
+Three additions, all as *Reserved* entries in the same sense as the
 six above — parseable now, usable when a task opts in — except for
 `-o`, which is a short added to an existing entry:
 
@@ -391,21 +393,21 @@ six above — parseable now, usable when a task opts in — except for
   addition, because the outside consensus is unusually clean
   (sort, curl, cucumber) and GNU itself recommends `-o` /
   `--output`, and because `-o` is free in Wile with no competing
-  Wile meaning. Adding it now, while `--output` is still gray-list,
+  Wile meaning. Adding it now, while `--output` is still Reserved,
   costs nothing and prevents a future author from spending `-o`
   on something else (owner, in rsync, is the only competing
   meaning, and Wile has no owner concept).
 
 ### Deliberately not added
 
-So that the gray-list pool is not read as "everything common goes in":
+So that the Reserved pool is not read as "everything common goes in":
 
 - `--recursive` / `-R` — Not in the proposed HELP block. The long
   name is consensus (`cp`, `rm`, `grep`, `diff`, `rsync`), and `-R`
   is the only safe short (because `-r` is raw), but no Wile task
   needs an optional-recursion flag: Wile's file walks (`Project.rbfiles`,
   `Cache` copies, `compare`) are recursive by design, not by option.
-  Recorded here as the gray-list entry to reach for *if* a task ever
+  Recorded here as the reserve entry to reach for *if* a task ever
   gains a non-recursive mode — with `-R`, never `-r`.
 - `--interactive` / `-i` — Not added. The `cp`/`mv`/`rm`/`ln`
   consensus (`-i` = prompt before overwrite) does not fit Wile,
@@ -498,7 +500,7 @@ Notes on the block as proposed:
 
 - `--dry-run` and `--verbose` are long-only by design, and their
   shorts (`-n`, `-v`) are *not* available: `-v` is version, and
-  `-n` is gray-list in this page only. A user typing `-n` or `-v`
+  `-n` is reserved in this page only. A user typing `-n` or `-v`
   for either of them gets `Unrecognized` (for `-n`, which is in
   no HELP line) or the version number (for `-v`) — both honest
   failures, not silent misreadings, because the long name is the
@@ -544,9 +546,9 @@ short, and it is the same every time:
    type (boolean or valued, `WORD` or `FILE`). If it needs a
    different meaning or type, it needs a different name — see
    `check`.
-4. **Green, gray, or red?** If no task opts in yet, the flag is gray-list
+4. **Allow, deny, or Reserved?** If no task opts in yet, the flag is Reserved
    in this page and, per open question 1, marked as such wherever
-   users will see it. A gray-list flag in the HELP block without
+   users will see it. A Reserved flag in the HELP block without
    that marking is a finding, not a placeholder.
 5. **Does the task help say so?** `wile help <task>` is where a
    user learns a flag is available for *that* task. A flag that
@@ -562,20 +564,20 @@ short, and it is the same every time:
 
 A review finding that is only "this flag is new" is incomplete
 without saying which row of the dictionary it is (or should be),
-whether it is green-list, gray-list, or red-list, and what its short-letter collision
+whether it is allow-list, deny-list, or Reserved, and what its short-letter collision
 check found. That is what "keeping an eye on it" means in practice.
 
 ## Open questions for Carlos
 
-1. **Mark gray-list flags in HELP, or keep HELP clean?** Today's
+1. **Mark Reserved flags in HELP, or keep HELP clean?** Today's
    HELP block lists six flags no task accepts, and a user who
    tries one gets a usage error (exit 64). Options: (a) add
-   "(gray-list)" to those descriptions in `bin/wile` (and, by the
+   "(Reserved)" to those descriptions in `bin/wile` (and, by the
    `2fe7379` sync rule, in `man/` and README), so HELP is honest
    about availability; or (b) keep HELP as the clean pool and
    treat `wile help <task>` as the availability truth, with this
    page as the reserve record. This page leans (a) — a HELP block
-   that lists gray-list flags without saying so is a trap, not a
+   that lists Reserved flags without saying so is a trap, not a
    pool — but (b) is defensible if the tasks overhaul (where the
    deferred task findings live) is about to make several of them
    live anyway, making the marking temporary churn.
@@ -603,11 +605,11 @@ check found. That is what "keeping an eye on it" means in practice.
    frequent enough to earn the short, or is long-only the right
    permanent state for it?
 5. **Does `--verbose` need a task before it enters HELP?** The
-   proposal puts `--verbose` and `--dry-run` in HELP as gray-list,
+   proposal puts `--verbose` and `--dry-run` in HELP as Reserved,
    like the six already there. The alternative is stricter:
    a flag enters HELP only when a task opts in, and until then
    it lives in this page only. That rule would also require
-   removing the six gray-list flags from HELP — which is why
+   removing the six Reserved flags from HELP — which is why
    question 1 and this question are really one question about
    what HELP *is*: a pool, or a live list? The page's answer is
    "pool, honestly marked", but it is Carlos's call, and it
@@ -625,7 +627,7 @@ check found. That is what "keeping an eye on it" means in practice.
 
 - Wile at `2fe7379`: `bin/wile` (HELP block), every task's
   `*_USAGE` `Set` in `lib/wile/tasks/`, `lib/wile/usage.rb`
-  (the `Set` green-list check), and `help_parser` 9.0.240926
+  (the `Set` allow-list check), and `help_parser` 9.0.240926
   (`parsea.rb` for bundling, `=` values, and `--` handling;
   `constants.rb` for `VSN`/`HLP`).
 - POSIX.1-2024, Utility Conventions, sections 12.1–12.2 (short-option
