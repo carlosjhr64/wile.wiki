@@ -24,7 +24,19 @@ completed the same day (27 per-file reports, 1 bug —
 `cache/test/tc_encoding` missing from `wile.gemspec` `s.files` — and 2
 open questions, on the `lib/wile.rb` `VERSION` literal and on
 `test/tc_tags`; reports downloaded by Carlos and then moved to
-recoverable trash at his direction, expiry 2026-11-28). Reconciled again 2026-10-30 against upstream `accf3e59` for the Wile continued 14 rollover: no items newly closed, and no item's open/deferred status changed; the man-page pull review of `c5011ae..accf3e59` completed in Wile continued 13 (8 per-file reports + index, 3 bugs, 1 open question, 2 nits; the Markdown versions are the canonical Library set, the PDFs and the goal copies moved to recoverable trash at Carlos's direction, expiry 2026-11-29). Carlos
+recoverable trash at his direction, expiry 2026-11-28). Reconciled again 2026-10-30 against upstream `accf3e59` for the Wile continued 14 rollover: no items newly closed, and no item's open/deferred status changed; the man-page pull review of `c5011ae..accf3e59` completed in Wile continued 13 (8 per-file reports + index, 3 bugs, 1 open question, 2 nits; the Markdown versions are the canonical Library set, the PDFs and the goal copies moved to recoverable trash at Carlos's direction, expiry 2026-11-29). Reconciled again 2026-10-31 against upstream
+`ff6dbf1` for the Wile continued 15 rollover: no items newly closed,
+and no item's open/deferred status changed; the pull review of
+`2fe7379..0ed8db1` completed in Wile continued 14 (11 per-file reports
++ index, 0 bugs, 1 nit, 10 no-issue; reports in the Library prefixed
+`wile-pull-0ed8db1-.*`, a format Carlos liked), its motivated
+follow-ups pushed as `a1b4dc5` + `fbd6cf4` (README tc_version nit
+fixed, wile_list "list test" moved to regex match/not-match, new
+does-not-match steps), and further changes pushed before the
+rollover as `b57dc6c` + `ff6dbf1` (generalized options dictionary,
+WORD pattern now allows hyphens); reports for both ranges are held
+pending Carlos's next directive, and the unit/cucumber item's counts
+below are updated to the current suite. Carlos
 decides what gets picked up; the standing labels say where an item stands:
 
 - **Deferred** — Carlos has seen it and put it off on purpose.
@@ -229,15 +241,16 @@ decides what gets picked up; the standing labels say where an item stands:
   examples already in the README), `tc_reek`/`tc_rubocop` (lint),
   `tc_ruby_syntax`, `tc_version` (version consistency),
   `tc_weird_filenames`, `tc_cucumber` (runs the cucumber suite
-  and flunks if rotten). Cucumber is 3 features, 10 scenarios
-  / 67 steps total (2026-10-26): help (3), version (2), and
-  `wile_tasks` (5: `content`, `content -r`, `list`, `help`,
-  and `order` on an ordered file, all with stdout/stderr
-  assertions) — help and version scenarios now assert the
-  header and the version format, and `wile_tasks` asserts
-  output, but there are still no scenarios for most tasks
+  and flunks if rotten). Cucumber is 7 features, 14 scenarios
+  / 94 steps total (2026-10-31): help (3), version (2),
+  `wile_content` (2), `wile_help` (2), `wile_list` (3),
+  `wile_man` (1), and `wile_order` (1) — the former monolithic
+  `wile_tasks` file was decomposed into per-task files in
+  `05801f7`, with a new bare-`wile` man scenario and negative
+  regex steps (`does not match`) in `a1b4dc5`, so negative
+  scenarios now exist — but there are still no scenarios for most tasks
   (`bump`, `dependencies`, `compare`, `smell`, `dictionary`,
-  `gemcheck`, etc.), no negative scenarios, and the
+  `gemcheck`, etc.), and the
   JSON/digest/`stderr matches` steps remain unexercised.
   Nothing asserts, for
   example, that `Dependencies` scrapes a given file to a given
