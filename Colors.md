@@ -18,6 +18,12 @@ has full control anyway — every `diff` call site branches on
 use bare `--color`), so under `NO_COLOR`, piped, or `TERM=dumb`
 Wile runs plain `diff`. The open questions at the end of the page
 remain open; adopting the proposal does not answer them.
+**Follow-up 2026-11-01:** Carlos and Antigravity decided to let
+`diff` and `colora` keep their own color schemes as documented
+exceptions to the vocabulary, rather than remapping them — the
+`--palette` finding stands as a capability, not a direction.
+Separately, `colora` is not yet `TERM=dumb` aware; that gap will
+be fixed after the Wile review.
 Companion to [[Wile Sysexits|Wile-Sysexits]]: exit codes say *what happened*,
 colors say *how urgently to look at it*, and neither may be the only carrier
 of its meaning.
