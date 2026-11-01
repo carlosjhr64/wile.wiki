@@ -48,7 +48,9 @@ open findings awaiting Carlos/Antigravity, not closed items here —
 `bootstrap_system_commands` treats `diff` as an apt package instead
 of `diffutils`, and the new colorization gate is dead in the four
 `tc_dictionary`/`tc_lexicon` test runners, which never load
-`lib/wile.rb`; the Colors proposal was adopted in full as otherwise
+`lib/wile.rb` — both resolved in the `310ad44` range, verified
+2026-11-01 (see the bootstrap-phases item and the `test_helper`
+notes below); the Colors proposal was adopted in full as otherwise
 amended and qualified (wiki `8126adc`, anchored to wile `15dff42`,
 with `b55de71` recording the exception that `diff` and `colora`
 keep their own color schemes, and the gap that `colora` is not yet
@@ -56,7 +58,27 @@ keep their own color schemes, and the gap that `colora` is not yet
 Options Dictionary adoption was recorded (wiki `aaebf9d`:
 `--detailed`/`--simulate` in place of `--verbose`/`--dry-run`, no
 `-o`, WORD allowing hyphens); the unit/cucumber counts below are
-unchanged (7 features, 14 scenarios, 94 steps). Carlos
+unchanged (7 features, 14 scenarios, 94 steps). Reconciled again 2026-11-01 against upstream
+`0ab7927` in Wile continued 16, verifying Antigravity's
+Technical-Debt-Reconciliation-Report against the code (with
+corrections, see below): the two 15dff42 bugs are now closed
+(`diff` mapped to `diffutils` in `96c59cd`; the colorization
+gate fixed by the `test_helper.rb` adoption in `310ad44`,
+verified piped 0 ANSI in failing dictionary/lexicon runs);
+the vestigial `ostruct` require is closed (`bedd292` removed
+it, `310ad44` renamed the file to `test_helper.rb`, with a
+Gemfile residue noted); the `tc_*` count is corrected 11 to
+13 (14 in `cache/test/`); `test_module.rb` references are
+corrected to `test_helper.rb` and `tc_tags` added to the
+`# Also:` sites; the bootstrap-script count is clarified
+(seven `bin/bootstrap_*` scripts, but only six are install
+phases — `bootstrap_generate_cons` is a maintainer tool, see
+[[bootstrap_generate_cons|Bootstrap-Generate-Cons]]); the
+bare-`wile` manpage item is narrowed, not closed, pending
+Carlos's word (bare `wile` now shows the manpage, but the
+md/roff dual maintenance is undecided); the sysexits item
+is deliberately NOT closed here, pending Carlos's explicit
+word as before. Carlos
 decides what gets picked up; the standing labels say where an item stands:
 
 - **Deferred** — Carlos has seen it and put it off on purpose.
@@ -171,6 +193,17 @@ decides what gets picked up; the standing labels say where an item stands:
   `--config=FILE`, advertised but never read (L2 above) — a
   beefy manpage would either document a dead option or force
   that decision. From Carlos's local TODO list, 2026-10-26.
+  Update (2026-11-01, `0ab7927`): the core of this item has
+  landed, but it is NOT marked closed here, pending Carlos's
+  word. Bare `wile` now runs `Run#man`: on a tty it execs
+  `man -l man/wile.1`, otherwise it prints `man/wile.md`
+  (`551d6bd`, options updated `2fe7379`/`b57dc6c`), and
+  `man/wile.md` now lists `--config`/`--dump`/`--name`, so
+  the earlier omission question is resolved. What remains
+  is the source-of-truth question — `man/wile.1` (roff) and
+  `man/wile.md` are two files to keep in sync — and whether
+  Carlos wants the item closed on that basis. The dead
+  `--config` option itself stays open as L2 above.
 
 ## Code health
 
@@ -251,15 +284,16 @@ decides what gets picked up; the standing labels say where an item stands:
   (`err: File::NULL`), so a broken file surfaces only as a lexicon
   diff.
 - **Write the unit tests and cucumber tests — Wile has no actual
-  tests on itself; the suite is very general.** The 11 `tc_*`
+  tests on itself; the suite is very general.** The 13 `tc_*`
   files in `test/` are all project-wide and thematic, none
   asserting a Wile class's behavior: `tc_comments`,
   `tc_dictionary`/`tc_lexicon` (generated word lists match the
-  committed dotfiles), `tc_long_chains` (warn-only),
+  committed dotfiles), `tc_encoding`, `tc_long_chains` (warn-only),
   `tc_readme_rocket_check` (README console examples' outputs
   match actual runs — the closest to functional, but only for
   examples already in the README), `tc_reek`/`tc_rubocop` (lint),
-  `tc_ruby_syntax`, `tc_version` (version consistency),
+  `tc_ruby_syntax`, `tc_tags` (0 assertions),
+  `tc_version` (version consistency),
   `tc_weird_filenames`, `tc_cucumber` (runs the cucumber suite
   and flunks if rotten). Cucumber is 7 features, 14 scenarios
   / 94 steps total (2026-10-31): help (3), version (2),
@@ -281,14 +315,15 @@ decides what gets picked up; the standing labels say where an item stands:
   files on no-match, `wile publish` crashing because `pkg/`
   was never created, unescaped project-name interpolation)
   would all sail through this suite. Two symptoms already in
-  the code: `test/test_module.rb` provides a `Coverage` helper
+  the code: `test/test_helper.rb` (formerly `test_module.rb`,
+  renamed in `310ad44`) provides a `Coverage` helper
   that prints "Missing …" for every class method without a
   corresponding `test_<method>`, but no `tc_*` file calls it
   and it only prints, never flunks; and `tc_lib_tests` — the
   test demanding a dedicated `test/tc_*` file for every
   `lib/**/*.rb` — exists only in the template (`cache/test/`)
   and is deliberately excluded from Wile's own root via
-  `.wileignore`, precisely because Wile has 55 lib files and
+  `.wileignore`, precisely because Wile has 57 lib files and
   zero per-file tests. Possible TODO, two halves: unit tests
   for Wile's own `lib/` (Wile-specific, not template twins —
   template projects have their own `lib/`; they would need
@@ -366,8 +401,10 @@ decides what gets picked up; the standing labels say where an item stands:
   a real-require scrape restricted to non-comment code, and convert
   the existing sites, dropping their `# Also:` lines —
   `lib/wile/tasks/review.rb`, `test/tc_reek`, `tc_rubocop`,
-  `tc_cucumber`, `test_module.rb` and their `cache/test/` twins,
-  plus `.bin/pane` and its cache twin — keeping twins
+  `tc_cucumber`, `tc_tags`, `test_helper.rb` (formerly
+  `test_module.rb`, renamed in `310ad44`) and their
+  `cache/test/` twins, plus `.bin/pane` and its cache twin
+  — keeping twins
   byte-identical. Do not keep bare `# require` counting for
   backward compatibility, or the confusion stays. Verification:
   `wile dependencies` must be identical before and after —
@@ -376,15 +413,18 @@ decides what gets picked up; the standing labels say where an item stands:
   cucumber 12.0.0, help_parser 9.0.240926, ostruct 0.6.3, parser
   3.3.12, reek 6.6.0, rubocop 1.92.1, test-unit 3.7.8) — and a bare
   `# require 'something'` in a scratch file must add nothing.
-- **Possibly vestigial `ostruct` require.** `test/test_module.rb` (and
-  its `cache/` copy) does `require 'ostruct'`, but nothing in the repo
-  references `OpenStruct` (verified 2026-10-21). The Gemfile entry is
-  the correct mirror while the require stays — Bundler needs the
-  declaration, `ostruct` being a bundled gem in Ruby 4.0 — but the
-  require itself may be dead. Possible TODO: drop the require from
-  both copies (the generated Gemfile entry then disappears on its
-  own), or keep it if a use is coming. Marked a TODO by Carlos on
-  2026-10-21.
+- **Possibly vestigial `ostruct` require — Closed (2026-10-28,
+  `bedd292`; file renamed in `310ad44`).** `test/test_module.rb`
+  (and its `cache/` copy) did `require 'ostruct'`, but nothing in
+  the repo referenced `OpenStruct` (verified 2026-10-21).
+  `bedd292` removed the require from both twins, and `310ad44`
+  renamed them to `test/test_helper.rb` (and the `cache/` twin).
+  Residue, verified 2026-11-01: `Gemfile`/`Gemfile.lock` still
+  list `ostruct` (it is absent from `wile.gemspec`), because the
+  Gemfile has not been regenerated since the require was
+  removed — the entry should disappear on the next
+  `wile gemfile`/`wile update` pass, not by hand-editing.
+  Marked a TODO by Carlos on 2026-10-21.
 - **`tc_version` checks `data/VERSION`, which `wile bump` does not
   maintain.** `test/tc_version:40-42` (byte-identical in the
   `cache/` twin) asserts `data/VERSION` equals `.version` — but
@@ -491,7 +531,9 @@ against upstream `a1b6e6c` on 2026-10-21.)
   argument. Kept as-is when the bad-usage check (`4ac9c21`) landed.
   Verified 2026-10-27: still 0 on all six Ruby scripts
   (`--help --bogus` prints help/usage and exits 0, HelpParser scripts
-  and the Ruby rbenv script alike).
+  and the Ruby rbenv script alike). Verified again 2026-11-01:
+  still 0 on all seven Ruby bootstrap scripts, including
+  `bootstrap_generate_cons`.
 - **Wording nit (bootstrap packages) — Closed (2026-10-22).** Carlos
   ruled to broaden the wording and keep the single list (it is
   dissonant to read that one needs `git` to compile Ruby): `bff6984`
@@ -507,10 +549,10 @@ against upstream `a1b6e6c` on 2026-10-21.)
   `bootstrap_system_commands` (done — landed `6d225ba`,
   2026-10-23, [[bootstrap_system_commands|Bootstrap-System-Commands]]:
   the apt system commands no earlier phase installs —
-  `diff` required (retired `colordiff` in `15dff42`; open review
-  finding from that range: `diff` is not itself an apt package, so a
-  missing diff would fail the install instead of installing
-  `diffutils`), `tmux`/`ncal` optional; it took README's
+  `diff` required (retired `colordiff` in `15dff42`; the
+  `diffutils` finding from that range is now closed:
+  `96c59cd` maps `diff` to `diffutils` for apt, verified
+  2026-11-01), `tmux`/`ncal` optional; it took README's
   `# TODO more bootstraping to be determined` slot; `nvim` was
   split out by ruling) →
   `bootstrap_install_neovim` (done — landed `bfa284c`,
@@ -518,11 +560,18 @@ against upstream `a1b6e6c` on 2026-10-21.)
   latest stable Neovim release into `~/.local`, SHA256 digest
   check added in `7036337`) →
   `wile install`.
+  Note, 2026-11-01: a seventh `bin/bootstrap_*` script,
+  `bootstrap_generate_cons` (`0ab7927`), is NOT an install
+  phase — it regenerates `test/cons.gz` for Wile itself (see
+  [[bootstrap_generate_cons|Bootstrap-Generate-Cons]]). Counts
+  of "six" below refer to the install phases, not to
+  `bin/bootstrap_*` as a whole.
 - **`bootstrap_system_commands` review — all six findings dispositioned
   (Carlos, 2026-10-23), script landed `6d225ba`.** (a) `nvim` absent
   by design — it belongs in its own script (landed `bfa284c`, digest
   check `7036337`); the apt script is correctly scoped to
-  `colordiff` REQUIRED, `tmux`/`ncal` OPTIONAL. (b) `tmux` optional
+  `diff` REQUIRED (colordiff retired in `15dff42`), `tmux`/`ncal`
+  OPTIONAL. (b) `tmux` optional
   ruled (nothing in Wile itself invokes it; `ncal` optional on the
   same pane-only logic). (c) Presence-only checks, no version floors
   — probe-against-floors deferred into the single-sourcing item
@@ -746,7 +795,10 @@ against upstream `a1b6e6c` on 2026-10-21.)
   From Carlos's local TODO list, 2026-10-26.
 - **Which bootstrap scripts are also upgrade scripts? — Answered
   2026-10-26, recorded from Carlos's local list.** Re-running is
-  safe for all six, but safe to re-run is not the same as
+  safe for all six install-phase scripts (the seventh
+  `bin/bootstrap_*` script, `bootstrap_generate_cons`, is not
+  an install/upgrade script and is excluded from this count),
+  but safe to re-run is not the same as
   upgrading. The pattern: scripts that compare against latest /
   newest upgrade; scripts that compare against a floor or a pin
   only ensure.
