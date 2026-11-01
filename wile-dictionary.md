@@ -31,6 +31,12 @@ and `.all?` on it is true. The test writes the *entire* unrecognized set
 empty, so `.dictionary` must equal `tmp/dictionary` exactly: extra
 hand-added entries fail just as missing ones do.
 
+To rebuild `test/cons.gz` itself (system dictionary plus
+Ruby stdlib, top 6,583 trigrams by default), see
+[[bootstrap_generate_cons|Bootstrap-Generate-Cons]].
+Remember to copy the result to `cache/test/cons.gz` as
+well — the script writes `test/cons.gz` only.
+
 ## Examples
 
 ```console

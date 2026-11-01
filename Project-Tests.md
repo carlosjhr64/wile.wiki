@@ -58,7 +58,9 @@ chunk missing from the compressed word list `test/cons.gz` — a word is
 known only when every trigram is present. (Words shorter than 3 letters
 are assumed good.) The survivors are written to `tmp/dictionary` and
 diffed against `.dictionary`. Any difference fails. `wile dictionary` shows the diff and offers to accept the
-new words.
+new words. Regenerating the underlying `test/cons.gz`
+is documented in
+[[bootstrap_generate_cons|Bootstrap-Generate-Cons]].
 
 ## tc_lexicon
 
