@@ -36,7 +36,27 @@ does-not-match steps), and further changes pushed before the
 rollover as `b57dc6c` + `ff6dbf1` (generalized options dictionary,
 WORD pattern now allows hyphens); reports for both ranges are held
 pending Carlos's next directive, and the unit/cucumber item's counts
-below are updated to the current suite. Carlos
+below are updated to the current suite. Reconciled again 2026-11-01 against upstream
+`15dff42` for the Wile continued 16 rollover: no items newly closed,
+and no item's open/deferred status changed; the pull review of
+`500fa9b..15dff42` completed in Wile continued 15 (11 per-file
+reports + index, 5 bugs, 0 open questions, 0 nits, 6 no-issue;
+reports in the Library prefixed `wile-pull-15dff42-.*`), the
+500fa9b colors range having been OK-checked only at Carlos's
+direction with no reports; the 15dff42 bugs (both low severity) are
+open findings awaiting Carlos/Antigravity, not closed items here —
+`bootstrap_system_commands` treats `diff` as an apt package instead
+of `diffutils`, and the new colorization gate is dead in the four
+`tc_dictionary`/`tc_lexicon` test runners, which never load
+`lib/wile.rb`; the Colors proposal was adopted in full as otherwise
+amended and qualified (wiki `8126adc`, anchored to wile `15dff42`,
+with `b55de71` recording the exception that `diff` and `colora`
+keep their own color schemes, and the gap that `colora` is not yet
+`TERM=dumb` aware, to be fixed after the Wile review), and the
+Options Dictionary adoption was recorded (wiki `aaebf9d`:
+`--detailed`/`--simulate` in place of `--verbose`/`--dry-run`, no
+`-o`, WORD allowing hyphens); the unit/cucumber counts below are
+unchanged (7 features, 14 scenarios, 94 steps). Carlos
 decides what gets picked up; the standing labels say where an item stands:
 
 - **Deferred** — Carlos has seen it and put it off on purpose.
@@ -487,7 +507,10 @@ against upstream `a1b6e6c` on 2026-10-21.)
   `bootstrap_system_commands` (done — landed `6d225ba`,
   2026-10-23, [[bootstrap_system_commands|Bootstrap-System-Commands]]:
   the apt system commands no earlier phase installs —
-  `colordiff` required, `tmux`/`ncal` optional; it took README's
+  `diff` required (retired `colordiff` in `15dff42`; open review
+  finding from that range: `diff` is not itself an apt package, so a
+  missing diff would fail the install instead of installing
+  `diffutils`), `tmux`/`ncal` optional; it took README's
   `# TODO more bootstraping to be determined` slot; `nvim` was
   split out by ruling) →
   `bootstrap_install_neovim` (done — landed `bfa284c`,
