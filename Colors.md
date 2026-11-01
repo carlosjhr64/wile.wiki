@@ -1,14 +1,23 @@
 # Colors
 
-**Status: prescriptive proposal** — written by Fluffy, 2026-10-30, for Carlos to
-adopt, amend, or reject. Nothing here describes current behaviour except where
-a row is marked *Today*; today Wile colors unconditionally (see *The Wile
-problem* below). Anchored to wile `accf3e59` and to the versions in its
-gemspec: cucumber 12.0.0, rubocop 1.92.0, reek 6.6.0, colorize 1.1.0.
-**Revised 2026-10-30:** at Carlos's prompting, the plain-output audit below
-was added, and Carlos endorsed the gray-for-info rule (see the gray row and
-*Keeping an eye on color*). No code has changed; this page remains a proposal
-until Carlos adopts it, in whole or in part.
+**Status: adopted in full** — written by Fluffy, 2026-10-30, adopted
+in full by Carlos and Antigravity, 2026-11-01. Anchored to wile
+`15dff42` and to the versions in its gemspec: cucumber 12.0.0, rubocop
+1.92.0, reek 6.6.0, colorize 1.1.0.
+**Adoption note 2026-11-01:** the prescription below is now Wile
+policy, not a proposal. The core pieces have landed: the entry-point
+gate (`lib/wile.rb:19-21`, tty + `NO_COLOR` + `TERM=dumb`) and the
+vocabulary mapping in `500fa9b`, and the native-`diff` swap with
+piped-safe ✓/Δ/✗ compare markers in `15dff42`. One premise from the
+proposal's discussion is corrected by verification: GNU `diff`
+itself ignores `NO_COLOR` (verified on diffutils 3.10:
+`--color=auto` on a tty still colors with `NO_COLOR=1`), but Wile
+has full control anyway — every `diff` call site branches on
+`String.disable_colorization` (`tasks/compare.rb:86` uses
+`--color=always`, `tasks/dictionary.rb:28` and `tasks/lexicon.rb:27`
+use bare `--color`), so under `NO_COLOR`, piped, or `TERM=dumb`
+Wile runs plain `diff`. The open questions at the end of the page
+remain open; adopting the proposal does not answer them.
 Companion to [[Wile Sysexits|Wile-Sysexits]]: exit codes say *what happened*,
 colors say *how urgently to look at it*, and neither may be the only carrier
 of its meaning.
