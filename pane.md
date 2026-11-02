@@ -17,7 +17,9 @@ $ pane [-h | --help] # Any flag displays this help
 With a number, that pane. Without one, it asks tmux which
 pane it is running in (`tmux display-message -p '#P'`). A command
 argument runs that command under a blue `# <cmd>:` header instead
-of the preset, and any flag prints HELP and exits. Either way it
+of the preset, and any flag prints HELP and exits — the
+[[Zero-Option Exemption|Zero-Option-Exemption]]: `pane` defines
+no operational flags. Either way it
 clears the screen first, then fills the pane:
 
 | Pane | Display |

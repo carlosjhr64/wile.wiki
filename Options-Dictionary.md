@@ -683,6 +683,20 @@ refactor itself (decision 2, not yet implemented); the
 (decision 3); and the actual landing of `--color` /
 `--no-color` (decision 6).
 
+## The Zero-Option Exemption (adopted 2026-11-02)
+
+Everything above governs configurable commands — tools with a
+flag namespace, where an unknown flag can only be a typo. It
+does not govern tools with no flag namespace at all. For those,
+see [[Zero-Option Exemption|Zero-Option-Exemption]], adopted
+2026-11-02: a tool that defines no operational flags may treat
+any option-like argument as a help request and exit 0. Wile's
+examples are [[panes]] and [[pane]], which check for any
+`-*` argument before doing anything and print HELP. The
+exemption is not a softening of the 64 rule; it is its
+boundary. The moment such a tool gains a flag, the strict rule
+applies to it again.
+
 ## Sources and anchors
 
 - Wile at `2fe7379` (original proposal anchor) and at

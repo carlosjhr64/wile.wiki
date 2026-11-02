@@ -457,6 +457,13 @@ decides what gets picked up; the standing labels say where an item stands:
   `wile dependencies` must be identical before and after —
   baseline captured 2026-10-24 in a clean tree at `5919594` (runtime and development: colora 1.0.250401, colorize 1.1.0, cucumber 12.0.0, help_parser 9.0.240926, ostruct 0.6.3, parser 3.3.12, reek 6.6.0, rubocop 1.92.1, test-unit 3.7.8) Note (2026-11-02): that baseline predates the `ostruct` purge in `d224598` (which also added `ripper-tags`); re-capture the baseline at the current tree before verifying identity, since `wile dependencies` can no longer list ostruct. — and a bare
   `# require 'something'` in a scratch file must add nothing.
+  Note (2026-11-02, Carlos): the conversion is coming soon,
+  but until then code how it currently works — so the new
+  `# Also:` + `# require 'tmuxinator'` site in `lib/wile.rb`
+  (added with the tmuxinator dependency) stays in the current
+  form for now and joins the conversion list above as one more
+  site to convert, rather than being rewritten to
+  `# wile: require` ahead of the change.
 - **Possibly vestigial `ostruct` require — Closed (2026-10-28,
   `bedd292`; file renamed in `310ad44`).** `test/test_module.rb`
   (and its `cache/` copy) did `require 'ostruct'`, but nothing in

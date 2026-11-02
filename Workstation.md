@@ -4,7 +4,7 @@ The optional multi-pane tmux setup the template is built around.
 tmux is optional — Wile is perfectly usable without it. This page
 is the setup guide for the workstation, not a requirement.
 
-Current as of wile `4389c2a` (2026-11-02). Companion pages:
+Current as of wile `1e6734d` (2026-11-02). Companion pages:
 [[pane]], [[panes]].
 
 ## The pieces
@@ -16,7 +16,11 @@ Current as of wile `4389c2a` (2026-11-02). Companion pages:
 - **tmuxinator** — builds the session from a project file.
   Declared as a runtime gem dependency (3.4.2), so it arrives with
   the gem; its `tmuxinator start <project>` command creates the session. It shells out to
-  tmux — it does not install tmux.
+  tmux — it does not install tmux. Carlos's ruling, 2026-11-02:
+  this does not break the install — tmuxinator is always
+  available in RubyGems, and arriving with the gem makes it a
+  nice-to-have ready for whenever the user decides to use tmux,
+  rather than a dependency only tmux users should pay for.
 - **`.bin/panes` and `.bin/pane`** — the consumer side, shipped in
   the template (`.bin/`, root and `cache/` copies identical), on
   PATH in a project via the per-project fish config. `panes`
@@ -107,10 +111,14 @@ running an editor, a test suite, or `panes` itself is skipped
 silently — so the pane you broadcast from never broadcasts to
 itself. Panes are addressed in the current window only.
 
-Known gap (current behaviour): quoted multi-word arguments don't
-survive a broadcast — fish strips the quotes before `pane`
-re-joins the arguments, so `panes "grep 'foo bar' file" 1` would
-run `grep foo bar file`. Broadcast simple commands for now.
+Quoting, fixed in wile `1e6734d`: quoted multi-word arguments
+used to lose their quotes in a broadcast — fish stripped them
+before `pane` re-joined the arguments, so `panes "grep 'foo bar'
+file" 1` ran `grep foo bar file`. `panes` now
+`Shellwords.escape`s the command when it builds the action, so
+`pane` receives it as a single argument and the inner quotes
+survive to the shell that runs it (verified live in a detached
+session on this VM).
 
 ## Adapting to smaller displays
 

@@ -15,7 +15,10 @@ $ panes [-h | --help] # Any flag displays this help
 ```
 
 - `<cmd>` — a single argument, so quote multi-word commands:
-  `panes 'git pull'`. If the arguments are purely numeric pane
+  `panes 'git pull'`. Any flag prints HELP and exits 0 before
+  anything is sent — the
+  [[Zero-Option Exemption|Zero-Option-Exemption]]: `panes`
+  defines no operational flags. If the arguments are purely numeric pane
   indices, the command defaults to `pane <i>` for each target pane
   — that is, refresh every pane's [[pane]] dashboard with its own
   number.
@@ -49,6 +52,11 @@ them at once.
 `panes` addresses panes in the *current* window only (`":.<i>"`),
 and — like [[pane]] — it presumes the 11-pane session layout;
 no session ships in the template (see [[Workstation]] for the
-reference project). Quoted multi-word arguments in a broadcast
-command currently lose their quotes — fish strips them before
-[[pane]] re-joins the arguments — so broadcast simple commands.
+reference project). Quoted multi-word arguments used to lose
+their quotes in a broadcast — fish stripped them before
+[[pane]] re-joined the arguments. Fixed in wile `1e6734d`:
+`panes` now `Shellwords.escape`s the command when it builds
+the action, so `pane` receives it as a single argument and the
+inner quotes survive to the shell that runs it (verified live
+in a detached session: `panes "grep 'foo bar' file" 1` ran
+`grep` with pattern `foo bar` on `file`).
