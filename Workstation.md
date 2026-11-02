@@ -4,7 +4,7 @@ The optional multi-pane tmux setup the template is built around.
 tmux is optional — Wile is perfectly usable without it. This page
 is the setup guide for the workstation, not a requirement.
 
-Current as of wile `1e6734d` (2026-11-02). Companion pages:
+Current as of wile `e5d8fb9` (2026-11-02). Companion pages:
 [[pane]], [[panes]].
 
 ## The pieces
@@ -100,7 +100,8 @@ nothing: it is left empty because that is where you work.
 
 ## Broadcasting
 
-`panes [<cmd>] [<pane>+]`; any flag shows HELP. No arguments:
+`panes [<cmd>] [<pane>+]`; any flag shows HELP, exiting 0 only
+for `-h`/`--help` alone and 64 otherwise (wile `e5d8fb9`). No arguments:
 every idle pane in the current window. Numeric-only arguments:
 refresh those panes' dashboards (`pane <idx>`). With a command:
 `panes <cmd> <pane>+` runs `pane <idx> <cmd>` in each target — a

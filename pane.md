@@ -11,15 +11,15 @@ normally launched for every pane at once by [[panes]].
 ```console
 $ pane [<n>] [<cmd>]
 $ pane [<cmd>]
-$ pane [-h | --help] # Any flag displays this help
+$ pane [-h | --help]
 ```
 
 With a number, that pane. Without one, it asks tmux which
 pane it is running in (`tmux display-message -p '#P'`). A command
 argument runs that command under a blue `# <cmd>:` header instead
-of the preset, and any flag prints HELP and exits — the
-[[Zero-Option Exemption|Zero-Option-Exemption]]: `pane` defines
-no operational flags. Either way it
+of the preset, and any flag prints HELP — exiting 0 only for
+`-h` or `--help` alone, and 64 for any other flag (wile
+`e5d8fb9`). Either way it
 clears the screen first, then fills the pane:
 
 | Pane | Display |

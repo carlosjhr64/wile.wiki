@@ -11,14 +11,13 @@ the two copies are identical), on the path via the per-project
 ```console
 $ panes [<cmd>] [<pane>+]
 $ panes [<pane>+] # numeric-only: refresh each pane's dashboard
-$ panes [-h | --help] # Any flag displays this help
+$ panes [-h | --help]
 ```
 
 - `<cmd>` — a single argument, so quote multi-word commands:
-  `panes 'git pull'`. Any flag prints HELP and exits 0 before
-  anything is sent — the
-  [[Zero-Option Exemption|Zero-Option-Exemption]]: `panes`
-  defines no operational flags. If the arguments are purely numeric pane
+  `panes 'git pull'`. Any flag prints HELP before anything is
+  sent — exiting 0 only for `-h` or `--help` alone, and 64
+  for any other flag (wile `e5d8fb9`). If the arguments are purely numeric pane
   indices, the command defaults to `pane <i>` for each target pane
   — that is, refresh every pane's [[pane]] dashboard with its own
   number.

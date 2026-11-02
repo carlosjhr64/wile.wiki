@@ -66,4 +66,3 @@
   - [[Encoding]]
   - [[Colors]]
   - [[Options Dictionary|Options-Dictionary]]
-  - [[Zero-Option Exemption|Zero-Option-Exemption]]
