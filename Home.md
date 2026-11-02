@@ -39,7 +39,7 @@ remembering; the test suite is mostly the project checking itself.
 
 ### Releases are a ritual, not a decision
 
-Versions are dates: `0.MINOR.YYMMDD` (currently `0.3.261101`). `bump` stamps a new one (major/minor only
+Versions are dates: `0.MINOR.YYMMDD` (currently `0.3.261102`). `bump` stamps a new one (major/minor only
 when you mean it), `test` proves the tree, `build` packages it, `publish`
 pushes the gem, tags, and pushes git. No agonizing over what "deserves" a
 minor bump — the date is the version, and the ritual is the same every time.

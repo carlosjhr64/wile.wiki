@@ -22,7 +22,7 @@ script runs, is still an open question — the sequence below is
 the documented rbenv-first path, not a settled ruling that it
 is the only path.
 
-Current as of wile `5a1c812` (2026-11-01), version `0.3.261101`.
+Current as of wile `518908e` (2026-11-02), version `0.3.261102`.
 The README's INSTALL block is the short form; this page is the
 long form: what each step does, why it is there, and what to do
 when it bites.
@@ -118,7 +118,7 @@ own `.ruby-version`, you get the global Ruby, and the `wile` gem
 is not installed there. Gems are installed per Ruby version, not
 shared across Rubies — after `wile install`, wile lives under
 something like
-`~/.rbenv/versions/4.0.7/lib/ruby/gems/4.0.0/gems/wile-0.3.261101/`,
+`~/.rbenv/versions/4.0.7/lib/ruby/gems/4.0.0/gems/wile-0.3.261102/`,
 where the `4.0.0` segment is Ruby 4.0's gem API directory, not a
 different Ruby version.
 
