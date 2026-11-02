@@ -384,7 +384,7 @@ decides what gets picked up; the standing labels say where an item stands:
   template but not in Wile's own `test/`, excluded via `.wileignore`
   (`test/tc_lib_tests`). Deliberate today; listed so the divergence is
   a known choice, not an accident. See [[Template Files|Template-Files]].
-- **`tmp/` `.gitignore` caveat.** Both `.gitignore` files (repo root and
+- **`tmp/` `.gitignore` caveat — Closed (2026-11-02, `12b4e86`).** Both `.gitignore` files (repo root and
   `cache/.gitignore`) ignore `tmp` as a whole. `tmp/README.md` itself
   is force-added upstream (`0268ffa`), so it does survive
   clone/scaffold — tracked files are cloned regardless of ignore —
@@ -392,8 +392,10 @@ decides what gets picked up; the standing labels say where an item stands:
   which is ignored as `pkg/*.gem`. The `tmp/` ENOENT nit that
   originally motivated this is withdrawn: the tracked README
   guarantees the directory.
-  Possible fix (verified in a scratch scaffold): `tmp` → `tmp/*` plus
-  `!tmp/README.md` in both files. No decision yet.
+  Fix landed as suggested: `tmp` → `tmp/*` plus
+  `!tmp/README.md` in both files (`12b4e86`); `git check-ignore`
+  confirms `tmp/README.md` is no longer ignored while other
+  `tmp/*` content still is.
 - **The tmuxinator configuration is missing.** `wile requirements`
   checks `tmuxinator` (expected `3.4`, `command_version.rb:42`) — the
   gem that maintains tmux configurations — but no tmuxinator
@@ -477,7 +479,7 @@ decides what gets picked up; the standing labels say where an item stands:
   references anywhere in the tree. Item fully closed.
   Marked a TODO by Carlos on 2026-10-21.
 - **`tc_version` checks `data/VERSION`, which `wile bump` does not
-  maintain.** `test/tc_version:31-32` (byte-identical in the
+  maintain — Closed (2026-11-02, `06a51fc`).** `test/tc_version:31-32` (byte-identical in the
   `cache/` twin) asserts `data/VERSION` equals `.version` — but
   only if the file exists, so in Wile itself, which has no `data/`
   directory, it passes vacuously. `wile bump`
@@ -490,12 +492,10 @@ decides what gets picked up; the standing labels say where an item stands:
   twins around `.version` as authoritative but left this check
   in place. The trap: any scaffolded project that *does* have a
   `data/VERSION` fails `wile test` after every `wile bump`.
-  Possible TODO, fork undecided: either drop the check from both
-  twins (consistent with `.version` as the single authoritative
-  source), or make bump maintain `data/VERSION` if present,
-  following its existing `File.exist?` idiom — the right side
-  depends on whether any project Carlos maintains actually uses
-  `data/VERSION`. From Carlos's local TODO list, 2026-10-26.
+  Closed by dropping the check from both twins (`06a51fc`),
+  consistent with `.version` as the single authoritative
+  source; the other fork (make bump maintain `data/VERSION`
+  if present) was not taken. From Carlos's local TODO list, 2026-10-26.
 - **Requires in `.irbrc` are missed — `irbtools` is missing from
   the requirement list.** `.irbrc` (root and `cache/` twin,
   byte-identical) requires `colorize` and `irbtools/configure`,
