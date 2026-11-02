@@ -4,7 +4,7 @@
 in full by Carlos and Antigravity, 2026-11-01. Anchored to wile `15dff42` and to the versions in its gemspec *at `15dff42`*: cucumber 12.0.0, rubocop 1.92.0, reek 6.6.0, colorize 1.1.0 (current floors at `5a1c812` are cucumber 12.0.1 and rubocop 1.92.2).
 **Adoption note 2026-11-01:** the prescription below is now Wile
 policy, not a proposal. The core pieces have landed: the entry-point
-gate (`lib/wile.rb:19-21`, tty + `NO_COLOR` + `TERM=dumb`) and the
+gate (`lib/wile.rb:21-23`, tty + `NO_COLOR` + `TERM=dumb`) and the
 vocabulary mapping in `500fa9b`, and the native-`diff` swap with
 piped-safe ✓/Δ/✗ compare markers in `15dff42`.
 **Update 2026-11-02 (verified at wile `5a1c812`):** several defects listed in the `accf3e59` audit sections below have since landed as fixes and are marked `[Landed]` where they occur: the `readme` warnings are yellow, `wile info` headings are blue with plain items, `TestModule::Coverage::COLOR` is all yellow (in `test_helper.rb`, the former `test_module.rb` having been renamed in `310ad44`), `content_def` no longer uses black, `OrderOptimizer` trace lines are gray, the `GemUtils` notice is yellow, the `gemcheck` prompt is yellow with a blue header, and `tc_version`'s warning is yellow via `test_helper.rb`. Read the bullets below as the audit record, not as the current defect list, except where a bullet is not marked `[Landed]`.
@@ -136,7 +136,7 @@ rule. Verified against colorize 1.1.0: `String#red` and friends emit ANSI
 sequences whether stdout is a terminal or a pipe, whether `NO_COLOR` is set,
 and whether `TERM` is `dumb`. The only off-switch is the global flag
 `String.disable_colorization = true` (`colorize/class_methods.rb:67-83`),
-which nothing in Wile set before `500fa9b`; since then the entry point sets it (`lib/wile.rb:19-21`, and `test/test_helper.rb:11-13` for test runners), so the unconditional colour described below is now gated, not removed — the vocabulary corrections below are the remaining work, not the gate.
+which nothing in Wile set before `500fa9b`; since then the entry point sets it (`lib/wile.rb:21-23`, and `test/test_helper.rb:11-13` for test runners), so the unconditional colour described below is now gated, not removed — the vocabulary corrections below are the remaining work, not the gate.
 
 Consequences, all verified at `accf3e59`:
 

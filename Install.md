@@ -22,7 +22,7 @@ script runs, is still an open question — the sequence below is
 the documented rbenv-first path, not a settled ruling that it
 is the only path.
 
-Current as of wile `518908e` (2026-11-02), version `0.3.261102`.
+Current as of wile `4389c2a` (2026-11-02), version `0.3.261102`.
 The README's INSTALL block is the short form; this page is the
 long form: what each step does, why it is there, and what to do
 when it bites.

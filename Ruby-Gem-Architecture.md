@@ -201,12 +201,12 @@ living template, or its own rules require something else.
   `bin/bootstrap_*` scripts are install tooling, excluded from
   the gem by `.gemignore`, as are `Gemfile`, `test/`, and
   `features/`.
-- **The version source is `.version`, not `version.rb`.** `Info#version` reads `.version` directly (`lib/wile/autoloads/info.rb:43-44`). `lib/wile.rb` does *not* read it: `Wile::VERSION` (`lib/wile.rb:26`) is a propagated literal copy, as is the gemspec's version, both kept in sync by `wile bump` (which rewrites `.version` and substitutes the version into `lib/<project>.rb`, the README, and the gemspec) and `wile update gemspec`, not read dynamically from `.version` at build time. That propagation is a known lag point: any copy can trail the version until the next update run — including `Wile::VERSION` itself, which is what `wile --version` reports.
+- **The version source is `.version`, not `version.rb`.** `Info#version` reads `.version` directly (`lib/wile/autoloads/info.rb:43-44`). `lib/wile.rb` does *not* read it: `Wile::VERSION` (`lib/wile.rb:28`) is a propagated literal copy, as is the gemspec's version, both kept in sync by `wile bump` (which rewrites `.version` and substitutes the version into `lib/<project>.rb`, the README, and the gemspec) and `wile update gemspec`, not read dynamically from `.version` at build time. That propagation is a known lag point: any copy can trail the version until the next update run — including `Wile::VERSION` itself, which is what `wile --version` reports.
 - **The version is not SemVer.** `wile bump` stamps the third
   segment with the date, `YYMMDD`, giving versions like `0.2.261026` (example; Wile's current version at this writing is `0.3.261102`). Major and minor still move, but the third
   segment is a build date, not a patch counter.
 - **The toolchain is a runtime dependency.** The gemspec has
-  nine runtime dependencies and zero development dependencies,
+  ten runtime dependencies and zero development dependencies,
   including `cucumber`, `reek`, `rubocop`, and `test-unit`.
   Normally those would be development-only, but Wile runs them
   against other projects, so for its dispatcher role they are
@@ -365,4 +365,4 @@ features load on demand, and tasks load only when commanded.
 Nothing in the goal architecture changes that budget; it names
 where each kind of file belongs in it.
 
-Current as of Wile `0.3.261102` (`518908e`), 2026-11-02.
+Current as of Wile `0.3.261102` (`4389c2a`), 2026-11-02.
