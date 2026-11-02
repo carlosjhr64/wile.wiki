@@ -116,20 +116,16 @@ decides what gets picked up; the standing labels say where an item stands:
 ## Correctness and robustness
 
 - **M4 — Deferred.** Unescaped project-name interpolation in `GemUtils`
-  shell calls — `lib/wile/autoloads/gem_utils.rb:33` (gem build), `:59`
-  (gem install), `:64` (gem list), `:68` (gem push), `:72` (gem
-  uninstall). The project name is the directory basename, unconstrained
+  shell calls — `lib/wile/autoloads/gem_utils.rb:33` (gem build), `:59` (gem install), `:64-65` (gem list — escape at `:64`, call at `:65`), `:69` (gem push), `:73` (gem uninstall). The project name is the directory basename, unconstrained
   for pre-existing directories. Possible fix: `Shellwords.escape` or
   array-form `system`.
 - **M6.** `String#namex` builds a Regexp from the unescaped method name —
-  `lib/wile/refinement.rb:94-98` (regex at `:97`). `"#[]".namex` raises
+  `lib/wile/refinement.rb:95-98` (regex at `:98`). `"#[]".namex` raises
   `RegexpError: empty char-class`, crashing `order`/`smell`/`content` on
   `[]`; an unescaped `.` can match wrong lines. Possible fix:
   `Regexp.escape(nme)`.
 - **M7.** `compare`'s ERB diff branch doesn't escape the filename —
-  `lib/wile/tasks/compare.rb:96-103` (`diff_erb`, `pfile` interpolated
-  raw at `:98`), unlike the sibling plain branch, which escapes both
-  paths (`:89-90`). Possible fix: `Shellwords.escape(pfile)`.
+  `lib/wile/tasks/compare.rb:97-104` (`diff_erb`, `pfile` interpolated raw at `:99`), unlike the sibling plain branch, which escapes both paths (`:90-91`). Possible fix: `Shellwords.escape(pfile)`.
   See [[wile compare|wile-compare]].
 - **Shellwords review — validate the input before running, not
   escape-and-run.** Shell escaping itself is fine, but it is not
@@ -147,8 +143,7 @@ decides what gets picked up; the standing labels say where an item stands:
   allowed filename pattern (`tc_weird_filenames`), not starting
   with `-` — and refuse invalid input instead of escaping it
   and proceeding. Sites in scope: the escaped calls
-  (`note.rb:18`, `todo.rb:32`, `review.rb:128-150`,
-  `compare.rb:89-90`, `gem_utils.rb:64`), the unescaped ERB
+  (`note.rb:18`, `todo.rb:32`, `review.rb:128-150`, `compare.rb:90-91`, `gem_utils.rb:64`), the unescaped ERB
   branch (M7 above), and the unescaped `GemUtils` project-name
   calls (M4 above, project name unconstrained for pre-existing
   directories). Distinct from M4/M7's escape fixes: this is
@@ -158,12 +153,10 @@ decides what gets picked up; the standing labels say where an item stands:
   exits 70 with a backtrace. There is no `Errno::EPIPE` rescue in
   `lib/wile.rb`. Possible TODO: rescue `EPIPE` and exit quietly.
 - **L4.** `Array#display` crashes on empty arrays
-  (`lib/wile/refinement.rb:27`). Latent only because call sites guard
+  (`lib/wile/refinement.rb:12-13`). Latent only because call sites guard
   against empty input today.
 - **L9.** `UsageError` construction is fragile —
-  `lib/wile/usage.rb:14-21` can mask the real error if
-  `Help.scrape_help` hits ENOENT or returns `nil` (a `nil.strip` in the
-  error path replaces the original message).
+  `lib/wile/usage.rb:11-17` can mask the real error if `Help.scrape_help` (`lib/wile/help.rb:18-27`) hits ENOENT — its bare `File.open` raises inside `UsageError.new`, replacing the original message. (The `nil.strip` form previously cited here does not occur on the `UsageError` path: `Help[]` returns `""`, not `nil`, when no help block is scraped; a `nil.strip` raise does exist on the separate `Help.usage` path, `help.rb:31-35`, when nothing was scraped.)
 
 ## CLI and usage surface
 
@@ -175,7 +168,7 @@ decides what gets picked up; the standing labels say where an item stands:
   like `--trace` through the whitelist.
 - **L11.** The `dictionary`/`lexicon` confirmation prompts accept only
   an answer containing uppercase `Y` (`include?('Y')`) —
-  `lib/wile/tasks/dictionary.rb:32`, `lib/wile/tasks/lexicon.rb:31`.
+  `lib/wile/tasks/dictionary.rb:33`, `lib/wile/tasks/lexicon.rb:32`.
   Lowercase "yes" is rejected. Possible TODO: accept case-insensitive
   yes, the way most prompts do.
 - **Bare `wile` should give its manpage — an actual beefy
@@ -254,7 +247,7 @@ decides what gets picked up; the standing labels say where an item stands:
   `.rb` files, and the refactoring it would demand on the extensionless
   files isn't worth it.
 - **L10.** `OrderOptimizer#optimize` mutates the class at runtime via a
-  `OrderSwap` include — `lib/wile/autoloads/order_optimizer.rb:37`.
+  `OrderSwap` include — `lib/wile/autoloads/order_optimizer.rb:24`.
   Works, but it makes the code harder to reason about than a plain
   branch would.
 - **Review `wile smell` for usefulness — needs beta testing.**
@@ -277,9 +270,7 @@ decides what gets picked up; the standing labels say where an item stands:
   unused false positives; **Shared** is the most plausible list
   (`initialize` methods, `Git.*`, `Project.rbfiles`,
   `CodeStats.method_stats`); **Reused** is just common method
-  names in multiple unrelated classes (`files`, `find`,
-  `generate`, `dependencies`, `clean?`/`clean!`), which is not
-  a smell by itself. It also inherits the `CodeContent` chain
+  names in multiple unrelated classes (`files`, `find`, `generate`, `dependencies`, `clean?`/`clean!`), which is not a smell by itself. A sixth list, **Independent** (methods with no dependencies, `tasks/smell.rb:121`), is not assessed above; the keep/fix/drop question covers it too. It also inherits the `CodeContent` chain
   limit (`tc_long_chains`): chains beyond a bare send or
   `Const.method` collapse, so dependencies are lost and
   unused/independent/isolate misclassify. Open question,
@@ -360,8 +351,7 @@ decides what gets picked up; the standing labels say where an item stands:
   test demanding a dedicated `test/tc_*` file for every
   `lib/**/*.rb` — exists only in the template (`cache/test/`)
   and is deliberately excluded from Wile's own root via
-  `.wileignore`, precisely because Wile has 57 lib files and
-  zero per-file tests. Possible TODO, two halves: unit tests
+  `.wileignore`, precisely because Wile has 58 lib files (at `5a1c812`; was 57 before the `Manpage` autoload landed in `238f69c`) and zero per-file tests. Possible TODO, two halves: unit tests
   for Wile's own `lib/` (Wile-specific, not template twins —
   template projects have their own `lib/`; they would need
   `tc_*` naming to be auto-run by `wile test`, which finds
@@ -387,8 +377,7 @@ decides what gets picked up; the standing labels say where an item stands:
 - **L5 — Closed (2026-10-22).** The gemspec date, stale at
   `2026-04-18` when this was filed, is stamped by the gemspec
   generator (`gemspec.rb` writes `s.date` from the project info);
-  Carlos's `wile update` pass in `63a9757` brought `wile.gemspec:8`
-  to `2026-10-22`, current with the release it ships in. See
+  Carlos's `wile update` pass in `63a9757` brought `wile.gemspec:8` to `2026-10-22`, current with the release it ships in (later `wile update` passes have since moved it to `2026-11-01` at `5a1c812`; the stamping mechanism, not the date, is the closed point). See
   [[wile bump|wile-bump]].
 - **L6.** Template drift: `cache/test/tc_lib_tests` exists in the
   template but not in Wile's own `test/`, excluded via `.wileignore`
@@ -444,9 +433,7 @@ decides what gets picked up; the standing labels say where an item stands:
 - **Gemspec propagation — landed (2026-10-22).** Upstream `381192b`
   added `colora`, `ostruct`, and `reek` to the Gemfile via the
   `# Also:` convention (see [[wile gemfile|wile-gemfile]]); Carlos's
-  `wile update` in `63a9757` propagated them into `wile.gemspec` as
-  runtime dependencies, with versions scraped from the locally
-  installed gems. Closed.
+  `wile update` in `63a9757` propagated them into `wile.gemspec` as runtime dependencies, with versions scraped from the locally installed gems. Closed. (Note: the `ostruct` leg of this propagation was later undone by the `d224598` purge; see the ostruct item.)
 - **Replace `# Also:` + `# require` with `# wile: require` — decided
   (Carlos, 2026-10-24), not yet implemented.**
   `Dependencies::DEPENDENCY_SCRAPES`
@@ -467,10 +454,7 @@ decides what gets picked up; the standing labels say where an item stands:
   byte-identical. Do not keep bare `# require` counting for
   backward compatibility, or the confusion stays. Verification:
   `wile dependencies` must be identical before and after —
-  baseline captured 2026-10-24 in a clean tree at `5919594`
-  (runtime and development: colora 1.0.250401, colorize 1.1.0,
-  cucumber 12.0.0, help_parser 9.0.240926, ostruct 0.6.3, parser
-  3.3.12, reek 6.6.0, rubocop 1.92.1, test-unit 3.7.8) — and a bare
+  baseline captured 2026-10-24 in a clean tree at `5919594` (runtime and development: colora 1.0.250401, colorize 1.1.0, cucumber 12.0.0, help_parser 9.0.240926, ostruct 0.6.3, parser 3.3.12, reek 6.6.0, rubocop 1.92.1, test-unit 3.7.8) Note (2026-11-02): that baseline predates the `ostruct` purge in `d224598` (which also added `ripper-tags`); re-capture the baseline at the current tree before verifying identity, since `wile dependencies` can no longer list ostruct. — and a bare
   `# require 'something'` in a scratch file must add nothing.
 - **Possibly vestigial `ostruct` require — Closed (2026-10-28,
   `bedd292`; file renamed in `310ad44`).** `test/test_module.rb`
@@ -485,7 +469,7 @@ decides what gets picked up; the standing labels say where an item stands:
   references anywhere in the tree. Item fully closed.
   Marked a TODO by Carlos on 2026-10-21.
 - **`tc_version` checks `data/VERSION`, which `wile bump` does not
-  maintain.** `test/tc_version:40-42` (byte-identical in the
+  maintain.** `test/tc_version:31-32` (byte-identical in the
   `cache/` twin) asserts `data/VERSION` equals `.version` — but
   only if the file exists, so in Wile itself, which has no `data/`
   directory, it passes vacuously. `wile bump`
@@ -620,8 +604,7 @@ against upstream `a1b6e6c` on 2026-10-21.)
   check added in `7036337`) →
   `wile install`.
   Note, 2026-11-01: a seventh `bin/bootstrap_*` script,
-  `bootstrap_generate_cons` (`0ab7927`), is NOT an install
-  phase — it regenerates `test/cons.gz` for Wile itself (see
+  `bootstrap_generate_cons` (created as `bin/generate_cons` in `0a08dc3`, renamed in `a030e61`), is NOT an install phase — it regenerates `test/cons.gz` for Wile itself (see
   [[bootstrap_generate_cons|Bootstrap-Generate-Cons]]). Counts
   of "six" below refer to the install phases, not to
   `bin/bootstrap_*` as a whole.
@@ -756,8 +739,8 @@ against upstream `a1b6e6c` on 2026-10-21.)
   all five scripts) — a direct `require_relative` into
   `lib/wile/autoloads/`, since autoloads register only in
   `Run#initialize` — and consider reusing `confirm?` in wile
-  tasks, which would also close L11 above (`dictionary.rb:32`,
-  `lexicon.rb:31` accept only uppercase `Y`). Design wrinkles to
+  tasks, which would also close L11 above (`dictionary.rb:33`,
+  `lexicon.rb:32` accept only uppercase `Y`). Design wrinkles to
   settle first: the gems script's own prompts are plain
   `puts`/`print`, while the other four colour their own
   messages with `.yellow`/`.red` — not, as this note once
@@ -793,10 +776,7 @@ against upstream `a1b6e6c` on 2026-10-21.)
 - **The final `wile install` still has friction.** The INSTALL TODO
   itself closed 2026-10-25 (`ac4e912` + `61a9a6a`: the README tail,
   and the `RBENV_VERSION` per-invocation pin for outside-the-clone
-  runs — see [[Install]]), but the step itself gates on
-  `Git.clean!` and `GemUtils#ready!` (gemspec touched within
-  5 minutes), so a slow review/customize pass on a fresh clone trips
-  it — today `-f` is the workaround. Possible TODO: revisit those
+  runs — see [[Install]]), but the step itself gates on `Git.clean!` and `GemUtils#ready!` (gemspec touched within 5 minutes), so a slow review/customize pass on a fresh clone trips it — today `-f` bypasses only the clean gates (`install.rb:18`, `build.rb:19`); `ready!` (`install.rb:19`, `build.rb:20`) runs unconditionally even with `-f`, so a slow pass that trips `ready!` has no flag workaround. Possible TODO: revisit those gates for the fresh-clone path. Possible TODO: revisit those
   gates for the fresh-clone path. (The `Gemfile:2` exact
   `ruby '4.0.7'` pin, once listed here as a blocker, was removed in
   `6cb0684` in favour of `ruby file: '.ruby-version'`.) See

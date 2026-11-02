@@ -49,8 +49,7 @@ hand.
 `colora` and `rubocop` as dependencies — the "magic comments" the
 Gemfile/gemspec generators scrape, since the script shells out to
 those commands without requiring their libraries (see
-[[wile gemfile|wile-gemfile]]). Everything else it runs is the
-project's own tooling: `git`, `wile`, `ncal`, and `agy` (the gemspec
+[[wile gemfile|wile-gemfile]]). Everything else it runs is the project's own tooling: `git`, `wile`, `ncal`, and `agy`, plus `clear` (every run) and `tmux` (to learn its own pane number when no argument is given) (the gemspec
 carries the scraped `agy: 1.4` requirement, though
 `wile requirements` doesn't probe it — see
 [[Technical Debt|Technical-Debt]]).

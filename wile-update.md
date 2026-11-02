@@ -1,7 +1,6 @@
 # wile update
 
-Regenerates `README.md`'s version, copyright, and console-output sections,
-and/or regenerates `<project>.gemspec` from scraped dependencies.
+Regenerates `README.md`'s version, copyright, and console-output sections, regenerates `<project>.gemspec` from scraped dependencies, and/or regenerates the man page (`man/<project>.1` from `man/<project>.md` via pandoc) — see "Manpage update" below.
 
 ## Help
 
@@ -14,35 +13,30 @@ In ```console blocks, a first line matching:
   $ <project> [<args>] #>>
 runs ./bin/<project> [<args>] and inserts its output into the block.
 (Only when bin/<project> exists; only run on projects you trust.)
-Will also update gemspec.
-You can optionally specify which if not both.
+Will also update gemspec and manpage.
+You can optionally specify which if not all.
 Git status must be clean, unless forced.
 Usage:
-  wile update [README|gemspec] [-f|--force] # update README and gemspec
+  wile update [README|gemspec|man] [-f|--force] # update project files
 ```
 
 ## How it works
 
-`lib/wile/tasks/update.rb:19-26`. Requires a clean git tree unless
-`--force`. With no argument, updates both; `README` or `gemspec` selects one.
-Afterwards it shows `git diff` of the two files (or `up-to-date` in green;
-in the diff case it also prints `verify updated changes` in red)
-so you can verify before committing (`do_update_report`, `update.rb:28-35`).
+`lib/wile/tasks/update.rb:26-33`. Requires a clean git tree unless `--force`. With no argument, updates README, gemspec, and manpage; `README`, `gemspec`, or `man` selects one (`UPDATE_USAGE`, `update.rb:17-18`). Afterwards it shows `git diff` of README and gemspec, plus `man/` when a `man/` directory exists (or `up-to-date` in green; in the diff case it also prints `verify updated changes` in red) so you can verify before committing (`do_update_report`, `update.rb:35-42`).
 
-**README update** — `Readme#update!` (`lib/wile/autoloads/readme.rb:28-34`)
+**README update** — `Readme#update!` (`lib/wile/autoloads/readme.rb:29-35`)
 rewrites three things in place:
 
 1. Only the version token on the first `\d+\.\d+\.\d+` line is replaced
    (with `Info#version`, i.e. the project's `.version` file, the
    authoritative version); the rest of the line is preserved
-   (`readme_version_check`, `readme.rb:38-44`).
+   (`readme_version_check`, `readme.rb:40-46`).
 2. The copyright line becomes `Copyright (c) <year> <username>`
-   (`readme_copyright_check`, `readme.rb:47-54`).
+   (`readme_copyright_check`, `readme.rb:49-56`).
 3. Only a ```` ```console ```` block whose *first* line after the fence
    matches `$ <project> <args> #>>` has that command **executed** and its
    output spliced in after the `$` line, replacing whatever was there
-   before (`readme_console_check`, `readme.rb:58-73`;
-   `readme_console_insert`, `readme.rb:76-82`). A block whose `$` line is
+   before (`readme_console_check`, `readme.rb:61-78`; `readme_console_insert`, `readme.rb:81-87`). A block whose `$` line is
    second is skipped entirely.
 
    The console check runs only if `bin/<project>` exists — version and
@@ -57,9 +51,9 @@ deps as `~> x.y, >= x.y.z`, `required_ruby_version`, and `s.requirements`
 for runtime OS commands. `Gemspec.new` defaults `verbose: false`, so dev
 gems and dev OS requirements are excluded from a default `wile update`.
 The generated gemspec also contains `s.licenses = ['MIT']`,
-summary/description from the README, and `s.require_paths = ['lib']`. The
-gemspec is built from git-tracked files
-(`Gemspec#files` uses `Git.files`, `gemspec.rb:25-27`).
+summary/description from the README, and `s.require_paths = ['lib']`. The gemspec is built from git-tracked files (`Gemspec#files` uses `Git.files`, `gemspec.rb:25-27`).
+
+**Manpage update** — `Manpage#update!` (`lib/wile/autoloads/manpage.rb:20-29`) regenerates `man/<project>.1` from `man/<project>.md` with `pandoc -s -f markdown -t man` (heading level shifted by −1, title/section/date/footer filled from the project). Three behaviours to know: if `man/<project>.md` does not exist the man target silently does nothing (see CONFUSION T-C2); if `pandoc` is not installed it warns and skips; if pandoc runs and fails it raises, aborting the update (exit `1`). The template ships `man/project.md.erb`, so `wile mkdir` projects start with a man source.
 
 ## Examples
 

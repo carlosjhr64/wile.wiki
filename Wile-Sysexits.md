@@ -3,18 +3,15 @@
 **Status: aspirational proposal** — written by Fluffy, 2026-10-22, for Carlos to
 adopt, amend, or reject. Nothing here describes current behaviour except where
 a row is marked *Keep*; today Wile uses 0, 1, 64, and 70 through the
-dispatcher, plus the classified bootstrap codes 66, 69, 71, and 78, the task
-codes 65 (`qc` failure) and 69 (failed `gemcheck` install), and 78 inside
+dispatcher, plus the classified bootstrap codes 66, 69, 71, and 78, the task code 65 (`qc` failure) and 69 (failed `gemcheck` install), plus bootstrap 65 (neovim checksum mismatch), and 78 inside
 `help_parser`. **First pieces landed 2026-10-22:** `Wile::Sysexits`
 (upstream `f9377a3`) defines the constants table — `EX_OK`, `EX_FAIL`/`EX_NO`
-for 1, 64–78 — and the six bootstrap scripts (upstream `2983a35` +
-follow-ups) now classify their exits by cause — 66, 69, 71, and 78
+for 1, 64–78 — and the bootstrap scripts (upstream `2983a35` + follow-ups; six install scripts, plus the maintainer script `bootstrap_generate_cons`, which also classifies its exits) now classify their exits by cause — 66, 69, 71, and 78
 alongside 0/1/64; see [[Technical Debt|Technical-Debt]]. The dispatcher
 conversion landed 2026-10-25 (`c695f10`): `Run#handle_error` maps
 `UsageError` → 64, `RuntimeError` → 1 (`EX_FAIL`), and any other
 `StandardError` → 70. What remains proposed is the full table — one
-exception class per adopted code — not the dispatcher mapping itself. **Update 2026-10-25:** Carlos answered the four open questions; his decisions are recorded in *Carlos's decisions* at the end, and the table examples they supersede have been corrected. Companion to `Sysexits.md` (the exhaustive 0–255 reference, also
-in the Wile wiki as *Exit Codes*), which surveys every definition set this
+exception class per adopted code — not the dispatcher mapping itself. **Update 2026-10-25:** Carlos answered the four open questions; his decisions are recorded in *Carlos's decisions* at the end, and the table examples they supersede have been corrected. Companion to *Exit Codes* (`Exit-Codes.md`, the exhaustive 0–255 reference), which surveys every definition set this
 proposal draws from.
 
 The decision already taken stands: Wile keeps BSD `sysexits.h`, because
@@ -110,8 +107,7 @@ it is a pure report, always 0, like `compare` (see Carlos's decisions, 1).
 `review`'s findings are presented interactively and the
 user decides; quitting is 0.
 
-**Bootstraps stop saying 1 for everything.** Today the Ruby bootstraps route
-nearly every gate failure through `abort`, which is always 1 — "rbenv
+**Bootstraps stop saying 1 for everything.** Before the landing, the Ruby bootstraps routed nearly every gate failure through `abort`, which is always 1 — "rbenv
 missing," "wrong directory," and "you said no" are indistinguishable to the
 install sequence driving them. Under this proposal each bootstrap gains a
 small classified-exit helper in place of bare `abort`: wrong root / missing
@@ -137,7 +133,7 @@ killed.
    `Cache`) — this is where most of today's misleading 1s come from.
 3. Make the outcome tasks' 1s explicit and intentional rather than incidental
    `RuntimeError`s.
-4. Give the six bootstrap scripts the classified-exit helper and renumber
+4. Give the bootstrap scripts the classified-exit helper (done for the six install scripts and for `bootstrap_generate_cons`) and renumber
    their gates per the table above.
 5. Pin it down: `tc_` tests that run tasks as subprocesses and assert the
    codes, and a wiki page (this document, adopted) so the codes are public

@@ -73,7 +73,7 @@ The test, again, is a change:
 
 Wile's bootstrap scripts are SRP at the scale of whole programs: one
 script per layer of the environment — Ruby, gems, shell, plugins,
-system commands, neovim (see [[Tasks]]) — each gating only on what its own
+system commands, neovim (see [[Tasks]]) (A seventh `bin/bootstrap_*` file, `bootstrap_generate_cons`, is a maintainer script that generates trigram data, not an environment layer, so it is not a seventh layer here.) — each gating only on what its own
 layer needs, each changing only when that layer changes. Nothing else
 in the script's layer is its business, and no other layer is either.
 
@@ -148,7 +148,7 @@ time was to *leave it*:
 
 That call did not stand: the helpers extraction (`fb6134d`) did
 extract it, and today there is a single definition —
-`Wile::Utilities#verify_linux!` (`lib/wile/utilities.rb:117`),
+`Wile::Utilities#verify_linux!` (`lib/wile/utilities.rb:127`),
 called from fish, neovim, and system-commands — and no bash
 bootstrap script remains. The example is kept here as the judgement
 call it was, not as the current shape of the code: the extraction

@@ -22,7 +22,7 @@ script runs, is still an open question — the sequence below is
 the documented rbenv-first path, not a settled ruling that it
 is the only path.
 
-Current as of wile `f559a30` (2026-10-29), version `0.2.261029`.
+Current as of wile `5a1c812` (2026-11-01), version `0.3.261101`.
 The README's INSTALL block is the short form; this page is the
 long form: what each step does, why it is there, and what to do
 when it bites.
@@ -69,7 +69,7 @@ and each layer is the precondition for the next:
 | 2 | `bootstrap_ruby_gems` | The project's gems (`help_parser`, etc.) | `bin/wile` and the later Ruby scripts `require` gems that do not exist yet |
 | 3 | `bootstrap_fish` | fish `>= 4.0`, rbenv init in fish, optional default shell | The shell the workflow lives in |
 | 4 | `bootstrap_fisher_plugins` | Fisher, `pkg-goto`, `theme-local` | The directory-jump + arrival-hook mechanism the workflow depends on |
-| 5 | `bootstrap_system_commands` | `colordiff` (required), `tmux`, `ncal` (optional) | The apt-provided tools Wile and its pane scripts shell out to |
+| 5 | `bootstrap_system_commands` | `diff` (required), `pandoc` (required), `tmux`, `ncal` (optional) | The apt-provided tools Wile, its tasks, and its pane scripts shell out to |
 | 6 | `bootstrap_install_neovim` | Neovim, latest stable, into `~/.local` | The editor — and the one install apt cannot do (see below) |
 | 7 | `wile install` | The `wile` gem itself, from this clone | Only now does a `wile` command exist to install |
 
@@ -118,7 +118,7 @@ own `.ruby-version`, you get the global Ruby, and the `wile` gem
 is not installed there. Gems are installed per Ruby version, not
 shared across Rubies — after `wile install`, wile lives under
 something like
-`~/.rbenv/versions/4.0.7/lib/ruby/gems/4.0.0/gems/wile-0.1.261025/`,
+`~/.rbenv/versions/4.0.7/lib/ruby/gems/4.0.0/gems/wile-0.3.261101/`,
 where the `4.0.0` segment is Ruby 4.0's gem API directory, not a
 different Ruby version.
 
@@ -340,13 +340,14 @@ set with one `sudo apt-get update` and one targeted
 
 | Command | Tier | Why |
 |---|---|---|
-| `colordiff` | **required** | `wile dictionary`, `wile lexicon`, `wile compare`, and the template's `tc_dictionary`/`tc_lexicon` shell out to it |
+| `diff` | **required** | `wile dictionary`, `wile lexicon`, `wile compare`, and the template's `tc_dictionary`/`tc_lexicon` shell out to it (GNU diff, installed as the `diffutils` package) |
+| `pandoc` | **required** | `wile update` generates the man page from markdown through it (see `lib/wile/autoloads/manpage.rb`) |
 | `tmux` | optional | Only `.bin/pane` / `.bin/panes` presume it; nothing in Wile itself invokes it |
 | `ncal` | optional | Only the calendar pane in `.bin/pane` uses it |
 
 Presence-only, no version floors — probing against the
 requirements floors is deferred until the single-sourcing work
-(see [[Technical Debt|Technical-Debt]]). For the apt three,
+(see [[Technical Debt|Technical-Debt]]). For the apt four,
 presence plus a current distro is a reasonable stand-in
 meanwhile; the one command whose version genuinely matters is
 `nvim`, and it is not here. No project-root guard: it installs
@@ -356,9 +357,7 @@ on a Debian-family Linux. For users on other Linux systems the
 table above is the *what*; translating it to their package
 manager is theirs.
 
-The base system is assumed, not installed: `bash`, `cat`,
-`diff`, `grep`, `man`, `sort`, and friends are what any sensible
-Linux already has. If one is genuinely missing,
+The base system is assumed, not installed: `bash`, `cat`, `grep`, `man`, `sort`, and friends are what any sensible Linux already has. (`diff` used to sit in this list; since `15dff42` it is a required command of this phase, installed as `diffutils` if missing.) If one is genuinely missing,
 [[wile requirements|wile-requirements]] shows it and the
 distro's base install is the fix, not this script.
 
@@ -533,7 +532,7 @@ now, and it iterates the whole `COMMAND_VERSION` registry,
 which serves every project Wile helps maintain, not just
 Wile's own requirements. So:
 
-- Red on `colordiff`, `fish`, `fisher`, `pkg-goto`,
+- Red on `diff`, `pandoc`, `fish`, `fisher`, `pkg-goto`,
   `theme-local`, `nvim`, `tmux`, `ncal`, `rbenv`, `git` — act
   on it; those are the install story above.
 - Red on `GET`, `ripper-tags`, `stree`, `todo.sh`, `xdg-open`

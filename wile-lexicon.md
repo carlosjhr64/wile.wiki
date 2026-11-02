@@ -15,8 +15,7 @@ Usage:
 ## How it works
 
 `lib/wile/tasks/lexicon.rb:18-31`. Same shape as [[wile dictionary|wile-dictionary]].
-It runs `test/tc_lexicon --verbose=silent`. On failure it shows a `colordiff`
-of `.lexicon` vs the generated `tmp/lexicon`, and — unless `--check` —
+It runs `test/tc_lexicon --verbose=silent`. On failure it shows a `diff` of `.lexicon` vs the generated `tmp/lexicon` (`diff --color` on a tty, plain `diff` otherwise), and — unless `--check` —
 prompts `Update lexicon(Yes/No)?: `, copying `tmp/lexicon` over `.lexicon`
 on confirmation. Prints `OK` on success, `Fail` and exit `1` otherwise.
 
@@ -37,9 +36,7 @@ $ wile lexicon --check
 
 - Like `dictionary`, the prompt only accepts an answer containing uppercase
   `Y` (`lexicon.rb:28`).
-- If `colordiff` is absent, the task shows no diff on failure: it runs
-  `system 'colordiff .lexicon tmp/lexicon'` and ignores the result. The
-  test itself falls back to plain `diff`.
+- The task's diff is plain native `diff` (`diff --color` on a tty): the old `colordiff` dependency is retired (`15dff42`), so there is no missing-colordiff failure mode any more. The `system` result is still ignored, and the test itself uses `diff` vs `diff --color=always` by the same colorization gate (`cache/test/tc_lexicon:23`).
 - Requires the `parser` gem (`ruby-parse`); the test file notes this in a
   commented-out require. Forward note: under the decided Technical Debt
   #21 semantics, that bare `# require 'parser'` comment

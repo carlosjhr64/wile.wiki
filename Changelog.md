@@ -2,8 +2,7 @@
 
 What changed in Wile, in user-facing terms, newest first.
 
-Note: as of 2026-10-27, no version of Wile has been published
-or released yet. There are no GitHub releases and no RubyGems
+Note: as of 2026-11-02 (re-verified: no git tags, empty `History.txt`, no GitHub releases listed), no version of Wile has been published or released yet. There are no GitHub releases and no RubyGems
 publication to record here, and no git tags in the repository.
 Entries will begin with the first published or released version.
 Development work before that point is recorded in git history,

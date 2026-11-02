@@ -52,7 +52,7 @@ red `-` really costs you.
 | `carlosjhr64/theme-local` | Provides `fish_greeting`: sources `./.config/fish` on arrival if present | Applies per-project env (`fish_user_paths bin .bin`, `RUBYLIB lib`, …) | `fisher install carlosjhr64/theme-local` |
 | `tmux` | Terminal multiplexer. Wile assumes the 11-pane layout defined in `.bin/pane`. | `.bin/pane` | `sudo apt install tmux` |
 | `colora` | Carlos's own gem ([carlosjhr64/colora](https://github.com/carlosjhr64/colora)): colorizes terminal output via Rouge's `Terminal256` formatter; color-codes git diff | `wile todo` (`todo.rb:24`), `.bin/pane` | `gem install colora` |
-| `colordiff` | Colorized diff | `wile compare` (when a matcher is given), `wile dictionary`, `wile lexicon` | `sudo apt install colordiff` |
+| `pandoc` | Document converter: generates `man/<project>.1` from `man/<project>.md` | `wile update` (manpage target, when `man/<project>.md` exists; `lib/wile/autoloads/manpage.rb`) | `sudo apt install pandoc` |
 | `ncal` | Calendar | `.bin/pane` calendar pane (`ncal -B 1 -A 1`) | `sudo apt install ncal` |
 | `reek` | Ruby code-smell detector | `wile review` (`review.rb:135`) | `gem install reek` |
 | `rubocop` | Ruby linter/formatter | `wile review` (`review.rb:145`), `.bin/pane` | `gem install rubocop` |

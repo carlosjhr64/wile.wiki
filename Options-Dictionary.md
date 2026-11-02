@@ -8,8 +8,7 @@ current behaviour except where a row is marked *Today* or *Adopted*.
 allow-list entries; the proposed `--verbose` and `--dry-run` spellings
 were superseded (see *Adopted at ff6dbf1*); the proposed `-o` short
 for `--output` was rejected; the `WORD` pattern became `/^[\w-]+$/`;
-and the option descriptions were generalized across `bin/wile`,
-README, and `man/`. The rest of the proposal — notably the `check`
+and the option descriptions were generalized across `bin/wile`, README, and `man/`. **Re-verified 2026-11-02 at wile `5a1c812` (version `0.3.261101`):** `bin/wile`'s HELP block is unchanged since `ff6dbf1`, every task's `Set` still yields the same eight live flags and eight Reserved flags as tabulated below, and the `review --check` / `--batch` / `--only` refactor, `--silent`, and `--color` remain open as recorded in *Decisions at ff6dbf1*. The rest of the proposal — notably the `check`
 refactor, `--silent`, and `--color` — remains as written below, with
 the ff6dbf1 decisions recorded in *Decisions at ff6dbf1*.
 Anchored originally to wile `2fe7379` (the commit that unified the
@@ -171,7 +170,7 @@ GNU coreutils 9.4 (`ls`, `cp`, `mv`, `rm`, `mkdir`, `cat`, `sort`, `head`,
 tar 1.35, git 2.43 (global options and `add` / `status` subcommands),
 curl 8.5, rsync, `sed`, `wget`, `man`, and Wile's own toolchain —
 rubocop 1.92, reek 6.6, cucumber (all via the gemspec versions in
-`2fe7379`), plus `bundle`/`gem`. This is a survey of the tools a Wile
+`2fe7379`), plus `bundle`/`gem`. (Survey-time versions, as run on this VM for the original proposal; patch-level changes since do not change the collision table.) This is a survey of the tools a Wile
 user actually types, not a census of Linux. Where a letter's meaning
 varies, the page says so and names the tools; where a long name is
 stable, the page says that too. The survey's one-line result is in the

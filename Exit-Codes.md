@@ -160,7 +160,7 @@ Patterns and ranges that are not per-code definitions:
 | 65 | EX_DATAERR | The input data was incorrect in some way; use for user data, not system files. | BSD sysexits.h |
 | 65 | EX_DATAERR | `qc` failure (`wile order`'s dependency/dependant checks) and the neovim checksum mismatch exit 65 directly (`lib/wile/autoloads/code_data_function.rb:47`, `bin/bootstrap_install_neovim:132`). | Wile |
 | 66 | EX_NOINPUT | An input file (not a system file) did not exist or was not readable. | BSD sysexits.h |
-| 66 | EX_NOINPUT | Bootstrap root gates: a missing project file exits 66 (`lib/wile/utilities.rb:130`; the `bootstrap_ruby_rbenv` preamble root check). | Wile |
+| 66 | EX_NOINPUT | Bootstrap root gates: a missing project file exits 66 (`lib/wile/utilities.rb:136-143`; the `bootstrap_ruby_rbenv` preamble root check). | Wile |
 | 67 | EX_NOUSER | The user or addressee specified did not exist. | BSD sysexits.h |
 | 68 | EX_NOHOST | The host specified did not exist. | BSD sysexits.h |
 | 69 | EX_UNAVAILABLE | A service is unavailable, or a needed support program or file does not exist. | BSD sysexits.h |
@@ -169,7 +169,7 @@ Patterns and ranges that are not per-code definitions:
 | 70 | EX_SOFTWARE | SoftwareError / NoMatch: an internal error that should not happen. | help_parser |
 | 70 |  | Any other StandardError: treated as an internal software error. | Wile |
 | 71 | EX_OSERR | An operating system error, e.g. cannot fork or cannot create a pipe. | BSD sysexits.h |
-| 71 | EX_OSERR | Bootstrap child-command failures (apt, `git clone`, `rbenv install`, `gem`/`bundle`, `fish -c`, `chsh`) via `Wile::Utilities#error!` (`lib/wile/utilities.rb:242-254`). | Wile |
+| 71 | EX_OSERR | Bootstrap child-command failures (apt, `git clone`, `rbenv install`, `gem`/`bundle`, `fish -c`, `chsh`) via `Wile::Utilities#error!` (`lib/wile/utilities.rb:106-110`; e.g. the fish `-c` failure call at `:248`). | Wile |
 | 72 | EX_OSFILE | A system file does not exist, cannot be opened, or has some sort of error. | BSD sysexits.h |
 | 73 | EX_CANTCREAT | A user-specified output file cannot be created. | BSD sysexits.h |
 | 74 | EX_IOERR | An error occurred while doing I/O on some file. | BSD sysexits.h |
@@ -178,7 +178,7 @@ Patterns and ranges that are not per-code definitions:
 | 77 | EX_NOPERM | Permission denied: insufficient permission to perform the operation. | BSD sysexits.h |
 | 78 | EX_CONFIG | Something was found in an unconfigured or misconfigured state. (Also EX__MAX, the maximum listed value.) | BSD sysexits.h |
 | 78 | EX_CONFIG | HelpError: the help text (the program's configuration of help_parser) is defective. | help_parser |
-| 78 | EX_CONFIG | Bootstrap wrong-state endings, e.g. rbenv configured but the shell not yet restarted (`bin/bootstrap_ruby_rbenv:229,252,336`). | Wile |
+| 78 | EX_CONFIG | Bootstrap wrong-state endings, e.g. rbenv configured but the shell not yet restarted (`bin/bootstrap_ruby_rbenv:231,254,338`). | Wile |
 | 79 |  |  |  |
 | 80 |  |  |  |
 | 81 |  |  |  |

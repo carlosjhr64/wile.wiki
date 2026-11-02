@@ -4,14 +4,12 @@ Phase 2 of the fresh-machine install story: satisfy the project's gems.
 
 **Status: landed** — upstream `a1b6e6c` (2026-10-21), preceded by
 `3e7ed65` "Bundle update", the lockfile refresh the script itself
-would produce. Current as of `e47fd7e` (2026-10-22). It is a Ruby script,
-confirm-gated, and the README's `# TODO` comment on its INSTALL line
-is now stale.
+would produce. Current as of `5a1c812` (2026-11-01). It is a Ruby script, confirm-gated, and the README's INSTALL block no longer carries a `# TODO` marker on its line.
 
 ## Why it exists
 
 Everything after this phase is Ruby that assumes the gems are present:
-`bin/wile` does `require 'help_parser'` before anything else can happen,
+`bin/wile` loads `help_parser` (via the `HelpParser` autoload in `lib/wile.rb`) before anything else can happen,
 and so does [[bootstrap_fish|Bootstrap-Fish]].
 [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] guarantees the Ruby itself
 but installs none of the project's gems — and `wile install` can't fill

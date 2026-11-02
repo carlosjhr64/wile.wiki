@@ -7,16 +7,9 @@ fuzzy matching in `lib/wile/tasks.rb`).
 
 ## The dispatcher
 
-- **Global options** (`bin/wile`): `-h --help`, `-v --version`, `-c --check`,
-  `--config=FILE`, `-d --dump`, `-f --force`, `-l --list`, `--name=WORD`,
-  `-r --raw`, `-s --strict`, `-t --trace`. Word/FILE types are regex-validated.
-  `--config=FILE` is advertised but never read.
-- **Fuzzy matching** (`lib/wile/tasks.rb:13-20`): a task name matches by prefix,
-  then suffix, then substring. Minimum 2 characters. Only a *unique* match
-  counts: `wile upd` → `update`, but `wile c` matches nothing and raises
-  `UsageError` (exit `64`, with a list-help fragment in the message) — only
-  bare `wile` shows help. `wile <task> --help` shows the global help; task help comes
-  from `wile help <task>`.
+- **Global options** (`bin/wile`, the parse allow-list): `-h --help`, `-v --version`, `-a --all`, `-c --check`, `--config=FILE`, `--detailed`, `-d --dump`, `-f --force`, `--format=WORD`, `-l --list`, `--name=WORD`, `--output=FILE`, `-q --quiet`, `-r --raw`, `--simulate`, `-s --strict`, `-t --trace`, `-y --yes`. Word/FILE types are regex-validated; WORD now allows hyphens (`/^[\w-]+$/`). `--config=FILE` is advertised but never read. Being on this global list does not mean a task accepts the flag: each task accepts only its own `Set` (see [[Options Dictionary|Options-Dictionary]]), and `-a`, `--detailed`, `--format`, `--output`, `-q`, `--simulate`, `-y` are Reserved — parseable globally, accepted by no task yet.
+- **Fuzzy matching** (`lib/wile/tasks.rb:18-24`): a task name matches by prefix,
+  then suffix, then substring. Minimum 2 characters. Only a *unique* match counts: `wile upd` → `update`, but `wile c` matches nothing and raises `UsageError` (exit `64`, with a list-help fragment in the message). Bare `wile` shows the man page (`man/wile.1` via `man -l` on a tty, else the `man/wile.md` text). `wile <task> --help` shows the global help; task help comes from `wile help <task>`.
 - **Argument validation**: each task declares a `Usage` contract
   (`lib/wile/usage.rb`). Bad args raise `UsageError`.
 - **Exit codes** (`lib/wile/run.rb`, `handle_error`, sysexits): `64` bad usage,

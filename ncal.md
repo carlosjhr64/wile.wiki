@@ -28,12 +28,4 @@ last month, this month, next month — with today highlighted. See
 $ sudo apt install ncal
 ```
 
-`ncal` has no `--version` worth probing, so `wile requirements`
-checks it the `:man` way — the year read off its man page, floor
-`2019` (`command_version.rb:30`); the gemspec carries the same
-floor as the requirement `ncal: 2019`. It is one of the three
-system commands
-[[bootstrap_system_commands|Bootstrap-System-Commands]] installs
-(landed 2026-10-23; `ncal` is in its optional tier), since no
-earlier bootstrap phase covers it. See
-[[wile requirements|wile-requirements]].
+`ncal` has no `--version` worth probing, so `wile requirements` checks it the `:man` way — the year read off its man page, floor `2019` (`command_version.rb:29`); the gemspec carries the same floor as the requirement `ncal: 2019`. It is one of the four system commands [[bootstrap_system_commands|Bootstrap-System-Commands]] installs (landed 2026-10-23; required: `diff`, `pandoc`; optional: `tmux`, `ncal`), since no earlier bootstrap phase covers it. See [[wile requirements|wile-requirements]].

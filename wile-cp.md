@@ -17,7 +17,7 @@ Usage:
 ## How it works
 
 `lib/wile/tasks/cp.rb:11-23`. The template file map comes from
-`Cache#p2c_hash` (`lib/wile/autoloads/cache.rb:48-50`), which pairs each
+`Cache#p2c_hash` (`lib/wile/autoloads/cache.rb:36`), which pairs each
 template file with its project path (`.erb` stripped, `project` renamed to
 the real project name, `git/` mapped to `.git/`) and honors `.wileignore`.
 With a matcher argument, only project paths matching the regex are copied.

@@ -101,14 +101,11 @@ still copies them.
 ### `bin/`
 
 - **`bin/project.erb`** → `bin/<project>` — executable skeleton using
-  `help_parser`. The pre-commit hook and `tc_version` expect a version
-  flag here.
+  `help_parser`. `tc_version` expects a version flag here (it runs the first `bin/*` executable with `--version`).
 
 ### `.bin/`
 
-- **`.bin/pane`** — tmux pane dashboard: shows git diff, git status,
-  lexicon/dictionary checks, rubocop, calendar, nvim file list, todos, or
-  git log depending on the pane number. On the path via `.config.fish`.
+- **`.bin/pane`** — tmux pane dashboard: shows git diff, git status, lexicon/dictionary checks, rubocop, calendar, nvim file list, todos, git log, or the `agy` CLI depending on the pane number (pane 5 has no assignment and prints only its `#5` heading). On the path via `.config.fish`.
   The 11-pane session it expects is not created by anything in the
   template — no tmuxinator configuration ships with it; see
   [[Technical Debt|Technical-Debt]]. Full documentation: [[pane]].
@@ -124,25 +121,23 @@ still copies them.
 
 ### `git/`
 
-- **`git/hooks/pre-commit`** — installed to `.git/hooks/` by `mkdir`.
-  On commit it runs `ruby -c` over `lib/` and `bin/` (when `bin/` exists),
-  verifies the VERSION build segment matches the last commit date (or
-  today, if the tree is dirty), and checks the README copyright year. A
-  failing check aborts the commit.
+- **`git/hooks/pre-commit`** — installed to `.git/hooks/` by `mkdir`. On commit it runs `ruby -c` over `lib/` and `bin/` (when `bin/` exists), verifies the VERSION build segment starts with the last commit date for `lib/`/`bin/` (or today's date, when anything there is staged or there is no log), and checks the README copyright year. If a `wile` executable is found and a terminal is attached, it then asks `Run wile test? [y/N]:` and runs the suite, aborting the commit on failure. A failing check aborts the commit.
+
+### `man/`
+
+- **`man/project.md.erb`** → `man/<project>.md` — man-page mockup for the project: NAME, SYNOPSIS, DESCRIPTION (with a TODO for the project description), OPTIONS (`-h`/`--help`, `-v`/`--version`), and SEE ALSO. See also Wile's own `man/wile.md`, the filled-in counterpart.
 
 ### `test/`
 
-The project test suite. Every file is an executable `test-unit` script run
-by `wile test`. See [[Project Tests|Project-Tests]] for details.
+The project test suite. Every `tc_*` file is an executable `test-unit` script run by `wile test` (`test_helper.rb` is required by them, not run; `cons.gz` is data). The template ships 14 `tc_*` files; Wile's own `test/` has 13 — every one except the template-only `tc_lib_tests`. See [[Project Tests|Project-Tests]] for details.
 
 - **`test/tc_rubocop`** — all git-tracked Ruby files pass
   `rubocop --config .rubocop.yml`.
 - **`test/tc_reek`** — all git-tracked `.rb` files (excluding `cache/`)
   pass `reek --config .reek.yml`.
 - **`test/tc_ruby_syntax`** — all git-tracked Ruby files pass `ruby -c`.
-- **`test/tc_version`** — `.version`, `data/VERSION`, `bin/* --version`,
-  the gemspec, and the README all agree with `.version`, the
-  authoritative version source.
+- **`test/tc_tags`** — regenerates the `tags` file with `ripper-tags` over `lib/**/*.rb`, `bin/*`, `test/tc_*`, and `test/test_helper.rb`, and reports if it changed. It never fails on a change.
+- **`test/tc_version`** — `.version`, `data/VERSION` (if present), the first `bin/*` executable's `--version`, the gemspec, and the README all agree with `.version`, the authoritative version source; the README's `Ruby version:` line must also match the running Ruby's major.minor.
 - **`test/tc_dictionary`** — every word in README/`bin`/`lib` is a known
   word (3-letter chunks against `test/cons.gz`) or listed in `.dictionary`.
 - **`test/tc_lexicon`** — every symbol in `bin`/`lib` (via `ruby-parse`)
@@ -163,14 +158,10 @@ by `wile test`. See [[Project Tests|Project-Tests]] for details.
 - **`test/tc_weird_filenames`** — every filename (pruning `./.git` and
   `./tmp`) is valid-encoded and matches
   `/\A[a-zA-Z0-9._][a-zA-Z0-9._-]*\z/`.
-- **`test/test_module.rb`** — shared helpers: `TestModule::Coverage`
-  (warns about methods lacking tests), `rubocop`/`reek` runner helpers,
-  mock utilities.
+- **`test/test_helper.rb`** — shared helpers, required by every `tc_*` runner (`require_relative 'test_helper'`): `TestModule::Coverage` (warns about methods lacking tests), `rubocop`/`reek` runner helpers, mock utilities. It also sets `Encoding.default_external = Encoding::UTF_8` and the colour gate (colour only on a tty, with `NO_COLOR` unset and `TERM` not `dumb`), so every runner inherits both. The module inside is still named `TestModule`; only the filename changed (`310ad44`).
 - **`test/cons.gz`** — gzipped word list backing the dictionary test.
 
-Wile's own `test/` additionally has `tc_tags` — it regenerates the
-`tags` file with `ripper-tags` and reports if it changed — which is not
-shipped in the template.
+Wile's own `test/` and the template's `test/` now carry the same `tc_*` set except for `tc_lib_tests` (template-only, below): both ship `tc_tags`. The only root-only file under `test/` is the `test/local/sample.rb` cucumber fixture, which is not a `tc_*` test.
 
 ### `features/`
 
@@ -205,7 +196,7 @@ Cucumber suite, run by `tc_cucumber`.
   working files — `tmp/dictionary` and `tmp/lexicon`, generated by
   `wile test`, [[wile dictionary|wile-dictionary]], and
   [[wile lexicon|wile-lexicon]] — are placed here; the tests write
-  those files unconditionally, so the directory must exist. In the
+  those files unconditionally. The tests create the directory themselves (`tc_dictionary` and `tc_lexicon` both `mkdir_p('tmp')` before writing), so the scaffolded `tmp/` is belt-and-braces, not a precondition — but the tracked `README.md` is what guarantees the directory on every clone and scaffold. In the
   Wile repo the README was force-added (upstream `0268ffa`), because
   `.gitignore` still ignores `tmp` as a whole, and `mkdir` copies it
   into new projects along with the rest of `cache/`. Caveat for new

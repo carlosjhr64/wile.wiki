@@ -62,7 +62,7 @@ not a valid semantic version.
 Wile's own versioning is *not* Semantic Versioning, and its numbers
 should not be read as SemVer promises. `wile bump` (see
 [[wile bump|wile-bump]]) writes the build segment as today's date
-(`%y%m%d`), so `0.1.261025` is a build stamped 25 October 2026,
+(`%y%m%d`), so `0.1.261025` is a build stamped 25 October 2026 (example; Wile's current version at this writing is `0.3.261101`),
 not the 261025th patch. Only `major` and `minor` are real version
 steps in Wile's scheme; a plain `bump` just re-stamps the date.
 That is a reasonable scheme for a tool whose releases are frequent

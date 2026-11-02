@@ -15,8 +15,7 @@ Usage:
 ## How it works
 
 `lib/wile/tasks/dictionary.rb:18-31`. It runs `test/tc_dictionary
---verbose=silent`. If the test passes, prints `OK`. If it fails, it shows a
-`colordiff` of `.dictionary` vs the generated `tmp/dictionary`, and — unless
+--verbose=silent`. If the test passes, prints `OK`. If it fails, it shows a `diff` of `.dictionary` vs the generated `tmp/dictionary` (`diff --color` on a tty, plain `diff` otherwise), and — unless
 `--check` — prompts `Update dictionary(Yes/No)?: ` and copies
 `tmp/dictionary` over `.dictionary` on confirmation. Any other outcome prints
 `Fail` and exits `1`.

@@ -76,7 +76,7 @@ Wile's own settlement is a mix, and the mix is the point. The entry
 point is thin: `lib/wile.rb` only declares the stdlib autoloads
 (including `RbConfig`), the `HelpParser` autoload, and the `colorize`
 require, plus autoload entries for `Run`, `Sysexits`, `Refinement`,
-and `Utilities` — and it eagerly requires `English` and `tmpdir`. The autoload-directory
+and `Utilities` — and it eagerly requires `English` and `tmpdir` — and it sets the colour gate (`lib/wile.rb:19-21`: colour off unless stdout is a tty with `NO_COLOR` unset-or-empty and `TERM` not `dumb`), which is what makes requiring the colour library up front safe for piped output. The autoload-directory
 scanning lives in `Wile.autoloads` (`lib/wile/run.rb`), called from
 `Run`'s initialize — and each task's file is still required only when
 that task is actually dispatched, so `wile help` does not pay for the
@@ -111,8 +111,7 @@ is a large, fiddly, peripheral concern that a well-kept library
 already handles.
 
 Fluffy's rule of thumb for Wile: buy the parts that are not Wile's
-job, and build the parts that are. Argument parsing, terminal colour,
-and diff colouring are not the job; task dispatch, template
+job, and build the parts that are. Argument parsing and terminal colour are not the job; diff colouring was bought (via `colordiff`) until `15dff42` retired it in favour of system GNU `diff` under Wile's own colour gate; task dispatch, template
 alignment, and project upkeep are. That is why the runtime
 dependencies include `help_parser`, `colorize`, and `colora`, while
 the machinery that makes Wile Wile stays in its own code, where its

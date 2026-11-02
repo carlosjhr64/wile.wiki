@@ -3,14 +3,12 @@
 Phase 3 of the fresh-machine install story: a standalone Ruby script
 (`bin/bootstrap_fish`) that sets up the fish shell layer — fish >= 4.0,
 rbenv initialization inside fish, and fish as the default login shell.
-Steps that change the system ask first. Current as of upstream `17d5c42`
-(2026-10-22).
+Steps that change the system ask first. Current as of upstream `5a1c812` (2026-11-01).
 
 It is *not* a `wile` task. It is written in Ruby, which is why it runs
 third: [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] guarantees the Ruby,
 and [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] guarantees the gems —
-this script itself does `require 'help_parser'`, so it cannot even start
-until both earlier phases have run.
+this script loads `help_parser` through `lib/wile.rb`'s autoload, so it cannot even start until both earlier phases have run.
 
 ## Gates (up front, in this order)
 
@@ -24,8 +22,7 @@ until both earlier phases have run.
   Without it, the script would write an rbenv init line into fish's
   config for an rbenv that isn't there, and every interactive fish
   startup would error.
-- **Flags only.** `-h`/`--help` and `-v`/`--version` (provided by
-  `help_parser`, as in the other Ruby tooling); anything else exits 64.
+- **Flags only.** `-h`/`--help` and `-v`/`--version` (provided by `help_parser`, as in the other Ruby tooling); anything else exits 64. As family-wide, a recognized flag anywhere wins, so `--help --bogus` exits 0 — the known bootstrap-flags residue, kept as-is.
 
 ## What it does
 

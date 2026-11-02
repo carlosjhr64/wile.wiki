@@ -90,29 +90,12 @@ because a library does not own its host process's encoding.
 
 ## Where the line lives
 
-As of Wile `4e8fd4c` (27 October 2026), verified by searching
-the tree:
+As of Wile `5a1c812` (2 November 2026), verified by searching the tree:
 
-- `bin/wile` and all six `bin/bootstrap_*` scripts
-- `cache/git/hooks/pre-commit`
-- Every `tc_*` test runner in `test/` and its twin in
-  `cache/test/`, except the ones listed below (the shared
-  `test_module.rb` helper needs none, since it is loaded by a
-  runner that has already set the encoding)
+- `bin/wile` and all seven `bin/bootstrap_*` files (six install scripts plus the maintainer script `bootstrap_generate_cons`, which also carries the line)
+- `cache/git/hooks/pre-commit` (line 4)
+- Every `tc_*` test runner in `test/` and its twin in `cache/test/`, transitively: each runner begins with `require_relative 'test_helper'`, and `test/test_helper.rb` (and its `cache/test/` twin) carries the line at line 3, before any other require. The shared helper is therefore `test_helper.rb` itself (the former `test_module.rb` was renamed to it in `310ad44`), not a file loaded after a runner that already set the encoding.
 
-## Not yet covered
+## Former gap, closed by test_helper.rb
 
-Three test runners still lack the line, in both the root copy
-and the template twin where one exists:
-
-- `test/tc_comments` and `cache/test/tc_comments`
-- `test/tc_cucumber` and `cache/test/tc_cucumber`
-- `cache/test/tc_lib_tests` (template only; the root tree
-  deliberately has no `tc_lib_tests`)
-
-Those are gaps to close, not a different policy: a test that
-reads UTF-8 fixtures under a `C` locale can fail the same way
-a task can. Until they are brought into line, a failure with
-`invalid byte sequence in US-ASCII` from one of these three
-should be read as "this runner is missing the line", not as a
-problem in the code under test.
+Three test runners once lacked the line directly — `test/tc_comments`, `test/tc_cucumber`, and the template-only `cache/test/tc_lib_tests`. Since `310ad44` (in Wile `5a1c812`) that gap is closed a different way: every `tc_*` runner begins with `require_relative 'test_helper'`, and `test/test_helper.rb` (and its `cache/test/` twin) carries the line at line 3, so every runner gets the Encoding line transitively before any other require. No runner is left without it. A failure with `invalid byte sequence in US-ASCII` from one of these runners is therefore a real encoding problem in the code or fixture under test, not a missing line.

@@ -51,7 +51,7 @@ $ wile dependencies git
   requirements (`lib/wile/autoloads/gemspec.rb`).
 - Version probing for OS commands is fallback-only: `os_which` tries the
   `CommandVersion` registry first and only then probes `--version`, `-v`,
-  `-V`, printing a magenta "trying" line (to stderr) for each attempt —
+  `-V`, printing a gray "trying" line (to stderr) for each attempt —
   noisy but honest.
 - The scrape is regex-based and its patterns are unanchored, so commented
   lines count too: `wile dependencies` lists `reek`, `rubocop`, and

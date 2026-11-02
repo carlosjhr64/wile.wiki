@@ -39,7 +39,7 @@ remembering; the test suite is mostly the project checking itself.
 
 ### Releases are a ritual, not a decision
 
-Versions are dates: `0.0.YYMMDD`. `bump` stamps a new one (major/minor only
+Versions are dates: `0.MINOR.YYMMDD` (currently `0.3.261101`). `bump` stamps a new one (major/minor only
 when you mean it), `test` proves the tree, `build` packages it, `publish`
 pushes the gem, tags, and pushes git. No agonizing over what "deserves" a
 minor bump — the date is the version, and the ritual is the same every time.
@@ -56,8 +56,7 @@ chain of bootstrap scripts, one gated script per layer
 [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]] for the plugins,
 [[bootstrap_system_commands|Bootstrap-System-Commands]] for the system tools,
 [[bootstrap_install_neovim|Bootstrap-Install-Neovim]] for the editor),
-so a fresh machine is built the same way the template builds a fresh
-project. *(This is the most personal opinion here — the shape of it is
+so a fresh machine is built the same way the template builds a fresh project. (A seventh `bin/bootstrap_*` script, `bootstrap_generate_cons`, is a maintainer tool for Wile itself, not an install phase — see its page.) *(This is the most personal opinion here — the shape of it is
 universal, the contents are mine.)*
 
 Each script gates only on what it actually needs. The rbenv script

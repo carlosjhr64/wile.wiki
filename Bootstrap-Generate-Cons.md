@@ -56,8 +56,7 @@ Options, via HelpParser:
 Guards, in the family's gate-only-on-what-it-needs
 spirit:
 
-- Outside a project root, it exits 66
-  (`verify_project_root!`: `.version` not found).
+- Outside a project root, it exits 66 (`verify_project_root!` with the default `ROOT_FILES`: `.version`, `.ruby-version`, and `Gemfile` must all exist and be non-empty, else the first missing one is named — unlike `bootstrap_ruby_rbenv`, which checks only `.version` and `.ruby-version`).
 - With no system dictionary in its paths, it exits 69
   (`EX_UNAVAILABLE`). It does not install the dictionary
   for you.

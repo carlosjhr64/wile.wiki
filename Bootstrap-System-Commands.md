@@ -13,8 +13,7 @@ named for what they provision, and "system commands" is
 `wile requirements`' own vocabulary. The page was renamed and
 rewritten the same day to record the landed script and its
 review. The script takes the reserved slot in README's INSTALL
-block, between `./bin/bootstrap_fisher_plugins` and
-`wile install`.
+block, between `./bin/bootstrap_fisher_plugins` and `./bin/bootstrap_install_neovim`.
 
 ## Why it exists
 
@@ -22,12 +21,12 @@ With [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] (Ruby),
 [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] (gems),
 [[bootstrap_fish|Bootstrap-Fish]] (the shell), and
 [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]] (the plugins)
-landed, three system commands that Wile or the template's pane
-scripts actually invoke were still covered by no phase:
+landed, four system commands that Wile, its tasks, or the template's pane scripts actually invoke were still covered by no phase:
 
 | Command | Tier | Invoked by | `wile requirements` expects |
 |---|---|---|---|
-| `colordiff` | **required** | `wile dictionary`, `wile lexicon`, `wile compare`; the template's `tc_dictionary`/`tc_lexicon` | ≥ 3.8 |
+| `diff` | **required** | `wile dictionary`, `wile lexicon`, `wile compare`; the template's `tc_dictionary`/`tc_lexicon` | ≥ 3.8 |
+| `pandoc` | **required** | `wile update` (manpage generation from markdown) | ≥ 2.17 |
 | `tmux` | optional | `.bin/pane`, `.bin/panes` (and their `cache/` copies) | ≥ 3.3 |
 | `ncal` | optional | `.bin/pane` (the calendar pane) | man-page year ≥ 2019 |
 
@@ -36,8 +35,7 @@ entries, `lib/wile/autoloads/command_version.rb`. Note `ncal`'s
 probe is the `:man` kind — it reads the year off the man page, so
 there is no `ncal --version` number to compare.)
 
-The tiers are Carlos's ruling (2026-10-23). `colordiff` is
-required because Wile's own tasks and tests shell out to it.
+The tiers are Carlos's ruling (2026-10-23). `diff` is required because Wile's own tasks and tests shell out to it (native GNU diff since `15dff42`, replacing `colordiff`); `pandoc` is required since `9a64a56` because `wile update` generates the man page through it.
 `tmux` is just optional: nothing in Wile itself invokes it —
 only the `.bin/pane` workflow presumes it — and `ncal` is
 optional on the same pane-only logic. A missing optional command
@@ -51,7 +49,7 @@ earns a notice, not a failure.
   guarantees Ruby and `help_parser` are already present. It is
   phase 5, not the last phase —
   [[bootstrap_install_neovim|Bootstrap-Install-Neovim]] follows
-  it — and the rbenv script it follows is Ruby, not bash.
+  it — and the rbenv script it follows is Ruby, not bash. As family-wide, a recognized flag anywhere wins, so `--help --bogus` exits 0 — the known bootstrap-flags residue, kept as-is.
 - **A Linux gate is correct here** — the mirror image of the
   no-Linux-gate decisions for the gems and fisher phases. This
   script's install work is apt work on a Debian-family Linux, so
@@ -68,8 +66,7 @@ earns a notice, not a failure.
 - **Install only what's missing.** Presence is checked per
   command; if any are missing, one confirm prompt names them,
   then a single `sudo apt-get update` and one targeted
-  `sudo apt-get install -y` of the missing set (for these three,
-  command name and package name coincide). Commands already
+  `sudo apt-get install -y` of the missing set (command name and package name coincide except for `diff`, which installs as the `diffutils` package — see `bin/bootstrap_system_commands:49`). Commands already
   present are reported and left alone — no upgrade sweep; the
   system's apt state belongs to the user. A failed update or
   install aborts with exit 71.
@@ -79,7 +76,7 @@ earns a notice, not a failure.
   script still succeeds. This makes declining the install of a
   required command exit 69 rather than the family's
   decline-exits-1 — **ruled correct by Carlos (2026-10-23):**
-  the declined install means a missing `colordiff`, the script
+  the declined install means a missing required command (`diff` or `pandoc`), the script
   classifies by end state (required prerequisite unavailable),
   and `EX_UNAVAILABLE` is the more specific error.
 - **Presence-only, no version floors.** The script checks that
@@ -88,7 +85,7 @@ earns a notice, not a failure.
   the single-sourcing work is taken up — where the floors live
   is exactly what that design decides (see
   [[Technical Debt|Technical-Debt]], "Single-source the version
-  floors"). For the apt three, presence plus a current distro
+  floors"). For the apt four, presence plus a current distro
   is a reasonable stand-in meanwhile; the one command whose
   version genuinely matters is `nvim`, and it is not here —
   see below.
@@ -152,9 +149,7 @@ package is `neovim`), no second install route.
 
 ## Out of scope, deliberately
 
-- **The base system.** The remaining requirements rows — `bash`,
-  `cat`, `clear`, `diff`, `egrep`, `grep`, `head`, `kill`, `ls`,
-  `man`, `md5sum`, `sort`, `tput`, `tr`, `which` — are coreutils,
+- **The base system.** The remaining requirements rows — `bash`, `cat`, `clear`, `egrep`, `grep`, `head`, `kill`, `ls`, `man`, `md5sum`, `sort`, `tput`, `tr`, `which` — are coreutils,
   grep, diffutils, man-db, ncurses, and friends: what any
   sensible Linux already has. This phase assumes them, the same
   assumption [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] makes;

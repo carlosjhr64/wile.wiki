@@ -47,9 +47,7 @@ Files therefore declare two kinds of gem dependency:
   ```
 
   (`.bin/pane`, which runs `system('colora')` and
-  `system('rubocop bin lib')`.) The same pattern appears in
-  `lib/wile/tasks/review.rb` (`reek`, `rubocop`) and
-  `test/test_module.rb` (`reek`, `rubocop`).
+  `system('rubocop bin lib')`.) The same pattern appears in `lib/wile/tasks/review.rb` (`reek`, `rubocop`) and `test/test_helper.rb` (`reek`, `rubocop`; renamed from `test/test_module.rb` in `310ad44`).
 
 The commented require is load-bearing, not decoration: a gem that is only
 ever invoked as a command leaves no other trace for the scrape as a *gem*,

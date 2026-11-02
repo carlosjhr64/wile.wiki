@@ -4,8 +4,7 @@ Phase 1 of the fresh-machine install story: a Ruby script
 (`bin/bootstrap_ruby_rbenv`) that guarantees the *project* Ruby via
 rbenv. It is interactive throughout: every step asks, every prompt
 defaults to No, and EOF/closed stdin declines cleanly instead of
-hanging. Current as of upstream `f559a30` (2026-10-29), version
-`0.2.261029`.
+hanging. Current as of upstream `5a1c812` (2026-11-01), version `0.3.261101`.
 
 It is *not* a `wile` task — it can't be, since the project Ruby and
 its gems aren't guaranteed to exist yet. The script itself is Ruby,

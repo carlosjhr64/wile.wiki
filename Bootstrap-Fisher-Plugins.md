@@ -5,7 +5,7 @@ plugins Wile's workflow runs on.
 
 **Status: landed** — upstream `6e608b8` (2026-10-21; the earlier
 `c8d2da1` commit contained only the README change — the script file
-itself was added in the follow-up). Current as of `febd6b1` (2026-10-22). This
+itself was added in the follow-up). Current as of `5a1c812` (2026-11-01). This
 page began as the agreed design spec and now records the landed
 script and its review.
 
@@ -40,7 +40,7 @@ plugin manager both are installed with.
   and `--version` reads the version from the script-relative
   `.version` file (since upstream `7377d25`), so it works from
   anywhere.
-  Unknown arguments still exit 64.
+  Unknown arguments still exit 64. As family-wide, a recognized flag anywhere wins, so `--help --bogus` exits 0 — the known bootstrap-flags residue, kept as-is.
 - **Install Fisher** with the official one-liner, confirm-gated
   (it pipes a remote script into `source` — the prompt shows the
   URL, default No):
@@ -92,10 +92,7 @@ Carlos's prompting:
   `theme-local` reports no version anywhere. (`@ref` pinning
   exists, but neither plugin's workflow uses it, and pinning would
   contradict the bring-to-latest bootstrap model — not used.)
-- **End verification — the same probes `wile requirements` uses**
-  (`lib/wile/autoloads/command_version.rb`), so a green script
-  means green requirements rows. These probe the *installed code*,
-  not any Fisher-tracked state (there is none):
+- **What `wile requirements` probes afterwards** (`lib/wile/autoloads/command_version.rb`) — not probes the script itself runs. The script re-verifies Fisher only (see "The landed script"); a successful plugin install is the plugins' verification, by design (see "Possible TODOs"). Requirements then probes the *installed code*, not any Fisher-tracked state (there is none):
   - `fish -c 'fisher --version'` ≥ 4.4
   - `carlosjhr64/theme-local` present in `~/.config/fish/fish_plugins`
   - `fish -c 'goto --version'` ≥ 2.1

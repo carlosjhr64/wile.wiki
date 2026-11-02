@@ -41,9 +41,7 @@ taken up after a full code review.
 
 - **Form:** a Ruby script in the family idiom (HelpParser CLI,
   unknown arguments exit 64, confirm prompt defaults to No).
-  No sudo anywhere — the family's rule is that sudo is used
-  only with `apt-get`; this install lands entirely in the
-  user's home.
+  No sudo anywhere — the family's rule is that sudo is used only with `apt-get`; this install lands entirely in the user's home. As family-wide, a recognized flag anywhere wins, so `--help --bogus` exits 0 — the known bootstrap-flags residue, kept as-is.
 - **Gates, all exit 69:** Linux (the release binary is a Linux
   build), `x86_64` (this iteration is x86_64-only — upstream
   also publishes an arm64 tarball, and the gate's message says
