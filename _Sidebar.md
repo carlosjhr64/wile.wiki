@@ -51,6 +51,7 @@
 - Workflow
   - [[Workflow]]
   - [[Neovim]]
+  - [[Workstation]]
 - [[Technical Debt|Technical-Debt]]
 - References
   - [[Exit Codes|Exit-Codes]]

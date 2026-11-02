@@ -9,25 +9,27 @@ the two copies are identical), on the path via the per-project
 ## Usage
 
 ```console
-$ panes [<cmd> [<pane>+]]
+$ panes [<cmd>] [<pane>+]
+$ panes [<pane>+] # numeric-only: refresh each pane's dashboard
+$ panes [-h | --help] # Any flag displays this help
 ```
 
 - `<cmd>` — a single argument, so quote multi-word commands:
-  `panes 'git pull'`. The default command is `pane <i>` for each
-  target pane — that is, refresh every pane's [[pane]] dashboard
-  with its own number.
+  `panes 'git pull'`. If the arguments are purely numeric pane
+  indices, the command defaults to `pane <i>` for each target pane
+  — that is, refresh every pane's [[pane]] dashboard with its own
+  number.
 - `<pane>+` — the pane numbers to target. With none given, all
-  panes in the current window, from `tmux list-panes -F '#P'`.
+  idle panes in the current window, from a single
+  `tmux list-panes -F '#P #{pane_current_command}'` query.
 
 ## How it works
 
-For each target pane, `panes`:
-
-1. Asks tmux what the pane is currently running
-   (`pane_current_command`).
-2. **Only if the answer is `fish`** does it send anything: the
-   command, escaped with `Shellwords.escape`, via
-   `tmux send-keys -t ":.<i>" <cmd> Enter`.
+`panes` asks tmux once for every pane's number and current
+command (`tmux list-panes -F '#P #{pane_current_command}'`),
+keeps the idle fish panes, and sends to each target among them
+via direct `system('tmux', 'send-keys', '-t', ":.<i>", <cmd>,
+'Enter')` — no shell wrapping.
 
 The fish check is the safety property. A pane busy running an editor
 or a test suite never has keystrokes typed into it; only panes
@@ -45,6 +47,8 @@ them at once.
 ## Limits
 
 `panes` addresses panes in the *current* window only (`":.<i>"`),
-and — like [[pane]] — it presumes the 11-pane session layout that
-nothing in the template yet creates; see
-[[Technical Debt|Technical-Debt]].
+and — like [[pane]] — it presumes the 11-pane session layout;
+no session ships in the template (see [[Workstation]] for the
+reference project). Quoted multi-word arguments in a broadcast
+command currently lose their quotes — fish strips them before
+[[pane]] re-joins the arguments — so broadcast simple commands.

@@ -9,13 +9,16 @@ normally launched for every pane at once by [[panes]].
 ## Usage
 
 ```console
-$ pane [<n>]
+$ pane [<n>] [<cmd>]
+$ pane [<cmd>]
+$ pane [-h | --help] # Any flag displays this help
 ```
 
-With an argument, that pane number. Without one, it asks tmux which
-pane it is running in (`tmux display-message -p "#{pane_index}"`).
-Either way it clears the screen, then fills the pane with the display
-assigned to that number:
+With a number, that pane. Without one, it asks tmux which
+pane it is running in (`tmux display-message -p '#P'`). A command
+argument runs that command under a blue `# <cmd>:` header instead
+of the preset, and any flag prints HELP and exits. Either way it
+clears the screen first, then fills the pane:
 
 | Pane | Display |
 |---|---|
@@ -28,7 +31,7 @@ assigned to that number:
 | 6 | `wile todo` — the project's TODO items |
 | 7 | [[ncal]] `-B 1 -A 1` — last month, this month, next month |
 | 8 | `wile nvim --list` — the project's file list |
-| 9 | `# Git Log:` — the last 7 commits, `--oneline --name-only` |
+| 9 | `# Git Log:` — the last 7 commits, `--oneline --name-only --abbrev=7` |
 | 10 | [[agy]] `-c` — the Antigravity CLI, continued |
 | any other | `#<n>` alone |
 
@@ -59,8 +62,9 @@ carries the scraped `agy: 1.4` requirement, though
 The assignments presume a tmux session of 11 panes, 0–10, in this
 layout — that is the workstation model the whole template is built
 around (see [[Home]]: "The environment is part of the project").
-Nothing in the repo or the template *creates* that session: there is
-no tmuxinator configuration for `pane` to be launched into, which is
-recorded as an open item in [[Technical Debt|Technical-Debt]]. Today
-the session is built by hand on Carlos's machine, and `pane`/`panes`
-are the consumer side that ships.
+Nothing in the repo or the template *creates* that session: no
+tmuxinator configuration ships in the template. The session is
+defined by the user's own tmuxinator project — see [[Workstation]]
+for Carlos's reference project — and `pane`/`panes` are the consumer
+side that ships. The tmuxinator install-home question is still open
+in [[Technical Debt|Technical-Debt]].
