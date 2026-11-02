@@ -15,7 +15,7 @@ Current as of wile `4389c2a` (2026-11-02). Companion pages:
   it is not installed by the gem.
 - **tmuxinator** — builds the session from a project file.
   Declared as a runtime gem dependency (3.4.2), so it arrives with
-  the gem; its `mux` command creates the session. It shells out to
+  the gem; its `tmuxinator start <project>` command creates the session. It shells out to
   tmux — it does not install tmux.
 - **`.bin/panes` and `.bin/pane`** — the consumer side, shipped in
   the template (`.bin/`, root and `cache/` copies identical), on
@@ -29,7 +29,7 @@ Current as of wile `4389c2a` (2026-11-02). Companion pages:
 
 1. Save the project below as `~/.config/tmuxinator/project.yml`
    (its `name:` is `project`).
-2. `mux project` — tmuxinator builds the window.
+2. `tmuxinator start project` — tmuxinator builds the window.
 3. `goto <project>`, then bare `panes` — every idle pane fills
    with its dashboard. Re-run `panes` after a pull or a branch
    switch to refresh.
