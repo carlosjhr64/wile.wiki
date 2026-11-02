@@ -548,11 +548,12 @@ Wile's own requirements. So:
   `tmux` passes the script and shows magenta in requirements.
   That split is deferred, not a contradiction.
 
-The one row with no home yet is `tmuxinator`: its only repo
-occurrence is the requirements probe itself, so the
-bundle-driven gems phase can never install it, and nothing
-invokes it because no tmuxinator configuration ships yet.
-That decision is deferred (see [[Technical Debt|Technical-Debt]])
+The one row whose workflow is still missing is `tmuxinator`:
+the gem itself now has a home — it is a runtime dependency of
+wile itself, so it arrives with the gem — but nothing invokes
+it because no tmuxinator configuration ships yet. The
+configuration question is still open (see
+[[Technical Debt|Technical-Debt]])
 — do not "fix" it by hand-installing the gem and expecting a
 workflow to appear.
 

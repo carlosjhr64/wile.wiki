@@ -68,5 +68,6 @@ Nothing in the repo or the template *creates* that session: no
 tmuxinator configuration ships in the template. The session is
 defined by the user's own tmuxinator project — see [[Workstation]]
 for Carlos's reference project — and `pane`/`panes` are the consumer
-side that ships. The tmuxinator install-home question is still open
-in [[Technical Debt|Technical-Debt]].
+side that ships. The tmuxinator gem itself now arrives as a
+runtime dependency of wile; the missing-configuration question
+is still open in [[Technical Debt|Technical-Debt]].

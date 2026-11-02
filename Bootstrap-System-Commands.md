@@ -165,26 +165,24 @@ package is `neovim`), no second install route.
   and the template actually invoke — it does not install things
   just to turn rows green.
 
-## The tmuxinator gap (open decision)
+## The tmuxinator gap (install home resolved; config still open)
 
 Noted by Carlos, 2026-10-21: the `tmuxinator` gem was missed by
-the gems phase — and the miss is structural. Its only occurrence
-in the entire repo is the requirements probe itself
-(`command_version.rb:42`); it is in neither the `Gemfile` nor
+the gems phase — and the miss was structural. Its only occurrence
+in the entire repo was the requirements probe itself
+(`command_version.rb:42`); it was in neither the `Gemfile` nor
 `wile.gemspec`, so the bundle-driven
-[[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] can never install it.
-Two possible homes, undecided:
-
-- **In the gems phase:** `bootstrap_ruby_gems` gains a post-bundle
-  `gem install tmuxinator` step (confirm-gated like the rest).
-  Turns the row green on a fresh machine.
-- **Deferred until it has something to run:** nothing in Wile
-  invokes `tmuxinator`, and there is still no tmuxinator
-  configuration for it to run — installing the gem alone delivers
-  nothing functional. On this view the install belongs with the
-  missing-configuration work (see
-  [[Technical Debt|Technical-Debt]], "The tmuxinator configuration
-  is missing"), landing when the config does.
+[[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] could never install it.
+That install leg was resolved 2026-11-02: tmuxinator is now a
+runtime dependency in the `Gemfile` and `wile.gemspec`
+(`e31ffa1`, `~> 3.4, >= 3.4.2`), so it arrives with the gem,
+and Carlos ruled the same day that this does not break the
+install. What remains open is the configuration: nothing in
+Wile invokes `tmuxinator`, and there is still no tmuxinator
+configuration for it to run — installing the gem alone delivers
+nothing functional. The config work (see
+[[Technical Debt|Technical-Debt]], "The tmuxinator configuration
+is missing") is still outstanding.
 
 ## Review
 

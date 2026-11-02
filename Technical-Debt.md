@@ -106,7 +106,25 @@ ostruct) and the cucumber direction and tmux correction
 are already in place above; unit/cucumber counts
 unchanged (7 features, 14 scenarios, 94 steps); work
 starting tomorrow is foundations first, with testing
-to rely heavily on cucumber after that. Carlos
+to rely heavily on cucumber after that. Reconciled for the
+Wile continued 18 rollover 2026-11-02 against upstream
+`12b4e86`: no items newly closed at rollover, and no item's
+open/deferred status changed — the closures from continued 17
+(`tc_version` `data/VERSION` and the `tmp/` `.gitignore` caveat,
+both closed in place above at wiki `fc7c00a`) are already in
+place; continued 17 also renamed `bootstrap_generate_cons`
+to `maint_generate_cons`, landed the tmux workstation
+groundwork (tmuxinator as a runtime dependency, `.bin/pane` /
+`.bin/panes` refactors, Shellwords broadcast fix, exit 64 on
+bad flags), added then removed the Zero-Option Exemption page
+as Carlos reversed that adoption, and added the Workstation
+page. One mechanism update at this rollover, not a closure:
+the tmuxinator item's install-home leg is superseded by the
+runtime dependency (see that item) — the missing
+configuration itself remains open. Unit/cucumber counts
+unchanged (7 features, 14 scenarios, 94 steps); lib files
+still 58, `tc_*` still 13 in `test/` (14 in `cache/test/`).
+Carlos
 decides what gets picked up; the standing labels say where an item stands:
 
 - **Deferred** — Carlos has seen it and put it off on purpose.
@@ -409,15 +427,17 @@ decides what gets picked up; the standing labels say where an item stands:
   Noted by Carlos 2026-10-21. This also corrects an earlier review
   classification: `tmuxinator` is **not** a vestigial requirements row;
   the check has a purpose, and the missing config is the debt. See
-  [[wile requirements|wile-requirements]]. Companion gap, noted the
-  same day: the gem itself is never installed by any bootstrap
-  either — its only occurrence in the repo is the probe, and it is
-  in neither the `Gemfile` nor `wile.gemspec`, so
-  `bootstrap_ruby_gems`' bundle step cannot reach it. Where its
-  install belongs is **Deferred by Carlos 2026-10-23** — the decision
-  itself is postponed, between (a) a post-bundle
-  `gem install tmuxinator` in `bootstrap_ruby_gems`, or (b) waiting
-  until the config lands and the gem has something to run. Recorded on
+  [[wile requirements|wile-requirements]]. Update 2026-11-02:
+  the companion install gap is closed in code — tmuxinator is
+  now a runtime dependency in the `Gemfile` and `wile.gemspec`
+  (`e31ffa1`, `~> 3.4, >= 3.4.2`), so it arrives with the gem,
+  and Carlos ruled the same day that this does not break the
+  install (a nice-to-have ready for whenever the user uses
+  tmux; see [[Workstation]]). The old fork — (a) a post-bundle
+  `gem install tmuxinator` in `bootstrap_ruby_gems`, or (b)
+  waiting until the config lands — is superseded by that
+  dependency; what remains open is the configuration itself,
+  not the gem's install home. Recorded on
   [[bootstrap_system_commands|Bootstrap-System-Commands]].
   Correction (Carlos, 2026-11-01, correcting Fluffy's
   foundation reading in wiki `cfb0aaa`): `.bin/pane` and
@@ -432,7 +452,9 @@ decides what gets picked up; the standing labels say where an item stands:
   `tmux` out of its optional tier. This correction does
   not close the item and does not decide the install-home
   question, which stays Deferred on option (b) until the
-  config lands.
+  config lands. Note 2026-11-02: the install-home leg is
+  superseded by the runtime dependency above; the config
+  leg remains open, and the item is not closed.
 - **Gemspec propagation — landed (2026-10-22).** Upstream `381192b`
   added `colora`, `ostruct`, and `reek` to the Gemfile via the
   `# Also:` convention (see [[wile gemfile|wile-gemfile]]); Carlos's

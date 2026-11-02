@@ -8,7 +8,7 @@ current behaviour except where a row is marked *Today* or *Adopted*.
 allow-list entries; the proposed `--verbose` and `--dry-run` spellings
 were superseded (see *Adopted at ff6dbf1*); the proposed `-o` short
 for `--output` was rejected; the `WORD` pattern became `/^[\w-]+$/`;
-and the option descriptions were generalized across `bin/wile`, README, and `man/`. **Re-verified 2026-11-02 at wile `5a1c812` (version `0.3.261101`):** `bin/wile`'s HELP block is unchanged since `ff6dbf1`, every task's `Set` still yields the same eight live flags and eight Reserved flags as tabulated below, and the `review --check` / `--batch` / `--only` refactor, `--silent`, and `--color` remain open as recorded in *Decisions at ff6dbf1*. The rest of the proposal — notably the `check`
+and the option descriptions were generalized across `bin/wile`, README, and `man/`. **Re-verified 2026-11-02 at wile `12b4e86` (version `0.3.261102`):** `bin/wile`'s HELP block is unchanged since `ff6dbf1`, every task's `Set` still yields the same eight live flags and eight Reserved flags as tabulated below, and the `review --check` / `--batch` / `--only` refactor, `--silent`, and `--color` remain open as recorded in *Decisions at ff6dbf1*. The rest of the proposal — notably the `check`
 refactor, `--silent`, and `--color` — remains as written below, with
 the ff6dbf1 decisions recorded in *Decisions at ff6dbf1*.
 Anchored originally to wile `2fe7379` (the commit that unified the

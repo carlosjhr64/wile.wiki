@@ -116,8 +116,9 @@ generated, 6 registry-only) plus the `tmuxinator` paragraph below, that
 accounts for all 40 entries in `COMMAND_VERSION`
 (`command_version.rb:7-48`).
 
-**No longer in this table: `tmuxinator`** (expected version `3.4`,
-`gem install tmuxinator`). An earlier version of this page listed it as
+**No longer in this table: `tmuxinator`** (expected version `3.4`;
+now a runtime dependency of wile itself, so it arrives with the
+gem). An earlier version of this page listed it as
 a removal candidate; that was wrong. The gem has a job — it maintains
 tmux configurations, and Wile's workflow assumes a tmux session. The
 real gap runs the other way: no tmuxinator configuration ships in the
