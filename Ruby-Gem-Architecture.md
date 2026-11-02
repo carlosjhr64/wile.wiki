@@ -21,6 +21,7 @@ my_gem/
   lib/my_gem/errors.rb
   bin/my_gem
   test/ or spec/
+    test_helper.rb (or spec_helper.rb)
   README.md
   CHANGELOG.md
   LICENSE.txt
@@ -139,6 +140,42 @@ version bumped in one place, changelog updated, tests and
 linters green, `gem build` succeeding from a clean checkout,
 and the gem pushed with MFA enabled or, better, trusted
 publishing from CI.
+
+### Shared test setup lives in test_helper.rb
+
+Every test file should require one shared helper, and that
+helper should have the name a newcomer will look for:
+`test/test_helper.rb` for Minitest and Test::Unit,
+`spec/spec_helper.rb` for RSpec. The helper owns everything
+the tests share: the framework require, the load path and the
+library require, global test configuration, and shared helper
+modules. Small auxiliary libraries can live directly in it;
+larger ones belong under `test/support/` (or `spec/support/`),
+required from the helper, so each test file still has exactly
+one require and never reaches for a support file on its own.
+
+"Canonical" here needs one qualification: no RubyGems
+specification mandates the name. It is a de facto standard,
+established by Bundler's scaffold — `bundle gem
+--test=minitest` and `--test=test-unit` both generate
+`test/test_helper.rb`, and the generated test file requires
+it — and by framework practice since. A bespoke name works
+mechanically, but it is discoverable only by reading the
+tree, and repeating the setup in each test file is how the
+files drift apart: one gains a require the others lack, and
+the suite starts depending on which file ran first.
+
+Wile follows this since `310ad44` (in Wile `5a1c812`):
+`test/test_module.rb` was renamed to `test/test_helper.rb`,
+and the setup every runner used to repeat — the Encoding
+line, `test/unit`, `colorize`, the colour gate — moved into
+it, along with the shared helper modules it already held.
+Every `tc_*` runner in `test/` and in the template
+`cache/test/` now begins with a single
+`require_relative 'test_helper'`. The `require_relative`
+form, rather than the scaffold's plain `require
+'test_helper'`, is Wile's: its runners are executed directly,
+not through a task that puts `test/` on the load path.
 
 ## How Wile drifts, deliberately
 
