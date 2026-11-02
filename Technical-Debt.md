@@ -91,9 +91,11 @@ residue purged in `d224598` with no `ostruct` references
 left in the tree. Direction recorded the same day (Carlos):
 testing will rely heavily on cucumber, not on per-lib unit
 tests as the near-term path; foundations come first,
-starting tomorrow, and tmux belongs in that foundation
-work even though `tmux` is only an optional command in
-`bootstrap_system_commands` (see the tmuxinator item).
+starting tomorrow. Correction (Carlos, 2026-11-01): tmux
+is NOT part of that foundation requirement — `.bin/pane`
+and `.bin/panes` assume `tmux`, but Wile is perfectly
+usable without it (see the tmuxinator item, where the
+earlier foundation reading is corrected in place).
 The sysexits item is still NOT closed here, pending
 Carlos's explicit word as before. Carlos
 decides what gets picked up; the standing labels say where an item stands:
@@ -365,8 +367,8 @@ decides what gets picked up; the standing labels say where an item stands:
   2026-10-26.
   Direction (Carlos, 2026-11-01): testing will rely heavily
   on cucumber. The per-lib unit-test half of this item is
-  not the near-term path; foundations come first (see the
-  tmuxinator item), and cucumber scenarios per task are the
+  not the near-term path; foundations come first, and
+  cucumber scenarios per task are the
   testing work to resume after that. This direction does
   not close the item, does not cancel the unit-test half,
   and does not change the `tc_lib_tests` exclusion, which
@@ -417,15 +419,20 @@ decides what gets picked up; the standing labels say where an item stands:
   `gem install tmuxinator` in `bootstrap_ruby_gems`, or (b) waiting
   until the config lands and the gem has something to run. Recorded on
   [[bootstrap_system_commands|Bootstrap-System-Commands]].
-  Foundation priority (Carlos, 2026-11-01): foundations come
-  first, starting tomorrow, and tmux belongs in that
-  foundation work even though `tmux` is only an optional
-  command in `bootstrap_system_commands` — the 11-pane
-  session `.bin/pane` presumes is part of the workstation
-  Wile assumes, so the missing config is foundation debt,
-  not a nice-to-have. This priority does not close the
-  item and does not decide the install-home question,
-  which stays Deferred on option (b) until the config lands.
+  Correction (Carlos, 2026-11-01, correcting Fluffy's
+  foundation reading in wiki `cfb0aaa`): `.bin/pane` and
+  `.bin/panes` do assume `tmux` — they call `tmux
+  display-message`, `list-panes`, and `send-keys` — but
+  Wile is perfectly usable without it. Nothing in Wile
+  itself invokes `tmux`; it is only an optional command
+  in `bootstrap_system_commands` and a requirements probe
+  (Carlos's ruling, 2026-10-23, restated here). So the
+  missing config is a gap for tmux users, not foundation
+  debt blocking Wile use, and not a reason to promote
+  `tmux` out of its optional tier. This correction does
+  not close the item and does not decide the install-home
+  question, which stays Deferred on option (b) until the
+  config lands.
 - **Gemspec propagation — landed (2026-10-22).** Upstream `381192b`
   added `colora`, `ostruct`, and `reek` to the Gemfile via the
   `# Also:` convention (see [[wile gemfile|wile-gemfile]]); Carlos's
