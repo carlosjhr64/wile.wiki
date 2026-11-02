@@ -56,7 +56,7 @@ chain of bootstrap scripts, one gated script per layer
 [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]] for the plugins,
 [[bootstrap_system_commands|Bootstrap-System-Commands]] for the system tools,
 [[bootstrap_install_neovim|Bootstrap-Install-Neovim]] for the editor),
-so a fresh machine is built the same way the template builds a fresh project. (A seventh `bin/bootstrap_*` script, `bootstrap_generate_cons`, is a maintainer tool for Wile itself, not an install phase — see its page.) *(This is the most personal opinion here — the shape of it is
+so a fresh machine is built the same way the template builds a fresh project. (A `bin/maint_*` script, `maint_generate_cons`, is a maintainer tool for Wile itself, not an install phase — see its page.) *(This is the most personal opinion here — the shape of it is
 universal, the contents are mine.)*
 
 Each script gates only on what it actually needs. The rbenv script

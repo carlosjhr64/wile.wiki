@@ -6,7 +6,7 @@ a row is marked *Keep*; today Wile uses 0, 1, 64, and 70 through the
 dispatcher, plus the classified bootstrap codes 66, 69, 71, and 78, the task code 65 (`qc` failure) and 69 (failed `gemcheck` install), plus bootstrap 65 (neovim checksum mismatch), and 78 inside
 `help_parser`. **First pieces landed 2026-10-22:** `Wile::Sysexits`
 (upstream `f9377a3`) defines the constants table — `EX_OK`, `EX_FAIL`/`EX_NO`
-for 1, 64–78 — and the bootstrap scripts (upstream `2983a35` + follow-ups; six install scripts, plus the maintainer script `bootstrap_generate_cons`, which also classifies its exits) now classify their exits by cause — 66, 69, 71, and 78
+for 1, 64–78 — and the bootstrap scripts (upstream `2983a35` + follow-ups; six install scripts, plus the maintainer script `maint_generate_cons`, which also classifies its exits) now classify their exits by cause — 66, 69, 71, and 78
 alongside 0/1/64; see [[Technical Debt|Technical-Debt]]. The dispatcher
 conversion landed 2026-10-25 (`c695f10`): `Run#handle_error` maps
 `UsageError` → 64, `RuntimeError` → 1 (`EX_FAIL`), and any other
@@ -133,7 +133,7 @@ killed.
    `Cache`) — this is where most of today's misleading 1s come from.
 3. Make the outcome tasks' 1s explicit and intentional rather than incidental
    `RuntimeError`s.
-4. Give the bootstrap scripts the classified-exit helper (done for the six install scripts and for `bootstrap_generate_cons`) and renumber
+4. Give the bootstrap scripts the classified-exit helper (done for the six install scripts and for `maint_generate_cons`) and renumber
    their gates per the table above.
 5. Pin it down: `tc_` tests that run tasks as subprocesses and assert the
    codes, and a wiki page (this document, adopted) so the codes are public

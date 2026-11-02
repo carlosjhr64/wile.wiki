@@ -71,9 +71,10 @@ Gemfile residue noted); the `tc_*` count is corrected 11 to
 13 (14 in `cache/test/`); `test_module.rb` references are
 corrected to `test_helper.rb` and `tc_tags` added to the
 `# Also:` sites; the bootstrap-script count is clarified
-(seven `bin/bootstrap_*` scripts, but only six are install
-phases — `bootstrap_generate_cons` is a maintainer tool, see
-[[bootstrap_generate_cons|Bootstrap-Generate-Cons]]); the
+(six install-phase `bin/bootstrap_*` scripts, plus the
+maintainer tool `maint_generate_cons` — renamed 2026-11-02
+from `bootstrap_generate_cons`, see
+[[maint_generate_cons|Maint-Generate-Cons]]); the
 bare-`wile` manpage item is narrowed, not closed, pending
 Carlos's word (bare `wile` now shows the manpage, but the
 md/roff dual maintenance is undecided); the sysexits item
@@ -576,7 +577,8 @@ against upstream `a1b6e6c` on 2026-10-21.)
   (`--help --bogus` prints help/usage and exits 0, HelpParser scripts
   and the Ruby rbenv script alike). Verified again 2026-11-01:
   still 0 on all seven Ruby bootstrap scripts, including
-  `bootstrap_generate_cons`.
+  `bootstrap_generate_cons` (renamed 2026-11-02 to
+  `maint_generate_cons`).
 - **Wording nit (bootstrap packages) — Closed (2026-10-22).** Carlos
   ruled to broaden the wording and keep the single list (it is
   dissonant to read that one needs `git` to compile Ruby): `bff6984`
@@ -605,9 +607,10 @@ against upstream `a1b6e6c` on 2026-10-21.)
   `wile install`.
   Note, 2026-11-01: a seventh `bin/bootstrap_*` script,
   `bootstrap_generate_cons` (created as `bin/generate_cons` in `0a08dc3`, renamed in `a030e61`), is NOT an install phase — it regenerates `test/cons.gz` for Wile itself (see
-  [[bootstrap_generate_cons|Bootstrap-Generate-Cons]]). Counts
-  of "six" below refer to the install phases, not to
-  `bin/bootstrap_*` as a whole.
+  [[maint_generate_cons|Maint-Generate-Cons]]). Renamed
+  2026-11-02 to `bin/maint_generate_cons` (`6a35e55`), so
+  since that rename the six install phases are all of the
+  `bin/bootstrap_*` scripts.
 - **`bootstrap_system_commands` review — all six findings dispositioned
   (Carlos, 2026-10-23), script landed `6d225ba`.** (a) `nvim` absent
   by design — it belongs in its own script (landed `bfa284c`, digest
@@ -834,8 +837,9 @@ against upstream `a1b6e6c` on 2026-10-21.)
   From Carlos's local TODO list, 2026-10-26.
 - **Which bootstrap scripts are also upgrade scripts? — Answered
   2026-10-26, recorded from Carlos's local list.** Re-running is
-  safe for all six install-phase scripts (the seventh
-  `bin/bootstrap_*` script, `bootstrap_generate_cons`, is not
+  safe for all six install-phase scripts (the maintainer
+  script `maint_generate_cons`, formerly a seventh
+  `bin/bootstrap_*` script, is not
   an install/upgrade script and is excluded from this count),
   but safe to re-run is not the same as
   upgrading. The pattern: scripts that compare against latest /

@@ -320,7 +320,7 @@ be made. Two tensions from the `00fff62` snapshot are now
 resolved and are not repeated here: the bootstrap scripts no
 longer pre-load `utilities`, and `bin/bootstrap_install_neovim`
 no longer requires `digest` and `tmpdir` directly, nor
-`bin/bootstrap_ruby_gems` `rbconfig` — all seven scripts do a single `require_relative '../lib/wile'` (with the one exception below — and `bootstrap_generate_cons` additionally requires `zlib` directly at its line 6, a further direct require outside `lib/wile.rb` / `run.rb` that the tensions list should record), and `lib/wile.rb` carries `tmpdir`, the `Digest`
+`bin/bootstrap_ruby_gems` `rbconfig` — all six install scripts, plus `maint_generate_cons`, do a single `require_relative '../lib/wile'` (with the one exception below — and `maint_generate_cons` additionally requires `zlib` directly at its line 6, a further direct require outside `lib/wile.rb` / `run.rb` that the tensions list should record), and `lib/wile.rb` carries `tmpdir`, the `Digest`
 autoload, and the `RbConfig` autoload:
 
 - `bin/bootstrap_ruby_rbenv`'s preamble does a dynamic

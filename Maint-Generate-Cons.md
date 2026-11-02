@@ -1,4 +1,4 @@
-# bootstrap_generate_cons
+# maint_generate_cons
 
 Regenerates `test/cons.gz`, the trigram whitelist that
 `test/tc_dictionary` checks project words against. It is a
@@ -13,7 +13,17 @@ not by running this script.
 introduced as `bin/generate_cons` (`0a08dc3`) and renamed
 in the same range (`a030e61`) to follow Wile's
 `bin/bootstrap_*` naming. This page is anchored to that
-range, `310ad44..0ab7927`.
+range, `310ad44..0ab7927`, and updated for the rename
+below.
+
+**Renamed 2026-11-02** — upstream `6a35e55` (wile
+`0.3.261102`, range `5a1c812..518908e`) renamed the script
+to `bin/maint_generate_cons`, class `MaintGenerateCons`,
+to mark it as maintainer tooling rather than a bootstrap
+phase. The script itself is unchanged apart from the name;
+it is still 135 lines, and the `bin/maint` exclusion was
+added to root and `cache/.gemignore` alongside the
+existing `bin/bootstrap` exclusion.
 
 ## What cons.gz is
 
@@ -42,7 +52,7 @@ not just from the push report.
 Run from a Wile project root:
 
 ```console
-$ ruby bin/bootstrap_generate_cons
+$ ruby bin/maint_generate_cons
 Generated test/cons.gz (6583 trigrams).
 Run `bin/wile test dictionary` or `bin/wile dictionary` to verify.
 ```
@@ -63,7 +73,7 @@ spirit:
 
 ## How it works
 
-`bin/bootstrap_generate_cons` (`BootstrapGenerateCons`):
+`bin/maint_generate_cons` (`MaintGenerateCons`):
 
 1. **Corpus.** It takes the first dictionary file that
    exists, in this order:

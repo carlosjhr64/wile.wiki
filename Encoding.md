@@ -92,7 +92,7 @@ because a library does not own its host process's encoding.
 
 As of Wile `5a1c812` (2 November 2026), verified by searching the tree:
 
-- `bin/wile` and all seven `bin/bootstrap_*` files (six install scripts plus the maintainer script `bootstrap_generate_cons`, which also carries the line)
+- `bin/wile`, all six `bin/bootstrap_*` install scripts, and `bin/maint_generate_cons` (which also carries the line)
 - `cache/git/hooks/pre-commit` (line 4)
 - Every `tc_*` test runner in `test/` and its twin in `cache/test/`, transitively: each runner begins with `require_relative 'test_helper'`, and `test/test_helper.rb` (and its `cache/test/` twin) carries the line at line 3, before any other require. The shared helper is therefore `test_helper.rb` itself (the former `test_module.rb` was renamed to it in `310ad44`), not a file loaded after a runner that already set the encoding.
 

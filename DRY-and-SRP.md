@@ -73,7 +73,7 @@ The test, again, is a change:
 
 Wile's bootstrap scripts are SRP at the scale of whole programs: one
 script per layer of the environment — Ruby, gems, shell, plugins,
-system commands, neovim (see [[Tasks]]) (A seventh `bin/bootstrap_*` file, `bootstrap_generate_cons`, is a maintainer script that generates trigram data, not an environment layer, so it is not a seventh layer here.) — each gating only on what its own
+system commands, neovim (see [[Tasks]]) (A `bin/maint_*` file, `maint_generate_cons`, is a maintainer script that generates trigram data, not an environment layer, so it is not a seventh layer here.) — each gating only on what its own
 layer needs, each changing only when that layer changes. Nothing else
 in the script's layer is its business, and no other layer is either.
 

@@ -56,7 +56,7 @@ are assumed good.) The survivors are written to `tmp/dictionary` and
 diffed against `.dictionary`. Any difference fails. `wile dictionary` shows the diff and offers to accept the
 new words. Regenerating the underlying `test/cons.gz`
 is documented in
-[[bootstrap_generate_cons|Bootstrap-Generate-Cons]].
+[[maint_generate_cons|Maint-Generate-Cons]].
 
 ## tc_lexicon
 

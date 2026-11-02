@@ -46,8 +46,8 @@
   - [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]]
   - [[bootstrap_system_commands|Bootstrap-System-Commands]]
   - [[bootstrap_install_neovim|Bootstrap-Install-Neovim]]
-    - [[bootstrap_generate_cons|Bootstrap-Generate-Cons]]
-  - (bootstrap_generate_cons is a maintainer tool, not an install step)
+- Maintainer Tools
+  - [[maint_generate_cons|Maint-Generate-Cons]]
 - Workflow
   - [[Workflow]]
   - [[Neovim]]

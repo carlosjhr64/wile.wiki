@@ -32,7 +32,7 @@ hand-added entries fail just as missing ones do.
 
 To rebuild `test/cons.gz` itself (system dictionary plus
 Ruby stdlib, top 6,583 trigrams by default), see
-[[bootstrap_generate_cons|Bootstrap-Generate-Cons]].
+[[maint_generate_cons|Maint-Generate-Cons]].
 Remember to copy the result to `cache/test/cons.gz` as
 well — the script writes `test/cons.gz` only.
 
