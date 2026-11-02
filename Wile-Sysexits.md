@@ -61,7 +61,7 @@ instead of the small slice the dispatcher uses today?
    vocabulary fits in **0, 1, and 64–78** — and that smallness is the point:
    a caller can hold it in their head.
 6. **Subprocess codes are translated, never passed through.** When Wile shells
-   out (`git`, `gem`, a test file, `colordiff`), the child's raw code is not
+   out (`git`, `gem`, a test file, `diff`, `pandoc`), the child's raw code is not
    Wile's code — passing it through could emit 126 or 130 with meanings Wile
    doesn't intend. The child failure is classified like any other failure
    (below), and the child's code, if interesting, goes in the message text.

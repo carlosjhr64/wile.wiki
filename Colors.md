@@ -572,9 +572,13 @@ time:
    (failure), never gray, and gray never becomes the default text
    color.
 6. **Is it Wile's output to color?** Subprocess output (gem, git,
-   colordiff, colora, reek, rubocop, cucumber) is colored, if at all,
+   colora, reek, rubocop, cucumber) is colored, if at all,
    by that tool's own gate — Wile's gate does not cover it, and
    choosing the subprocess is choosing its color behaviour.
+   Native `diff` is not in that list any more: since `colordiff`
+   was retired in `15dff42`, Wile branches on its own gate for
+   `diff` (plain `diff` when colour is off, `diff --color`
+   when it is on), so `diff` colour is Wile's, not `diff`'s.
 
 A review finding that is only "this line is the wrong color" is
 incomplete without saying which row of the vocabulary it should be,
