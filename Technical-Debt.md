@@ -97,7 +97,15 @@ and `.bin/panes` assume `tmux`, but Wile is perfectly
 usable without it (see the tmuxinator item, where the
 earlier foundation reading is corrected in place).
 The sysexits item is still NOT closed here, pending
-Carlos's explicit word as before. Carlos
+Carlos's explicit word as before. Reconciled for the
+Wile continued 17 rollover 2026-11-01: no items newly
+closed at rollover, and no item's open/deferred status
+changed — the closures from continued 16 (manpage,
+ostruct) and the cucumber direction and tmux correction
+are already in place above; unit/cucumber counts
+unchanged (7 features, 14 scenarios, 94 steps); work
+starting tomorrow is foundations first, with testing
+to rely heavily on cucumber after that. Carlos
 decides what gets picked up; the standing labels say where an item stands:
 
 - **Deferred** — Carlos has seen it and put it off on purpose.
