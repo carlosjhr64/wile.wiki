@@ -40,5 +40,9 @@ $ wile tc
 ## Gotchas
 
 - This lists files; it doesn't run them. That's [[wile test|wile-test]].
-- In Wile itself there are no custom tests — everything in `test/tc_*` is
-  the template set — so `wile tc` just warns.
+- In Wile itself there is now one custom test, `test/tc_wile_tasks_ut`
+  (at wile `e4a0b93`), and because that name maps to nothing under the
+  ranked-lib mapping above, `wile tc` prints nothing for it instead of
+  warning. Under the adopted [[Test Naming Conventions|Test-Naming-Conventions]]
+  it becomes `test/tc_ut_tasks`, which the updated mapping will list —
+  but that migration is still pending at `e4a0b93`.

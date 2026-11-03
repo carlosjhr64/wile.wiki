@@ -8,6 +8,13 @@ executable with `--verbose=important-only` and `--ignore-name=test_rubocop_and_r
 Note the extensionless names: these are executable scripts, not `*_test.rb`
 files.
 
+Test names follow [[Test Naming Conventions|Test-Naming-Conventions]]:
+template quality gates are `test/tc_<gate>`, domain unit tests are
+`test/tc_ut_<component>`, and feature tests live in `features/`. That
+convention was adopted 2026-11-03; the code migration to it is still
+pending at wile `e4a0b93`, so the `tc_*` names below are the current
+template set, and the new page is where the adopted form lives.
+
 ## tc_rubocop
 
 `rubocop --format quiet --config .rubocop.yml` over every git-tracked Ruby file (excluding `cache/`, plus extensionless ruby-shebang executables). Fails the suite on any
