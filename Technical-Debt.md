@@ -138,18 +138,21 @@ decides what gets picked up; the standing labels say where an item stands:
   shell calls — `lib/wile/autoloads/gem_utils.rb:33` (gem build), `:59` (gem install), `:64-65` (gem list — escape at `:64`, call at `:65`), `:69` (gem push), `:73` (gem uninstall). The project name is the directory basename, unconstrained
   for pre-existing directories. Possible fix: `Shellwords.escape` or
   array-form `system`.
-- **M6.** `String#namex` builds a Regexp from the unescaped method name —
+- **M6 — Closed (`f36a9e3`, 2026-11-03).** `String#namex` builds a Regexp from the unescaped method name —
   `lib/wile/refinement.rb:95-98` (regex at `:98`). `"#[]".namex` raises
   `RegexpError: empty char-class`, crashing `order`/`smell`/`content` on
   `[]`; an unescaped `.` can match wrong lines. Possible fix:
   `Regexp.escape(nme)`.
   Bracket part Closed (`db82f0f`, 2026-11-03): `#[]` now maps to
   `/\[\s*\]/` and `#[]=` to `/\[\s*\]=/`, so the `RegexpError` crashes
-  are fixed, covered by `test/tc_ut_refinement`. Remainder still open:
-  method names in general are still interpolated unescaped — verified
-  2026-11-03, `'a.b'.namex` still matches `'aXb'`, and operator names
-  like `==` interpolate raw and do not match themselves — so the
-  `Regexp.escape(nme)` fix is still the open part of this item.
+  are fixed, covered by `test/tc_ut_refinement`. Remainder Closed
+  (`f36a9e3`, 2026-11-03): wordless names (`==`, `+`, `<=>`) map to an
+  escaped literal with no word boundaries, `!`/`?`/`=` endings escape
+  the prefix and bracket the suffix, and all other names escape within
+  `\b` — so `'a.b'.namex` no longer matches `'aXb'`, and operators
+  match themselves. Covered by `test_string_namex_operators` and
+  `test_kernel_system2` in `test/tc_ut_refinement`; full suite green
+  (15 suites, cucumber 14 scenarios / 94 steps, rubocop/reek clean).
 - **M7.** `compare`'s ERB diff branch doesn't escape the filename —
   `lib/wile/tasks/compare.rb:97-104` (`diff_erb`, `pfile` interpolated raw at `:99`), unlike the sibling plain branch, which escapes both paths (`:90-91`). Possible fix: `Shellwords.escape(pfile)`.
   See [[wile compare|wile-compare]].
