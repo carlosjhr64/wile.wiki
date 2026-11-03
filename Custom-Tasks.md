@@ -92,20 +92,21 @@ should be deliberate and its help header should say what changed.
 
 ## Project root
 
-Custom-task discovery is relative to the current directory, not to
-the project root. Run custom tasks from the project root, as with
-every other project task. From a subdirectory, a custom task is not
-found at all: `wile hello` from `lib/` gives `No tasks matched
-'hello'`, exit `64`. Note the asymmetry with built-ins since
-`c7ffacb`: built-in project tasks now carry the
-`Utilities.verify_project_root!` guard and fail clearly from a
-subdirectory (exit `66`, `.version not found`), but a custom task
-carries no guard and its discovery fails first, so the custom-task
-half of the cwd question remains open — see
-[[Technical Debt|Technical-Debt]]. Global tasks (`help`, `list`,
-`mkdir`, `requirements`, `gemcheck`, `content`, `order`) are
-unguarded and run from anywhere, though `list` from a subdirectory
-naturally shows no custom tasks.
+Custom tasks are context-dependent: a custom task exists only where
+a `./.tasks/` directory containing it exists. Discovery is relative
+to the current directory, not to the project root, so from a
+subdirectory a custom task is not found at all: `wile hello` from
+`lib/` gives `No tasks matched 'hello'`, exit `64`. That is correct
+behaviour, not a failure to locate the project root — outside its
+context, the `hello` task does not exist (Carlos, 2026-11-03, closing
+the open question from the `eb1bf58..49838a7` review). Note the
+asymmetry with built-ins since `c7ffacb`: built-in project tasks are
+found anywhere but carry the `Utilities.verify_project_root!` guard,
+so from a subdirectory they fail clearly (exit `66`,
+`.version not found`), while a custom task simply is not there.
+Global tasks (`help`, `list`, `mkdir`, `requirements`, `gemcheck`,
+`content`, `order`) are unguarded and run from anywhere, though
+`list` from a subdirectory naturally shows no custom tasks.
 
 ## Compare and packaging
 
