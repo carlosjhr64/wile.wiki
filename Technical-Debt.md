@@ -143,6 +143,13 @@ decides what gets picked up; the standing labels say where an item stands:
   `RegexpError: empty char-class`, crashing `order`/`smell`/`content` on
   `[]`; an unescaped `.` can match wrong lines. Possible fix:
   `Regexp.escape(nme)`.
+  Bracket part Closed (`db82f0f`, 2026-11-03): `#[]` now maps to
+  `/\[\s*\]/` and `#[]=` to `/\[\s*\]=/`, so the `RegexpError` crashes
+  are fixed, covered by `test/tc_ut_refinement`. Remainder still open:
+  method names in general are still interpolated unescaped — verified
+  2026-11-03, `'a.b'.namex` still matches `'aXb'`, and operator names
+  like `==` interpolate raw and do not match themselves — so the
+  `Regexp.escape(nme)` fix is still the open part of this item.
 - **M7.** `compare`'s ERB diff branch doesn't escape the filename —
   `lib/wile/tasks/compare.rb:97-104` (`diff_erb`, `pfile` interpolated raw at `:99`), unlike the sibling plain branch, which escapes both paths (`:90-91`). Possible fix: `Shellwords.escape(pfile)`.
   See [[wile compare|wile-compare]].
@@ -171,9 +178,12 @@ decides what gets picked up; the standing labels say where an item stands:
 - **L1.** A broken pipe is an internal error: `wile compare | head -5`
   exits 70 with a backtrace. There is no `Errno::EPIPE` rescue in
   `lib/wile.rb`. Possible TODO: rescue `EPIPE` and exit quietly.
-- **L4.** `Array#display` crashes on empty arrays
+- **L4 — Closed (`db82f0f`, 2026-11-03).** `Array#display` crashes on empty arrays
   (`lib/wile/refinement.rb:12-13`). Latent only because call sites guard
   against empty input today.
+  Closure: `return if empty?` added to `Array#display`, so `[].display`
+  returns `nil` with the io untouched, covered by
+  `test_array_display_empty` in `test/tc_ut_refinement`.
 - **L9.** `UsageError` construction is fragile —
   `lib/wile/usage.rb:11-17` can mask the real error if `Help.scrape_help` (`lib/wile/help.rb:18-27`) hits ENOENT — its bare `File.open` raises inside `UsageError.new`, replacing the original message. (The `nil.strip` form previously cited here does not occur on the `UsageError` path: `Help[]` returns `""`, not `nil`, when no help block is scraped; a `nil.strip` raise does exist on the separate `Help.usage` path, `help.rb:31-35`, when nothing was scraped.)
 
