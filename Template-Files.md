@@ -129,7 +129,7 @@ still copies them.
 
 ### `test/`
 
-The project test suite. Every `tc_*` file is an executable `test-unit` script run by `wile test` (`test_helper.rb` is required by them, not run; `cons.gz` is data). The template ships 14 `tc_*` files; Wile's own `test/` has those 13 plus one custom unit test, `test/tc_wile_tasks_ut` (at wile `e4a0b93`). See [[Project Tests|Project-Tests]] for details, and [[Test Naming Conventions|Test-Naming-Conventions]] for the adopted `tc_ut_*` form that custom test will take.
+The project test suite. Every `tc_*` file is an executable `test-unit` script run by `wile test` (`test_helper.rb` is required by them, not run; `cons.gz` is data). The template ships 14 `tc_*` files; Wile's own `test/` has those 13 plus one custom unit test, `test/tc_ut_tasks` (at wile `f01fab1`). See [[Project Tests|Project-Tests]] for details, and [[Test Naming Conventions|Test-Naming-Conventions]] for the `tc_ut_*` naming form.
 
 - **`test/tc_rubocop`** — all git-tracked Ruby files pass
   `rubocop --config .rubocop.yml`.
@@ -153,18 +153,17 @@ The project test suite. Every `tc_*` file is an executable `test-unit` script ru
   with `#=>` / `#~>` / `#!>` markers are executed and their output
   asserted.
 - **`test/tc_lib_tests`** — every `lib/**/*.rb` has a matching
-  `test/tc_*` file. (Excluded from Wile's own suite via `.wileignore`
-  semantics — Wile doesn't keep this one. Under the adopted
-  [[Test Naming Conventions|Test-Naming-Conventions]], that matching
-  file becomes `test/tc_ut_*`; the `tc_lib_tests` update is part of
-  the still-pending migration at wile `e4a0b93`.)
+  `test/tc_ut_*` file (see
+  [[Test Naming Conventions|Test-Naming-Conventions]]). (Excluded from
+  Wile's own suite via `.wileignore` semantics — Wile doesn't keep
+  this one.)
 - **`test/tc_weird_filenames`** — every filename (pruning `./.git` and
   `./tmp`) is valid-encoded and matches
   `/\A[a-zA-Z0-9._][a-zA-Z0-9._-]*\z/`.
 - **`test/test_helper.rb`** — shared helpers, required by every `tc_*` runner (`require_relative 'test_helper'`): `TestModule::Coverage` (warns about methods lacking tests), `rubocop`/`reek` runner helpers, mock utilities. It also sets `Encoding.default_external = Encoding::UTF_8` and the colour gate (colour only on a tty, with `NO_COLOR` unset and `TERM` not `dumb`), so every runner inherits both. The module inside is still named `TestModule`; only the filename changed (`310ad44`).
 - **`test/cons.gz`** — gzipped word list backing the dictionary test.
 
-Wile's own `test/` and the template's `test/` now carry the same `tc_*` set except for `tc_lib_tests` (template-only, below): both ship `tc_tags`. The root-only files under `test/` are the `test/local/sample.rb` cucumber fixture, which is not a `tc_*` test, and the custom unit test `test/tc_wile_tasks_ut` (to become `test/tc_ut_tasks` under the adopted naming convention).
+Wile's own `test/` and the template's `test/` now carry the same `tc_*` set except for `tc_lib_tests` (template-only, below): both ship `tc_tags`. The root-only files under `test/` are the `test/local/sample.rb` cucumber fixture, which is not a `tc_*` test, and the custom unit test `test/tc_ut_tasks`.
 
 ### `features/`
 

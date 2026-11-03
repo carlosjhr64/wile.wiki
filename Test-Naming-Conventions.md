@@ -4,17 +4,13 @@
 proposal by Carlos and Antigravity (2026-11-03), reviewed by Fluffy the
 same day. The convention below is adopted policy, not a proposal.
 
-**Migration pending at wile `e4a0b93` (version `0.3.261102`):** the code
-does not yet follow this convention. Wile still carries
-`test/tc_wile_tasks_ut`, `lib/wile/tasks/tc.rb` still maps lib files to
-`test/tc_*`, and `cache/test/tc_lib_tests` still expects `test/tc_*`.
-The migration lands as a single atomic commit (see *Migration* below);
-until it lands, the pages describing current behaviour —
+**Migration landed at wile `f01fab1` (version `0.3.261103`):** the code
+now follows this convention. Wile carries `test/tc_ut_tasks`,
+`lib/wile/tasks/tc.rb` maps lib files to `test/tc_ut_*`, and
+`cache/test/tc_lib_tests` expects `test/tc_ut_*` (see *Migration*
+below). The pages describing current behaviour —
 [[Project Tests|Project-Tests]], [[wile tc|wile-tc]], and
-[[Template Files|Template-Files]] — still describe the old mapping, and
-this page describes the adopted convention that replaces it. When the
-migration lands, this status note comes out and those pages get updated
-to the new mapping.
+[[Template Files|Template-Files]] — are updated to the new mapping.
 
 ## Why
 
@@ -22,10 +18,11 @@ to the new mapping.
 repository health check or a unit test for a class in `lib/`. That
 conflated two different jobs, and it broke the tooling. `wile tc` and
 `tc_lib_tests` both expect a mechanical mapping from a `lib/` file to a
-test file, and an ad-hoc name breaks it: `test/tc_wile_tasks_ut` maps to
-nothing under the old mapping, so `wile tc` silently drops it and prints
-nothing. The `tc_ut_` infix separates the two jobs at a glance and
-restores a mapping you can compute from the filename alone.
+test file, and an ad-hoc name breaks it: before the migration,
+`test/tc_wile_tasks_ut` mapped to nothing under the old mapping, so
+`wile tc` silently dropped it and printed nothing. The `tc_ut_` infix
+separates the two jobs at a glance and restores a mapping you can
+compute from the filename alone.
 
 ## The three tiers
 
@@ -90,18 +87,18 @@ Nothing about feature tests changes under this convention.
   `Wile::Test#test!` finds every file under `test/` matching
   `/tc_\w+$/`, and `tc_ut_*` matches that pattern, so domain unit
   tests run automatically alongside the gates.
-- **`wile tc`:** the mapping in `lib/wile/tasks/tc.rb` changes to
-  the Tier 2 formula above — single-segment `lib/<project>.rb` →
+- **`wile tc`:** the mapping in `lib/wile/tasks/tc.rb` is the
+  Tier 2 formula above — single-segment `lib/<project>.rb` →
   `test/tc_ut_<project>`, multi-segment
   `lib/<project>/<path>.rb` → `test/tc_ut_<path with / replaced by _>`.
-  A correctly named unit test then appears in the ranked list; the
+  A correctly named unit test appears in the ranked list; the
   existing behaviour for tests with no ranked-lib counterpart —
   silently dropped, never printed — is unchanged by this convention.
-- **`tc_lib_tests`:** `cache/test/tc_lib_tests` changes from
-  expecting `test/tc_<s>` to expecting `test/tc_ut_<s>`, where `<s>`
-  is the same joined path the old formula produced. It stays a
-  template file: it is shipped in `cache/test/` and excluded from
-  Wile's own root suite via `.wileignore`.
+- **`tc_lib_tests`:** `cache/test/tc_lib_tests` expects
+  `test/tc_ut_<s>`, where `<s>` is the same joined path the old
+  formula produced. It stays a template file: it is shipped in
+  `cache/test/` and excluded from Wile's own root suite via
+  `.wileignore`.
 
 ## Scope
 
@@ -114,19 +111,20 @@ have.
 
 ## Migration
 
-To avoid a window where the rename, the `wile tc` mapping, and the
-`tc_lib_tests` expectation disagree, the following land together in
-a single atomic commit:
+Landed at wile `f01fab1` (version `0.3.261103`), as a single atomic
+commit, to avoid a window where the rename, the `wile tc` mapping,
+and the `tc_lib_tests` expectation disagree:
 
-1. Rename Wile's first unit test: `test/tc_wile_tasks_ut` →
+1. Renamed Wile's first unit test: `test/tc_wile_tasks_ut` →
    `test/tc_ut_tasks`, class `TestWileTasksUt` → `TestUtTasks`.
-2. Update `lib/wile/tasks/tc.rb` to the Tier 2 mapping.
-3. Update `cache/test/tc_lib_tests` to expect `test/tc_ut_*`.
-4. Run `./bin/wile compare` and `./bin/wile test` as the parity and
-   suite check.
+2. Updated `lib/wile/tasks/tc.rb` to the Tier 2 mapping.
+3. Updated `cache/test/tc_lib_tests` to expect `test/tc_ut_*`.
+4. Ran `./bin/wile compare` and `./bin/wile test` as the parity and
+   suite check (and bumped the build version, which is why the
+   migration commit also carries `0.3.261102` → `0.3.261103`).
 
-Until that commit lands, the status note at the top of this page
-stays, and nothing in Wile's own `test/` follows the new names yet.
+Wile's own `test/` now follows the new names: `test/tc_ut_tasks`,
+listed by `wile tc`.
 
 ## Open notes
 

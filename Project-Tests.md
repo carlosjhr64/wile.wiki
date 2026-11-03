@@ -11,9 +11,9 @@ files.
 Test names follow [[Test Naming Conventions|Test-Naming-Conventions]]:
 template quality gates are `test/tc_<gate>`, domain unit tests are
 `test/tc_ut_<component>`, and feature tests live in `features/`. That
-convention was adopted 2026-11-03; the code migration to it is still
-pending at wile `e4a0b93`, so the `tc_*` names below are the current
-template set, and the new page is where the adopted form lives.
+convention was adopted 2026-11-03 and landed in code at wile `f01fab1`;
+the `tc_*` names below are the template gate set, and unit tests use
+the `tc_ut_*` form.
 
 ## tc_rubocop
 
@@ -111,9 +111,9 @@ honest — the README is executable.
 
 ## tc_lib_tests
 
-Requires every `lib/**/*.rb` to have a corresponding `test/tc_*` unit test. The name drops `lib/` and the first path segment, then joins the rest with `_`: `lib/wile.rb` → `test/tc_wile`, `lib/wile/tasks/compare.rb` → `test/tc_tasks_compare`, `lib/a/b.rb` → `test/tc_b`. Missing files are listed in red and fail the test. Wile itself does not keep this file (it's the one template test
-Wile excludes), which is why `wile tc` reports no custom tests in the Wile
-repo.
+Requires every `lib/**/*.rb` to have a corresponding `test/tc_ut_*` unit test (see [[Test Naming Conventions|Test-Naming-Conventions]]). The name drops `lib/` and the first path segment, then joins the rest with `_` and prefixes `test/tc_ut_`: `lib/wile.rb` → `test/tc_ut_wile`, `lib/wile/tasks/compare.rb` → `test/tc_ut_tasks_compare`, `lib/a/b.rb` → `test/tc_ut_b`. Missing files are listed in red and fail the test. Wile itself does not keep this file (it's the one template test
+Wile excludes); Wile's own custom unit test, `test/tc_ut_tasks`, is
+listed by `wile tc`.
 
 ## tc_encoding
 
