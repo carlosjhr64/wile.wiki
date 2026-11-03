@@ -187,8 +187,9 @@ decides what gets picked up; the standing labels say where an item stands:
   Closure: `return if empty?` added to `Array#display`, so `[].display`
   returns `nil` with the io untouched, covered by
   `test_array_display_empty` in `test/tc_ut_refinement`.
-- **L9.** `UsageError` construction is fragile —
+- **L9 — Closed (`56fac29`, 2026-11-03).** `UsageError` construction is fragile —
   `lib/wile/usage.rb:11-17` can mask the real error if `Help.scrape_help` (`lib/wile/help.rb:18-27`) hits ENOENT — its bare `File.open` raises inside `UsageError.new`, replacing the original message. (The `nil.strip` form previously cited here does not occur on the `UsageError` path: `Help[]` returns `""`, not `nil`, when no help block is scraped; a `nil.strip` raise does exist on the separate `Help.usage` path, `help.rb:31-35`, when nothing was scraped.)
+  Closure: `UsageError` hardened in `9c82a6f` (nil messages guarded, unformatted messages pass through untouched, bare `raise UsageError` in a rescue inherits the active message via `$ERROR_INFO`) and `Help` hardened in `1a7751d`/`cf5cd02` (`task_file` raises descriptive `ArgumentError` instead of raw ENOENT, `Help[]` returns `nil` on a missing block) and `56fac29` (`Help.usage` falls back to `"wile #{task}"` for headerless tasks, fixing the `wile list` crash). The residual path — a non-task key raising `ArgumentError` inside `UsageError.new` — is accepted by Carlos's ruling (2026-11-03, in chat): a non-task key is a programmer bug, and surfacing it as a Software error (exit 70) naming the bad key is correct behaviour, not masking to be fixed.
 
 ## CLI and usage surface
 
