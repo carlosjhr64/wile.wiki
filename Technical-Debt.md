@@ -594,8 +594,8 @@ against upstream `a1b6e6c` on 2026-10-21.)
   [[Exit Codes|Exit-Codes]]; extending sysexits across `wile`
   itself has since landed (see the next item) — the bootstraps
   were its first landed piece.
-- **Sysexits across `wile` itself — landed (2026-10-25, `c695f10`),
-  close pending Carlos's explicit word.** `Run#handle_error` now
+- **Sysexits across `wile` itself — Closed (2026-11-03, landed
+  `c695f10`, completed `26a2942`).** `Run#handle_error` now
   uses `EX_USAGE`/`EX_FAIL`/`EX_SOFTWARE` only; the more specific
   codes live outside it, as direct exits — `EX_DATAERR` for QC
   failure (`lib/wile/autoloads/code_data_function.rb:47`) and
@@ -609,6 +609,14 @@ against upstream `a1b6e6c` on 2026-10-21.)
   `bootstrap_ruby_rbenv` still uses numeric literals with sysexits
   comments, and the pre-commit template still exits 0/1. See
   [[Wile Sysexits|Wile-Sysexits]].
+  Closure (2026-11-03, verified against wile `db82f0f`): no numeric
+  exit literals remain in `lib/` — `Run#handle_error` uses
+  `EX_USAGE`/`EX_FAIL`/`EX_SOFTWARE`, with the direct
+  `EX_DATAERR`/`EX_UNAVAILABLE` sites above, and `26a2942` closed
+  the last gap by rescuing `ScriptError` to `EX_SOFTWARE` (70)
+  instead of an uncaught exit 1, a mapping Carlos settled the
+  same day. The accepted residues above stay as accepted, not
+  as blockers, and the `requirements` pure-report ruling stands.
 - **Known residue (bootstrap flags).** A recognized flag anywhere wins
   first, so `--help --bogus` exits 0 instead of reporting the unknown
   argument. Kept as-is when the bad-usage check (`4ac9c21`) landed.
