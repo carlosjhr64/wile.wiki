@@ -112,6 +112,14 @@ still copies them.
 - **`.bin/panes`** — broadcasts a command (default: `pane <n>`) to all
   tmux panes running fish. Full documentation: [[panes]].
 
+### `.tasks/`
+
+- **`cache/.tasks/hello.rb`** → `.tasks/hello.rb` — the custom-task demo:
+  `wile hello` prints `Hello World`. It is the template copy that ships
+  in the gem; the root `.tasks/hello.rb` in Wile itself is its twin,
+  excluded from the gem by `.gemignore`. A project's own `.tasks/` files
+  are project-local. Full documentation: [[Custom Tasks|Custom-Tasks]].
+
 ### `lib/`
 
 - **`lib/project.rb.erb`** → `lib/<project>.rb` — the version constant

@@ -1,9 +1,11 @@
 # Tasks
 
-Wile dispatches to task files in `lib/wile/tasks/`.
+Wile dispatches to task files in `.tasks/` (custom tasks, first) and
+`lib/wile/tasks/` (built-ins).
 `bin/wile` parses global options with `help_parser`, fuzzy-matches the task
 name, and calls the matching task method (dispatch in `lib/wile/run.rb`,
-fuzzy matching in `lib/wile/tasks.rb`).
+fuzzy matching in `lib/wile/tasks.rb`). User-defined tasks are documented
+in [[Custom Tasks|Custom-Tasks]].
 
 ## The dispatcher
 

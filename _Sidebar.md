@@ -30,6 +30,7 @@
   - [[wile test|wile-test]]
   - [[wile todo|wile-todo]]
   - [[wile update|wile-update]]
+  - [[Custom Tasks|Custom-Tasks]]
 - [[Template Files|Template-Files]]
 - [[Project Tests|Project-Tests]]
 - Featured Commands

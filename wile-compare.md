@@ -15,17 +15,22 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/compare.rb:15-21`. It builds a project-file → template-file
-map from the template (`p2c_and_missing`, `compare.rb:47-53`, via
+`lib/wile/tasks/compare.rb:15-22`. It builds a project-file → template-file
+map from the template (`p2c_and_missing`, `compare.rb:48-53`, via
 `Cache#p2c_hash`, `lib/wile/autoloads/cache.rb:36`),
 honoring `.wileignore`. Files present in the template but missing from the
-project print under `# Missing:` in red. Each present file is diffed against its template counterpart (`compare.rb:85-94`): `diff -sq` by default (output discarded, only the pass/fail marker is shown), and `diff --color=always` — plain `diff` when colorization is disabled (piped/non-tty output) — when a matcher is given and the diff itself is shown. `.erb` template files are rendered with
-the project's info before diffing (`diff_erb`, `compare.rb:97-104`), so the
+project print under `# Missing:` in red. Each present file is diffed against its template counterpart (`compare.rb:86-95`): `diff -sq` by default (output discarded, only the pass/fail marker is shown), and `diff --color=always` — plain `diff` when colorization is disabled (piped/non-tty output) — when a matcher is given and the diff itself is shown. `.erb` template files are rendered with
+the project's info before diffing (`diff_erb`, `compare.rb:98-105`), so the
 comparison is against what the template *would* generate.
 
-Markers and colors: `✓` green identical, `Δ` blue expected-but-changed, `✗` red different. The expected list is `EXPECTED_CHANGES` (`compare.rb:29-38`): README.md, version/dotfiles, anything under `lib/`, `bin/`, `.bin/`, `.git/`, `man/`, Gemfile,
+Markers and colors: `✓` green identical, `Δ` blue expected-but-changed, `✗` red different. The expected list is `EXPECTED_CHANGES` (`compare.rb:30-38`): README.md, version/dotfiles, anything under `lib/`, `bin/`, `.bin/`, `.git/`, `man/`, `.tasks/`, Gemfile,
 TODO.md, CREDITS.md, History.txt, the ignore files, `.dictionary`,
-`.lexicon`, and the rubocop/reek/cucumber configs.
+`.lexicon`, and the rubocop/reek/cucumber configs. Template custom tasks
+follow the same scheme: a modified one shows blue `Δ`, and a deleted
+one is rejected from `# Missing:` rather than warned about. A custom
+task with no template counterpart is invisible to compare by design —
+compare only iterates template files. See
+[[Custom Tasks|Custom-Tasks]].
 
 Optional matchers filter which project files are checked (regex against the
 project path).
