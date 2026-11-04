@@ -204,7 +204,7 @@ command path:
 ```
 
 Scenario titles describe the invocation. Use the literal form
-when short — `Scenario: list`, `Scenario: list --list`,
+when short — `Scenario: list`,
 `Scenario: list test`, `Scenario: help test` — and concise
 descriptive prose when the literal form is long or awkward:
 `Scenario: content with raw option` (for
