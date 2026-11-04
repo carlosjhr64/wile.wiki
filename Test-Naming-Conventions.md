@@ -36,9 +36,12 @@ scenarios, and 94 steps.
 the amended proposal by Carlos and Antigravity (2026-11-04),
 reviewed by Fluffy the same day. Only sections 2–6 of that
 proposal are adopted, as the *Feature content* subsection under
-Tier 3 below. Title disambiguation (the proposal's section 7) is
-deferred and stays an open note. No feature file, template, or
-step-definition change was needed for adoption.
+Tier 3 below. Title disambiguation (the proposal's section 7)
+was deferred at adoption and has since landed at wile `32ebd2d`
+(see Open notes, closed). No feature file, template, or
+step-definition change was needed for the content adoption
+itself; the title landing was a separate 9-file, title-only
+commit.
 
 ## Why
 
@@ -169,8 +172,16 @@ per-task Cucumber coverage debt.
 #### Inside a feature file
 
 Every `.feature` file begins, on line 1, with a single tag
-matching its basename, followed by `Feature: Testing <project>
-<task_or_aspect>`:
+matching its basename, followed by a disambiguated Feature
+title (landed at wile `32ebd2d`):
+
+- Tier 3A: `Feature: Testing <project> help option` /
+  `Feature: Testing <project> version option`
+- Tier 3B task: `Feature: Testing <project> <task> task`
+- Tier 3B aspect: `Feature: Testing <project> <aspect>` (for
+  example `Feature: Testing wile man page`)
+
+The tags are:
 
 - `features/help.feature` → `@help`
 - `features/version.feature` → `@version`
@@ -540,15 +551,15 @@ regression.
   `test_array_display_empty` exist. Receiver naming for a
   namespaced refinement target is unspecified; no such case exists
   in Wile today, where refinement targets are core classes.
-- Feature naming, open point: under the Feature line template
-  (`Testing <project> <task_or_aspect>`), `help.feature` and
-  `wile_help.feature` both carry "Testing wile help", despite
-  testing different things (the root flag vs the help task). The
-  filename and tag disambiguate them, and Cucumber does not
-  require unique Feature titles, so title disambiguation is
-  deferred, not adopted with the feature content standard:
-  Tier 3A would become "Testing `<project>` help option" /
-  "version option", a Tier 3B task "Testing `<project>` `<task>`
-  task", and an aspect "Testing `<project>` `<aspect>`" (for
-  example "Testing wile man page"). Altering titles would touch
-  all 7 feature files and the 2 template `.erb` files.
+- Feature naming, formerly open, now CLOSED at wile `32ebd2d`:
+  Feature titles are disambiguated. Formerly, `help.feature`
+  and `wile_help.feature` both carried "Testing wile help".
+  Now all 7 titles are unique and self-describing: Tier 3A
+  "Testing wile help option" and "Testing wile version option";
+  Tier 3B tasks "Testing wile content task", "Testing wile help
+  task", "Testing wile list task", and "Testing wile order
+  task"; and the aspect "Testing wile man page". The landing
+  was a single title-only commit touching all 7 feature files
+  and the 2 template `.erb` files, verified in a chat-only
+  review with no per-file reports, with Cucumber still at 14
+  scenarios and 94 steps passed.
