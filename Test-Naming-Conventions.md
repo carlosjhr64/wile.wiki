@@ -24,6 +24,14 @@ proposal. Its code harmonization has landed at wile `fc7ab3c`
 `test_readme_rocket_check`. The method section below now describes
 current code behaviour.
 
+**Feature naming adopted 2026-11-04** — written by Fluffy from
+the amended proposal by Carlos and Antigravity (2026-11-04),
+reviewed by Fluffy the same day. The expanded Tier 3 section below
+is adopted policy, not a proposal. Unlike method naming, it needs
+no code harmonization: the current tree already conforms, at wile
+`fc7ab3c` (version `0.3.261103`) with 7 feature files, 14
+scenarios, and 94 steps.
+
 ## Why
 
 `test/` used to be flat: every runner was `test/tc_*`, whether it was a
@@ -89,9 +97,117 @@ are executable scripts, not `*_test.rb` files.
 
 ### Tier 3: Feature and integration tests (`features/*.feature`)
 
-End-to-end command execution and user-facing CLI behaviour stays in
-`features/*.feature`, run via Cucumber through `test/tc_cucumber`.
-Nothing about feature tests changes under this convention.
+End-to-end command execution and user-facing CLI behaviour lives
+in `features/`, run via Cucumber through `test/tc_cucumber`.
+`.feature` files live flat directly in `features/`; the only
+subdirectories are `step_definitions/` and `support/`.
+
+#### Tier 3A: Template baseline features
+
+Universal CLI baseline checks shipped from
+`cache/features/<flag>.feature.erb` to scaffolded projects. These
+two names are a reserved vocabulary — domain tests must never use
+an unadorned `help.feature` or `version.feature`:
+
+- `features/help.feature` — root CLI options `--help`, `-h`, and
+  `-h --help`.
+- `features/version.feature` — root CLI options `--version` and
+  `-v`.
+
+Because these files are rendered from `.erb` templates, they are
+generated files, not verbatim twins. In Wile, rendering either
+template with `wile` reproduces the root file byte-for-byte, yet
+`wile compare` still shows ✗ for both; treat that ✗ as
+generated-file tracking, not drift.
+
+#### Tier 3B: Domain subcommand and aspect features
+
+Every feature test for a project-specific CLI subcommand, aspect,
+or workflow uses the project prefix:
+
+```
+features/<project>_<command_or_aspect>.feature
+```
+
+Task features verify a subcommand defined in
+`lib/<project>/tasks/<task>.rb`:
+
+- `lib/wile/tasks/content.rb` → `features/wile_content.feature`
+- `lib/wile/tasks/help.rb` → `features/wile_help.feature`
+- `lib/wile/tasks/list.rb` → `features/wile_list.feature`
+- `lib/wile/tasks/order.rb` → `features/wile_order.feature`
+
+Downstream, the same formula gives `lib/acme_gem/tasks/build.rb`
+→ `features/acme_gem_build.feature`. The prefix is what keeps
+domain tests apart from Tier 3A: `help.feature` tests the root
+flag (`wile --help`), while `wile_help.feature` tests the
+subcommand task (`wile help`).
+
+Aspect features test a non-task CLI behaviour under the same
+prefix. The one such feature today is
+`features/wile_man.feature`: bare `wile` renders the man page, and
+there is no `man` task file — `wile man` itself answers "No tasks
+matched". Workflow features, for an integrated workflow across
+multiple commands rather than a single task, are named by workflow
+concern, for example `features/wile_custom_tasks.feature` or
+`features/wile_release_workflow.feature` (neither exists yet).
+
+Scope, as with the other tiers: this convention defines what a
+feature file is called when authored. It does not claim every task
+has a feature — Wile has 27 tasks in `lib/wile/tasks/` and 5
+domain features today — and adopting it does not close the open
+per-task Cucumber coverage debt.
+
+#### Inside a feature file
+
+Every `.feature` file begins, on line 1, with a single tag
+matching its basename, followed by `Feature: Testing <project>
+<task_or_aspect>`:
+
+- `features/help.feature` → `@help`
+- `features/version.feature` → `@version`
+- `features/wile_content.feature` → `@wile_content`
+- `features/wile_help.feature` → `@wile_help`
+- `features/wile_list.feature` → `@wile_list`
+- `features/wile_man.feature` → `@wile_man`
+- `features/wile_order.feature` → `@wile_order`
+
+Tags are for targeted manual runs (`cucumber -t @wile_list`).
+The automated suite does not filter by tag: `test/tc_cucumber`
+and `wile test` run the entire feature set.
+
+Every feature defines the same Background, setting the CLI
+command path:
+
+```gherkin
+  Background:
+    * Given command "./bin/<project>"
+```
+
+Scenario titles describe the invocation. Use the literal form
+when short — `Scenario: list`, `Scenario: list --list`,
+`Scenario: list test`, `Scenario: help test` — and concise
+descriptive prose when the literal form is long or awkward:
+`Scenario: content with raw option` (for
+`content test/local/sample.rb -r`) and
+`Scenario: order on ordered file` (for
+`order test/tc_comments`). Template flag scenarios are
+`--help`, `-h`, `-h --help`, `--version`, and `-v`.
+
+Step definitions and support files follow the same template
+split:
+
+- `features/step_definitions/command_steps.rb` — universal CLI
+  steps (`Given command`, `Given option`, `When we run command`,
+  `Then exit status is`, `Then stdout/stderr ...`), tracked via
+  template parity from `cache/features/step_definitions/`.
+- `features/step_definitions/<project>_steps.rb` — project-specific
+  steps, only if custom steps beyond `command_steps.rb` are
+  needed; none exists in Wile today.
+- `features/support/env.rb` — requires `open3`, `json`, and
+  `digest`, and sets `RUBYLIB`, tracked via template parity from
+  `cache/features/support/`. Both shipped files are byte-identical
+  to their cache twins, and `wile compare` shows ✓ for both.
 
 ## Test method naming
 
@@ -338,3 +454,10 @@ regression.
   `test_array_display_empty` exist. Receiver naming for a
   namespaced refinement target is unspecified; no such case exists
   in Wile today, where refinement targets are core classes.
+- Feature naming, open point: under the Feature line template
+  (`Testing <project> <task_or_aspect>`), `help.feature` and
+  `wile_help.feature` both carry "Testing wile help", despite
+  testing different things (the root flag vs the help task). The
+  filename and tag disambiguate them, and Cucumber does not
+  require unique Feature titles, so this is left open:
+  disambiguating the titles would touch the template `.erb`.
