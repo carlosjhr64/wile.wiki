@@ -16,12 +16,13 @@ below). The pages describing current behaviour —
 the amended proposal by Carlos and Antigravity (2026-11-04),
 reviewed by Fluffy the same day. The method convention in the
 *Test method naming* section below is adopted policy, not a
-proposal. Its code harmonization has **not** yet landed (see
-*Harmonization* below): at wile `56fac29` (version `0.3.261103`),
-`test_helper.rb` still maps `?` to `_wut`, and
-`tc_readme_rocket_check` still uses the old method and class names.
-Do not read the method section as current code behaviour until that
-harmonization lands.
+proposal. Its code harmonization has landed at wile `fc7ab3c`
+(version `0.3.261103`, unchanged by that commit — see
+*Harmonization* below): `test_helper.rb` now maps `?` to
+`_predicate` with the operator mapping, and
+`tc_readme_rocket_check` now uses `TestReadmeRocketCheck` /
+`test_readme_rocket_check`. The method section below now describes
+current code behaviour.
 
 ## Why
 
@@ -109,11 +110,11 @@ name: `def test_<gate>`. So `test/tc_comments` defines
 `def test_comments`, `test/tc_rubocop` defines `def test_rubocop`,
 and so on for the 14 gates listed above.
 
-The sole Tier 1 outlier is `test/tc_readme_rocket_check`, which
-currently defines `def test_readme_rocket_test` in
-`class TestReadmeRocketTest`. Under this convention it normalizes to
-`def test_readme_rocket_check` in `class TestReadmeRocketCheck` —
-pending, see *Harmonization* below.
+The sole Tier 1 outlier was `test/tc_readme_rocket_check`, which
+defined `def test_readme_rocket_test` in
+`class TestReadmeRocketTest`. It normalized at wile `fc7ab3c` to
+`def test_readme_rocket_check` in `class TestReadmeRocketCheck`
+(see *Harmonization* below), so there is no Tier 1 outlier left.
 
 For a multi-facet gate, each method identifies the facet and ends
 with the gate name: `def test_<facet_or_target>_<gate>`. The only
@@ -214,7 +215,8 @@ it today. Adopting this naming does not make `Coverage` a gate,
 and it does not enforce per-lib coverage on Wile itself.
 
 To keep its warnings accurate under this convention, `Coverage`
-will be enhanced (pending, see *Harmonization* below) in two ways.
+was enhanced at wile `fc7ab3c` (see *Harmonization* below) in two
+ways.
 First, `RENAME` gains the operator mapping, with operator
 substitutions before the general punctuation rules and `[]=` before
 `[]`, so `==` and `[]=` are not mangled by the generic `=` rule:
@@ -233,10 +235,15 @@ RENAME = lambda do |method|
 end
 ```
 
-Second, `Coverage#test_method` will accept the canonical name, any
+Second, `Coverage#test_method` accepts the canonical name, any
 scenario-prefixed variant of it (so splitting a method into
 `test_find_exact`, `test_find_prefix`, and so on satisfies the
 audit for `find`), and the legacy `_wut` form for a `?` method.
+As landed, this is implemented with two new helpers:
+`covered?` (canonical check, then the `_wut` legacy check for a
+`?` method) and `test_exists?` (exact match, then a
+scenario-prefixed match), with the `:reek:ManualDispatch` comment
+carried to `test_exists?`.
 
 ## Tooling
 
@@ -285,27 +292,31 @@ listed by `wile tc`.
 
 ## Harmonization
 
-The test method naming above is adopted, but its code changes are
-pending at wile `56fac29` and will land as a single atomic commit,
-to avoid a window where the template and Wile's own suite disagree
-and `wile compare` goes red:
+Landed at wile `fc7ab3c` (version `0.3.261103`, unchanged), as a
+single atomic commit, so the template and Wile's own suite never
+disagreed and `wile compare` stayed green on the changed files:
 
-1. Update `TestModule::Coverage` (`RENAME` and the scenario lookup
-   in `test_method`) simultaneously in `test/test_helper.rb` and
-   `cache/test/test_helper.rb` — the two files are identical today.
-2. Rename `test_readme_rocket_test` to `test_readme_rocket_check`
+1. Updated `TestModule::Coverage` (`RENAME`, plus the new
+   `covered?`/`test_exists?` scenario and legacy lookup in
+   `test_method`) simultaneously in `test/test_helper.rb` and
+   `cache/test/test_helper.rb` — the two files remain identical.
+2. Renamed `test_readme_rocket_test` to `test_readme_rocket_check`
    (and `TestReadmeRocketTest` to `TestReadmeRocketCheck`)
    simultaneously in `test/tc_readme_rocket_check` and
    `cache/test/tc_readme_rocket_check`.
-3. Run `./bin/wile compare` and `./bin/wile test` as the parity and
-   suite check.
+3. Verified in a chat-only review at `fc7ab3c` (no per-file
+   reports): the diff against the report, byte parity of both twin
+   pairs, the `Coverage` behaviour with a probe (scenario-split,
+   canonical `_predicate`, legacy `_wut`, and operator names all
+   accepted; only a genuinely uncovered method flagged), the
+   targeted tests (`tc_readme_rocket_check`,
+   `tc_ut_tasks`, `tc_ut_refinement`), RuboCop and Reek on the
+   changed files, and `wile compare` (changed twins ✓).
 
-Until that commit lands, the two pending spots above are the only
-places where Wile's code does not follow the method convention:
-every other Tier 1 method name, and every `tc_ut_tasks` and
-`tc_ut_refinement` method name, already follows it. This section
-comes out (or is replaced with a landed note, as *Migration* was)
-when the harmonization lands.
+Wile's code now follows the method convention in full. The one
+`wile compare` ✗, `features/version.feature`, was already ✗ at
+`56fac29` and is unchanged by this commit, not a harmonization
+regression.
 
 ## Open notes
 
