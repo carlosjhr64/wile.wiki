@@ -8,7 +8,7 @@ current behaviour except where a row is marked *Today* or *Adopted*.
 allow-list entries; the proposed `--verbose` and `--dry-run` spellings
 were superseded (see *Adopted at ff6dbf1*); the proposed `-o` short
 for `--output` was rejected; the `WORD` pattern became `/^[\w-]+$/`;
-and the option descriptions were generalized across `bin/wile`, README, and `man/`. **Re-verified 2026-11-02 at wile `12b4e86` (version `0.3.261102`):** `bin/wile`'s HELP block is unchanged since `ff6dbf1`, every task's `Set` still yields the same eight live flags and eight Reserved flags as tabulated below, and the `review --check` / `--batch` / `--only` refactor, `--silent`, and `--color` remain open as recorded in *Decisions at ff6dbf1*. The rest of the proposal — notably the `check`
+and the option descriptions were generalized across `bin/wile`, README, and `man/`. **Re-verified 2026-11-02 at wile `12b4e86` (version `0.3.261102`):** `bin/wile`'s HELP block is unchanged since `ff6dbf1`, every task's `Set` still yields the same eight live flags and eight Reserved flags as tabulated below, and the `review --check` / `--batch` / `--only` refactor, `--silent`, and `--color` remain open as recorded in *Decisions at ff6dbf1*. **Landed in part 2026-11-04 at wile `175da55` (version `0.3.261104`):** `--only=CSV` entered `bin/wile`'s HELP block (see *The HELP block, as landed at 175da55*), and `wile review` moved from `--check=CSV` to `--only=CSV` — so the `--only` half of decision 2 is landed and `--check` is now strictly boolean everywhere, but the `--batch` half is not: there is still no `--batch` flag, and review's auto mode still rides on `--only` (see *The `check` correction* and [[wile review|wile-review]]). The rest of the proposal — notably the remaining `--batch` half of the `check`
 refactor, `--silent`, and `--color` — remains as written below, with
 the ff6dbf1 decisions recorded in *Decisions at ff6dbf1*.
 Anchored originally to wile `2fe7379` (the commit that unified the
@@ -83,8 +83,8 @@ already means something else — inside Wile, outside Wile, or both.
 
 ### Today's dictionary
 
-At `ff6dbf1`, `bin/wile`, in order, with the descriptions as written
-there (superseding the `2fe7379` block below in the original proposal):
+At `175da55`, `bin/wile`, in order, with the descriptions as written
+there (the `ff6dbf1` block below, plus `--only` and `CSV`):
 
 ```
 -h --help	Show help summary
@@ -98,6 +98,7 @@ there (superseding the `2fe7379` block below in the original proposal):
 --format=WORD	Output format
 -l --list	List items
 --name=WORD	Filter or match by name
+--only=CSV	Select only specified items
 --output=FILE	Write output to file
 -q --quiet	Suppress non-essential output
 -r --raw	Raw / unformatted output
@@ -107,6 +108,7 @@ there (superseding the `2fe7379` block below in the original proposal):
 -y --yes	Assume yes to confirmation prompts
 Types:
   WORD /^[\w-]+$/
+  CSV /^[\w-]+(,[\w-]+)*$/
   FILE /^(\/?[\w.][\w.-]*)+\/?$/
 ```
 
@@ -116,16 +118,17 @@ Help and version come first, out of alphabetical order, because
 name. That ordering is a rule to keep: a new flag slots in alphabetically
 by its long name, and help/version never move.
 
-Only eight long names are actually accepted by any task today
+Only nine long names are actually accepted by any task today
 (verified by reading every task's `*_USAGE` `Set`):
 
 | Long name | Accepted by | Wile meaning today |
 | --- | --- | --- |
-| `check` | `dictionary`, `lexicon`, `review` | See the `check` note below — not one meaning |
+| `check` | `dictionary`, `lexicon` | Boolean check-only (see the `check` note below) |
 | `dump` | `content` | Dump the AST (`content --dump`) |
 | `force` | `build`, `install`, `update`, `cp` | Bypass the clean-git gate / overwrite |
 | `list` | `list`, `nvim` | Print the list instead of doing the thing |
 | `name` | `smell` | Filter by list name (`--name=undefined`) |
+| `only` | `review` | Select only specified items (`--only=CSV`, see below) |
 | `raw` | `content` | Simple, unformatted output |
 | `strict` | `review` | Strict checks mode |
 | `trace` | `cp` | Trace the cache copy (`Cache.new(trace:)`) |
@@ -243,7 +246,8 @@ recording because a future author might try to shorten them:
    dictionary, not a local convenience. This is the same discipline
    as the Colors vocabulary (one meaning per color) and the Sysexits
    vocabulary (one code per cause), applied to names. The `check`
-   split below is the live violation to fix, not a precedent to copy.
+   split below was the live violation; since `175da55` it is fixed
+   for `check` itself, and is not a precedent to copy.
 3. **Short letters are scarce; spend them only on frequent flags.**
    Wile has 26 letters and a growing task list. A flag used by one
    task, rarely, does not earn a short — it earns a long name and a
@@ -259,7 +263,7 @@ recording because a future author might try to shorten them:
    different short or, preferably, no short at all.
 5. **Valued flags take `=`, and their type is part of the definition.**
    In Wile, valued long flags are written `--name=WORD`,
-   `--config=FILE`, `--format=WORD`, `--output=FILE` — with `=`, never
+   `--config=FILE`, `--format=WORD`, `--output=FILE`, `--only=CSV` — with `=`, never
    with a space. This is `help_parser`'s syntax (`parsea.rb`: a long
    argument containing `=` splits into key and value; without `=`
    it is boolean `true` and the next word is a positional argument).
@@ -268,20 +272,24 @@ recording because a future author might try to shorten them:
    GNU tools accept both `--opt value` and `--opt=value`; Wile
    accepts only the second, and that divergence must be documented
    in task help, not discovered by trial. The `Types:` block
-   (`WORD`, `FILE`) is part of each valued flag's definition, not
+   (`WORD`, `CSV`, `FILE`) is part of each valued flag's definition, not
    decoration: `--name` takes a `WORD`, `--output` takes a `FILE`,
+   `--only` takes a `CSV`,
    and a value that fails its pattern is a usage error. At
    `ff6dbf1`, `WORD` is `/^[\w-]+$/`, so kebab-case values
    (`--format=json-pretty`, `--name=foo-bar`) parse; before that
-   it was `/^\w+$/` and they did not. And valued flags are
+   it was `/^\w+$/` and they did not. At `175da55`, `CSV` is
+   `/^[\w-]+(,[\w-]+)*$/`. And valued flags are
    long-only by parser necessity, not just by choice: in
    `help_parser`, short options never consume a following
    argument (see the `-o` row in the collision table), so a
    short-valued flag cannot be spelled in Wile at all.
 6. **Boolean flags are boolean; valued flags are valued; do not mix.**
-   A flag is one or the other, in every task that accepts it. The
-   one exception today is `check` (below), and it is an exception to
-   be resolved, not a pattern to extend. In particular, a boolean
+   A flag is one or the other, in every task that accepts it. Since
+   `175da55` there is no exception left: `check` is boolean
+   everywhere (see below), and the valued selection that `review`
+   used to take through `check` now has its own valued flag,
+   `--only`. In particular, a boolean
    flag never gains an optional `=value` in one task while staying
    boolean in another.
 7. **The HELP block is the global allow-list; the task `Set` is
@@ -308,18 +316,18 @@ recording because a future author might try to shorten them:
 
 ### Keep, as live
 
-These eight are already in use and already right, with one correction
-noted under `check`:
+These nine are already in use and already right, with the `check`
+correction now landed in part (see below):
 
 - `-h --help` — Show help summary. Global, via `help_parser`. Never
   reused.
 - `-v --version` — Show version number. Global, via `help_parser`.
   Never reused for verbose.
-- `-c --check` — Run in check-only mode, *with the correction in the next
-  section*. Used by `dictionary` and `lexicon` as pure check-only
-  (report the diff, exit 1 on mismatch, never prompt) and by `review`
-  as something else (see below). The generalized description landed
-  at `ff6dbf1`; the `review` split is still pending (see below).
+- `-c --check` — Run in check-only mode. Used by `dictionary` and
+  `lexicon` as pure check-only (report the diff, exit 1 on mismatch,
+  never prompt). Since `175da55` it is no longer used by `review`
+  at all — that was the `check` correction (see below), landed in
+  part. The generalized description landed at `ff6dbf1`.
 - `-d --dump` — Dump internal structure or data. `content` only.
   Wile-specific short, kept because `content --dump` is established
   and because `-d` for debug/dry-run is not a Wile meaning.
@@ -333,6 +341,19 @@ noted under `check`:
   (`--name=list-name`, filtering the undefined/unused/independent/
   isolate/shared/reused lists). Long-only, because `-n` is dry-run,
   line-number, and no-clobber elsewhere (see the table).
+- `--only=CSV` — Select only specified items. `review` only, since
+  `175da55` (`wile review --only=content,rubocop`). Long-only, like
+  every valued flag in Wile (a short cannot take a value in
+  `help_parser`). Its type is `CSV /^[\w-]+(,[\w-]+)*$/`, parsed by
+  `HelpParser.csv(:only)` into an Array of strings (or `nil` when
+  omitted); a value with spaces, like `--only="reek, rubocop"`,
+  fails that pattern and exits 64, the strip in the csv macro does
+  not rescue it. In `review` it selects a subset of
+  `AVAILABLE_CHECKS` (`content`, `order`, `reek`, `rubocop`),
+  validated with "Unknown checks:" otherwise — and it still
+  switches review to auto mode (see [[wile review|wile-review]]);
+  a separate `--batch` for non-interactive execution has not
+  landed yet.
 - `-r --raw` — Raw / unformatted output. `content` only. A Wile
   coinage, kept but contained: "raw" here means *simple* output (the
   task's own wording is "simple output"), not byte-raw output, and
@@ -502,33 +523,32 @@ So that the Reserved pool is not read as "everything common goes in":
 
 ### The `check` correction
 
-`check` is the one live flag whose dictionary meaning does not match
-its uses, and it should be fixed as part of adopting this page:
+`check` was the one live flag whose dictionary meaning did not match
+its uses. That split is now landed in part, at wile `175da55`:
 
 - `dictionary` / `lexicon`: `--check` is boolean check-only. Report
   the diff, exit 1 on mismatch, never prompt. The dictionary
   description ("Check-only mode") describes this use exactly.
-- `review`: `--check` is polymorphic. Bare `--check` sets auto mode
-  (`@auto = true`, the review runs without the interactive prompt
-  loop); `--check=CSV` additionally restricts the checks to a
-  subset (`content,order,reek,rubocop`, validated against that
-  list, "Unknown checks:" otherwise). That is not check-only mode
-  in the dictionary/lexicon sense — the review still *runs* the
-  checks, it just runs them non-interactively — and it is the
-  only valued-or-boolean flag in Wile, against principle 6.
-
-Two fixes are on the table, and the ff6dbf1 decision chooses the
-direction without landing it yet (see *Decisions at ff6dbf1*):
-`-c --check` remains strictly boolean check-only across all tasks
-("Run in check-only mode"), and `wile review` — not broken
-functionally today, but semantically using the wrong flag — will
-be refactored later to use `--batch` for non-interactive
-execution and `--only=WORD` for selecting linters, leaving
-`--check` boolean everywhere. What is not acceptable, until that
-refactor lands, is pretending the split has happened: the
-dictionary description is now generalized, but `review --check`
-still means something else, and that one-flag-two-meanings gap
-remains the live violation principle 2 exists to prevent.
+- `review`, before `175da55`: `--check` was polymorphic. Bare
+  `--check` set auto mode (`@auto = true`, the review runs without
+  the interactive prompt loop); `--check=CSV` additionally
+  restricted the checks to a subset (`content,order,reek,rubocop`,
+  validated against that list, "Unknown checks:" otherwise). That
+  was not check-only mode in the dictionary/lexicon sense — the
+  review still *ran* the checks, it just ran them
+  non-interactively — and it was the only valued-or-boolean flag
+  in Wile, against principle 6.
+- `review`, since `175da55`: `--check` is gone from review's `Set`
+  (`Set['strict', 'only']`), so `wile review --check` is a
+  `UsageError`, exit 64. Selection moved to its own valued flag,
+  `--only=CSV` (see *Keep, as live*), and `--check` is now
+  strictly boolean check-only across all tasks, as decision 2
+  required. What has *not* landed is the other half of that
+  decision: `--batch` for non-interactive execution. Review's
+  auto mode still rides on `--only` — `--only` both selects the
+  checks and sets `@auto = true` — so the `--batch` half of the
+  refactor remains open, and must not be described as landed
+  until a `--batch` flag actually exists.
 
 ## The HELP block, as adopted at ff6dbf1
 
@@ -589,6 +609,48 @@ Notes on the block as adopted:
   hand). A HELP-block change that lands in only one of those
   places is an incomplete adoption, by the same standard as the
   man-page round.
+
+## The HELP block, as landed at 175da55
+
+`bin/wile`'s Options block at `175da55` (version `0.3.261104`) is
+the `ff6dbf1` block above, plus two lines: `--only=CSV` between
+`--name` and `--output` (alphabetical by long name, as the ordering
+rule requires), and `CSV` in `Types:` between `WORD` and `FILE`:
+
+```
+Options:
+  -h --help	Show help summary
+  -v --version	Show version number
+  -a --all	Apply to all targets
+  -c --check	Run in check-only mode
+  --config=FILE	Configuration file path
+  --detailed	Display detailed output
+  -d --dump	Dump internal structure or data
+  -f --force	Force execution without safety checks
+  --format=WORD	Output format
+  -l --list	List items
+  --name=WORD	Filter or match by name
+  --only=CSV	Select only specified items
+  --output=FILE	Write output to file
+  -q --quiet	Suppress non-essential output
+  -r --raw	Raw / unformatted output
+  --simulate	Simulate execution without making changes
+  -s --strict	Enable strict mode
+  -t --trace	Trace execution
+  -y --yes	Assume yes to confirmation prompts
+Types:
+  WORD /^[\w-]+$/
+  CSV /^[\w-]+(,[\w-]+)*$/
+  FILE /^(\/?[\w.][\w.-]*)+\/?$/
+```
+
+That makes five valued flags (`config`, `format`, `name`, `only`,
+`output`), all long-only, and nine live flags in total (see
+*Today's dictionary*). The landing was likewise synchronized:
+`bin/wile`, `man/wile.md`, `man/wile.1`, README's console block,
+and the `.lexicon` (`only`, `csv`, `AVAILABLE_CHECKS`, and the
+`responce` → `response` correction) all moved in the same pull,
+`80fce5b..175da55`.
 
 ## Keeping an eye on options
 
@@ -661,8 +723,14 @@ decisions, so the page no longer asks what has been answered:
    functionally today, but is semantically using the wrong
    flag; it will be refactored later to use `--batch` for
    non-interactive execution and `--only=WORD` for selecting
-   linters. Until that refactor lands, the `check` gap in
-   *The `check` correction* above remains live.
+   linters. **Partially landed 2026-11-04 at wile `175da55`:**
+   the selection half landed as `--only=CSV` (not `WORD` —
+   the type is the comma-separated pattern, parsed by
+   `HelpParser.csv(:only)`), review's `Set` is now
+   `['strict', 'only']`, and `review --check` is a `UsageError`;
+   the `--batch` half has not landed, and review's auto mode
+   still rides on `--only`. Until `--batch` lands, the
+   remaining gap in *The `check` correction* above stays open.
 3. **`--silent` with `--quiet`: deferred.** Avoids premature
    plumbing in `help_parser` before any task adopts `--quiet`.
 4. **Promote `-n` for simulation? Decided: no.** Keep
@@ -677,22 +745,25 @@ decisions, so the page no longer asks what has been answered:
    global color switching lands, it will be added to `bin/wile`
    as long-only, with semantics governed by [[Colors]].
 
-Still open after ff6dbf1: the `review` `--batch` / `--only`
-refactor itself (decision 2, not yet implemented); the
+Still open after ff6dbf1: the `review` `--batch` half of the
+refactor (decision 2, `--only` landed at `175da55`, `--batch`
+not yet implemented); the
 `--silent` decision when the first task adopts `--quiet`
 (decision 3); and the actual landing of `--color` /
 `--no-color` (decision 6).
 
 ## Sources and anchors
 
-- Wile at `2fe7379` (original proposal anchor) and at
-  `ff6dbf1` (adoption anchor): `bin/wile` (HELP block), every
+- Wile at `2fe7379` (original proposal anchor), at
+  `ff6dbf1` (adoption anchor), and at `175da55` (`--only`
+  anchor): `bin/wile` (HELP block), every
   task's `*_USAGE` `Set` in `lib/wile/tasks/`,
   `lib/wile/usage.rb` (the `Set` allow-list check), and
   `help_parser` 9.0.240926 (`parsea.rb` for bundling, `=`
   values, and `--` handling; `constants.rb` for `VSN`/`HLP`
   and the `\w+` spec rule; `options.rb:39` for the
-  `$VERBOSE` coupling).
+  `$VERBOSE` coupling; `macros.rb:28` for `csv`, split on
+  `,` with `:strip`).
 - POSIX.1-2024, Utility Conventions, sections 12.1–12.2 (short-option
   mechanics, bundling, `--`).
 - GNU Coding Standards, Standards for Command Line Interfaces and
