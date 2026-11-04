@@ -12,6 +12,17 @@ below). The pages describing current behaviour —
 [[Project Tests|Project-Tests]], [[wile tc|wile-tc]], and
 [[Template Files|Template-Files]] — are updated to the new mapping.
 
+**Test method naming adopted 2026-11-04** — written by Fluffy from
+the amended proposal by Carlos and Antigravity (2026-11-04),
+reviewed by Fluffy the same day. The method convention in the
+*Test method naming* section below is adopted policy, not a
+proposal. Its code harmonization has **not** yet landed (see
+*Harmonization* below): at wile `56fac29` (version `0.3.261103`),
+`test_helper.rb` still maps `?` to `_wut`, and
+`tc_readme_rocket_check` still uses the old method and class names.
+Do not read the method section as current code behaviour until that
+harmonization lands.
+
 ## Why
 
 `test/` used to be flat: every runner was `test/tc_*`, whether it was a
@@ -81,6 +92,152 @@ End-to-end command execution and user-facing CLI behaviour stays in
 `features/*.feature`, run via Cucumber through `test/tc_cucumber`.
 Nothing about feature tests changes under this convention.
 
+## Test method naming
+
+File naming says what a test file is called. This section says what
+the methods inside a `Test::Unit::TestCase` class are called. The
+payoff is in runner output: `wile test` runs with
+`--verbose=important-only` and reports the failing method, so
+`TestUtTasks#test_find_exact` should identify the component, the
+method, and the scenario without opening the file. Every test method
+is `snake_case` and starts with `def test_`.
+
+### Tier 1 methods
+
+For a single-purpose gate, the method name strictly matches the gate
+name: `def test_<gate>`. So `test/tc_comments` defines
+`def test_comments`, `test/tc_rubocop` defines `def test_rubocop`,
+and so on for the 14 gates listed above.
+
+The sole Tier 1 outlier is `test/tc_readme_rocket_check`, which
+currently defines `def test_readme_rocket_test` in
+`class TestReadmeRocketTest`. Under this convention it normalizes to
+`def test_readme_rocket_check` in `class TestReadmeRocketCheck` —
+pending, see *Harmonization* below.
+
+For a multi-facet gate, each method identifies the facet and ends
+with the gate name: `def test_<facet_or_target>_<gate>`. The only
+such gate today is `test/tc_version`, with `test_lib_version`,
+`test_bin_version`, `test_gemspec_version`, and
+`test_readme_version`.
+
+### Tier 2 methods
+
+For an instance method under test, the structure is:
+
+```ruby
+def test_<method>_<scenario>[_<outcome>]
+```
+
+`<method>` is the snake_case method under test, `<scenario>` is the
+input, state, or condition, and `[<outcome>]` is the expected
+behaviour when it is not evident from the scenario. From
+`test/tc_ut_tasks` (testing `Tasks#find`): `test_find_exact`,
+`test_find_prefix`, `test_find_suffix`, `test_find_substring`,
+`test_find_ambiguous_returns_nil`,
+`test_find_ambiguous_prefix_falls_back_to_suffix`,
+`test_find_short_or_empty_returns_nil`, and
+`test_find_unmatched_returns_nil`. A method needing only a single
+comprehensive test, with no sub-scenarios, is just
+`def test_<method>`.
+
+For a class or singleton method, prefix with `class_`:
+
+```ruby
+def test_class_<method>_<scenario>
+```
+
+Examples: `CommandVersion.[]` → `def test_class_brackets`,
+`Wile::Test.test!` → `def test_class_test_bang`.
+
+For a refinement or multi-receiver test, prefix with the receiver
+class name, downcased:
+
+```ruby
+def test_<receiver>_<method>[_<scenario>]
+```
+
+From `test/tc_ut_refinement`: `test_array_unique`,
+`test_array_display`, `test_array_display_empty`,
+`test_enumerable_first_truthy_value`,
+`test_enumerable_first_truthy_none`, `test_file_match_bang`,
+`test_file_sub_bang`, `test_kernel_system2`, `test_object_as`,
+`test_string_camel_case`, `test_string_snake_case`, and
+`test_string_namex_operators`.
+
+When the test's sole purpose is verifying an exception, the form is
+`def test_<method>_raises_<exception_or_condition>`, for example
+`test_find_raises_argument_error`. A test that asserts an exception
+as part of a broader edge-case scenario, such as
+`test_file_match_bang`, remains valid and does not need renaming.
+
+### Punctuation and operators
+
+Ruby method names can contain characters that cannot appear in a
+test method identifier. The mapping is deterministic — one form per
+punctuation, not a choice of synonyms:
+
+- `!` → `_bang`: `sub!` → `test_sub_bang`,
+  `match!` → `test_file_match_bang`.
+- `=` → `_set`: `title=` → `test_title_set`, or with a scenario,
+  `test_title_set_updates_instance`.
+- `?` → `_predicate`, parallel to `_bang` and `_set`: `clean?` →
+  `test_class_clean_predicate`, and scenarios append after
+  `_predicate`, as in `test_installed_predicate_returns_false`.
+  `_wut` is retained solely as an internal legacy check inside
+  `Coverage` (below), not for authoring new tests. There is no
+  outcome-only predicate form: `test_clean_returns_true` is not a
+  spelling of `clean?` under this convention.
+- Operators, mapped to their standard Ruby technical names:
+  `[]` → `brackets`, `[]=` → `brackets_set`, `<<` → `shovel`,
+  `<=>` → `spaceship`, `==` → `equals`. So an instance `[]` is
+  `test_brackets` and a class `[]` is `test_class_brackets`. The
+  class prefix comes first, then the punctuation mapping.
+
+### Style
+
+Method definitions respect the 80-character line limit, which is
+already enforced project-wide by `tc_rubocop` — this is not a new
+check. Names use clear domain terminology rather than cryptic
+shorthand, and each method evaluates a single coherent concept or
+scenario, so a failure isolates one scenario. A scenario test may
+still assert several inputs for that one scenario, as
+`test_find_exact` does.
+
+### Advisory tooling alignment
+
+`test/test_helper.rb` provides `TestModule::Coverage`, an advisory
+helper that prints non-failing yellow warnings for methods lacking
+a test. It is primarily for downstream projects scaffolding from
+the template; neither `tc_ut_tasks` nor `tc_ut_refinement` invokes
+it today. Adopting this naming does not make `Coverage` a gate,
+and it does not enforce per-lib coverage on Wile itself.
+
+To keep its warnings accurate under this convention, `Coverage`
+will be enhanced (pending, see *Harmonization* below) in two ways.
+First, `RENAME` gains the operator mapping, with operator
+substitutions before the general punctuation rules and `[]=` before
+`[]`, so `==` and `[]=` are not mangled by the generic `=` rule:
+
+```ruby
+RENAME = lambda do |method|
+  "test_#{method}"
+    .sub(/\[\]=$/, 'brackets_set')
+    .sub(/\[\]$/, 'brackets')
+    .sub(/<<$/, 'shovel')
+    .sub(/<=>$/, 'spaceship')
+    .sub(/==$/, 'equals')
+    .sub(/=$/, '_set')
+    .sub(/!$/, '_bang')
+    .sub(/\?$/, '_predicate')
+end
+```
+
+Second, `Coverage#test_method` will accept the canonical name, any
+scenario-prefixed variant of it (so splitting a method into
+`test_find_exact`, `test_find_prefix`, and so on satisfies the
+audit for `find`), and the legacy `_wut` form for a `?` method.
+
 ## Tooling
 
 - **Runner ([[wile test|wile-test]]):** no change needed.
@@ -126,6 +283,30 @@ and the `tc_lib_tests` expectation disagree:
 Wile's own `test/` now follows the new names: `test/tc_ut_tasks`,
 listed by `wile tc`.
 
+## Harmonization
+
+The test method naming above is adopted, but its code changes are
+pending at wile `56fac29` and will land as a single atomic commit,
+to avoid a window where the template and Wile's own suite disagree
+and `wile compare` goes red:
+
+1. Update `TestModule::Coverage` (`RENAME` and the scenario lookup
+   in `test_method`) simultaneously in `test/test_helper.rb` and
+   `cache/test/test_helper.rb` — the two files are identical today.
+2. Rename `test_readme_rocket_test` to `test_readme_rocket_check`
+   (and `TestReadmeRocketTest` to `TestReadmeRocketCheck`)
+   simultaneously in `test/tc_readme_rocket_check` and
+   `cache/test/tc_readme_rocket_check`.
+3. Run `./bin/wile compare` and `./bin/wile test` as the parity and
+   suite check.
+
+Until that commit lands, the two pending spots above are the only
+places where Wile's code does not follow the method convention:
+every other Tier 1 method name, and every `tc_ut_tasks` and
+`tc_ut_refinement` method name, already follows it. This section
+comes out (or is replaced with a landed note, as *Migration* was)
+when the harmonization lands.
+
 ## Open notes
 
 - The underscore joining is still ambiguous in the same way the old
@@ -136,3 +317,13 @@ listed by `wile tc`.
   checkouts. A downstream project that already satisfied the old
   `tc_lib_tests` with a `tc_*` name will need to rename that test
   when it syncs the updated template.
+- Method naming, open points: `+` and other operators not listed
+  in the operator mapping have no mapping yet; one is to be defined
+  when such a method is first tested, not improvised per test. The
+  scenario-prefix rule in `Coverage` can mask a distinct method in
+  principle (a `test_display_empty` alone would also satisfy
+  `display`); this is acceptable because `Coverage` is advisory
+  only, and today both `test_array_display` and
+  `test_array_display_empty` exist. Receiver naming for a
+  namespaced refinement target is unspecified; no such case exists
+  in Wile today, where refinement targets are core classes.
