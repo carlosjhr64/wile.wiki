@@ -32,6 +32,14 @@ no code harmonization: the current tree already conforms, at wile
 `fc7ab3c` (version `0.3.261103`) with 7 feature files, 14
 scenarios, and 94 steps.
 
+**Feature content adopted 2026-11-04** — written by Fluffy from
+the amended proposal by Carlos and Antigravity (2026-11-04),
+reviewed by Fluffy the same day. Only sections 2–6 of that
+proposal are adopted, as the *Feature content* subsection under
+Tier 3 below. Title disambiguation (the proposal's section 7) is
+deferred and stays an open note. No feature file, template, or
+step-definition change was needed for adoption.
+
 ## Why
 
 `test/` used to be flat: every runner was `test/tc_*`, whether it was a
@@ -208,6 +216,84 @@ split:
   `digest`, and sets `RUBYLIB`, tracked via template parity from
   `cache/features/support/`. Both shipped files are byte-identical
   to their cache twins, and `wile compare` shows ✓ for both.
+
+#### Feature content: layout, lifecycle, and assertions
+
+Naming says what a feature file is called; this subsection says
+what goes inside it. It describes current behaviour at wile
+`fc7ab3c`: all 7 files, all 14 scenarios, all 87 step lines
+follow it, so adopting it required no file, template, or code
+change.
+
+Layout: tag on line 1 and `Feature:` on line 2, with no blank
+line between them; Background and Scenario headers at 2 spaces;
+steps at 4 spaces. Exactly one blank line separates `Feature:`
+from Background, Background from the first Scenario, and one
+Scenario block from the next, and there is no trailing
+whitespace anywhere. A `#` comment for a subtle case goes
+directly above its Scenario at 2-space indent, with the blank
+line before the comment — that is how the `-h --help` comment in
+`help.feature` is placed, and it is the one comment in the tree.
+
+Lifecycle: every scenario runs the same four phases, in this
+order, and the guards come before any payload assertion, so a
+crash reports as a status or stderr failure rather than a
+confusing stdout mismatch:
+
+```gherkin
+  Scenario: <title>
+    * Given option "<options>"       # 1. Input setup
+    * When we run command            # 2. Execution, via Open3
+    * Then exit status is "<status>" # 3. Status guard, fail-fast
+    * Then stderr is ""              #    Stderr guard
+    * Then stdout includes "..."     # 4. Payload assertion
+```
+
+The Given step is omitted only for the bare default invocation,
+as in `wile_man.feature`. The stderr guard is `stderr is ""`
+for clean runs, or `stderr includes` for expected stderr content
+written by design, such as the `# Start:` and `# End:` progress
+markers in `wile order`. Today every scenario in the tree
+asserts exit status `"0"`; this standard governs the structure
+of scenarios when authored, and does not require adding failure
+scenarios, nor close the negative-testing coverage debt.
+
+Step syntax: every step uses the `* Keyword` form
+(`* Given option`, `* When we run command`,
+`* Then exit status is`). This is an authoring standard, not a
+tooling enforcement: the regexes in `command_steps.rb` make the
+keyword optional, so a plain `Given` line would still execute.
+
+Assertions, in `command_steps.rb`, in descending order of
+precision:
+
+- Exact output — `stdout is '<string>'` (whole-output equality)
+  and `stdout is "<inspect>"` (equality against
+  `@stdout.inspect`). The most precise, and the most brittle
+  against formatting or whitespace tweaks; unused in Wile today,
+  reserved for strict minimal-output commands.
+- Header banner — `header is "## <title> ##"`, which checks the
+  first line of stdout exactly. Preferred for help and manpage
+  banners without coupling the test to the body.
+- Anchored regex — `stdout matches /.../`, for formatted rows,
+  dynamic version strings (`/\A\d+\.\d+\.\d+\z/`), and anchored
+  section headers (`/^# wile/`).
+- Substring — `stdout includes "..."`, a literal check, so it is
+  safe for characters that would otherwise be regex
+  metacharacters. The standard choice for static text presence.
+- Exclusion — `stdout does not match /.../` and
+  `stdout does not include "..."`, for filtering behaviour, as
+  in `wile list test` excluding `help`.
+
+The step library also provides, currently unused in Wile's
+features: stderr `matches` and `does not match`/`include`,
+JSON assertions on parsed stdout (`<key> => <value>`,
+`<key> maps to true`/`nil`, `<key> is [<items>]`), and
+`digest is` (MD5 of stdout plus a newline, for pinning whole
+output).
+
+Scenario titles follow the naming rule in *Inside a feature
+file* above and are not restated here.
 
 ## Test method naming
 
@@ -459,5 +545,10 @@ regression.
   `wile_help.feature` both carry "Testing wile help", despite
   testing different things (the root flag vs the help task). The
   filename and tag disambiguate them, and Cucumber does not
-  require unique Feature titles, so this is left open:
-  disambiguating the titles would touch the template `.erb`.
+  require unique Feature titles, so title disambiguation is
+  deferred, not adopted with the feature content standard:
+  Tier 3A would become "Testing `<project>` help option" /
+  "version option", a Tier 3B task "Testing `<project>` `<task>`
+  task", and an aspect "Testing `<project>` `<aspect>`" (for
+  example "Testing wile man page"). Altering titles would touch
+  all 7 feature files and the 2 template `.erb` files.
