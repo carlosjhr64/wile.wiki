@@ -159,7 +159,7 @@ decides what gets picked up; the standing labels say where an item stands:
   See [[wile compare|wile-compare]].
   Closure: `a2f579e` escapes the filename with `pfile.sw` in `Tasks#diff_erb`. Verified in Fluffy's pull review of `175da55..559164d` (suite green in a sandbox copy). `cmp` and `out` in the same popen string remain unescaped, but both come from internal code, not user input.
 - **Shellwords review — validate the input before running, not
-  escape-and-run.** Shell escaping itself is fine, but it is not
+  escape-and-run — Closed (`559164d`, 2026-11-06).** Shell escaping itself is fine, but it is not
   the guard: if the input string is not a filename (or not the
   expected input at all — a malicious string), the command must
   not be run on it at all, escaped or not. Escaping makes a
@@ -180,6 +180,7 @@ decides what gets picked up; the standing labels say where an item stands:
   directories). Distinct from M4/M7's escape fixes: this is
   validation-first, not just escaping. From Carlos's local TODO
   list, 2026-10-26; principle confirmed by Carlos the same day.
+  Closure: `weird_filename!` (`lib/wile/utilities_refinements.rb`, `7aa0f1b`–`171d76d`) validates before the shell call at every enumerated site: `note.rb` and `todo.rb` validate `Project.rbfiles` before the `egrep` calls; `review.rb` validates `@files` once in `Review#initialize`, before any of the `content`/`order`/`reek`/`rubocop` shell calls (user-supplied file arguments are validated on the way in); `compare.rb` validates `p2c.keys` before the diff branches, M7's ERB branch included; `GemUtils#installed?`, `#push!`, and `#uninstall` validate the project/package names. Covered by `test/tc_ut_utilities_refinements` (4 tests, 12 assertions). Residual, recorded not hidden: `GemUtils#build!` and `#install` escape only (no validation), and `#uninstall` does not validate `version` — but metacharacters are escaped at every site, `install`'s package path is `./`-prefixed so it cannot be parsed as an option, and the only remaining leading-dash cases require the user's own project name or `.version` content and can only make `gem` fail loudly, not execute anything; the filename vector from the project tree — the threat this item was written for — is validated everywhere. Verified site by site by Fluffy against `559164d`, including a sweep of the other shell-call sites: `Dependencies`/`CommandVersion` names are constrained by their scrape patterns and escaped, `CommandVersion` probes are fixed table entries, and the remaining sites are array-form, constant, or internal.
 - **L1 — Closed (`559164d`, 2026-11-05).** A broken pipe is an internal error: `wile compare | head -5`
   exits 70 with a backtrace. There is no `Errno::EPIPE` rescue in
   `lib/wile.rb`. Possible TODO: rescue `EPIPE` and exit quietly.
@@ -927,10 +928,11 @@ against upstream `a1b6e6c` on 2026-10-21.)
 
 ## Parked, separate from the bootstrap work
 
-- **gemcheck's rbenv-root assumption.** `lib/wile/tasks/gemcheck.rb:13`
+- **gemcheck's rbenv-root assumption — Closed (`559164d`, 2026-11-06).** `lib/wile/tasks/gemcheck.rb:13`
   (`GEMCHECK_PREFIX`) requires the rbenv root directory to be *named*
   `.rbenv`. Possible fix: use the resolved root
   (`` `rbenv root`.strip ``) instead, keeping a fail-loud guard if the
   result isn't a real versions directory. A full suggested replacement
   was written up in review; Carlos confirmed this is a separate issue
   from the bootstrap script. See [[wile gemcheck|wile-gemcheck]].
+  Closure: `2710977` removed `GEMCHECK_PREFIX` and resolves the root with `` `rbenv root 2>/dev/null`.strip ``, using `File.join(root, 'versions')` as the prefix with a fail-loud guard (`File.directory?(prefix) && gemcmd.start_with?(prefix)`, else raise `Unexpected gem command`). `gemcheck_inventory` builds its gem paths from the resolved prefix, so nothing assumes the root is named `.rbenv` anymore; `.lexicon` dropped `GEMCHECK_PREFIX` too. Verified by Fluffy's double-check of the `175da55..559164d` pull (code read at `559164d`).
