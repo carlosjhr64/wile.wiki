@@ -134,10 +134,11 @@ decides what gets picked up; the standing labels say where an item stands:
 
 ## Correctness and robustness
 
-- **M4 — Deferred.** Unescaped project-name interpolation in `GemUtils`
+- **M4 — Closed (`559164d`, 2026-11-05).** Unescaped project-name interpolation in `GemUtils`
   shell calls — `lib/wile/autoloads/gem_utils.rb:33` (gem build), `:59` (gem install), `:64-65` (gem list — escape at `:64`, call at `:65`), `:69` (gem push), `:73` (gem uninstall). The project name is the directory basename, unconstrained
   for pre-existing directories. Possible fix: `Shellwords.escape` or
   array-form `system`.
+  Closure: `274e69d` escapes the project name with `.sw` (`Shellwords.escape`) in `build!`, `install`, `installed?`, `push!`, and `uninstall`, and adds `weird_filename!` validation on the names in `installed?`, `push!`, and `uninstall`; `b2c97ae` applies the same `.sw` hardening to `Dependencies` and `CommandVersion`. Verified in Fluffy's pull review of `175da55..559164d` (full suite green in a sandbox copy: 18 suites, cucumber 23 scenarios / 145 steps, rubocop/reek clean).
 - **M6 — Closed (`f36a9e3`, 2026-11-03).** `String#namex` builds a Regexp from the unescaped method name —
   `lib/wile/refinement.rb:95-98` (regex at `:98`). `"#[]".namex` raises
   `RegexpError: empty char-class`, crashing `order`/`smell`/`content` on
@@ -153,9 +154,10 @@ decides what gets picked up; the standing labels say where an item stands:
   match themselves. Covered by `test_string_namex_operators` and
   `test_kernel_system2` in `test/tc_ut_refinement`; full suite green
   (15 suites, cucumber 14 scenarios / 94 steps, rubocop/reek clean).
-- **M7.** `compare`'s ERB diff branch doesn't escape the filename —
+- **M7 — Closed (`559164d`, 2026-11-05).** `compare`'s ERB diff branch doesn't escape the filename —
   `lib/wile/tasks/compare.rb:97-104` (`diff_erb`, `pfile` interpolated raw at `:99`), unlike the sibling plain branch, which escapes both paths (`:90-91`). Possible fix: `Shellwords.escape(pfile)`.
   See [[wile compare|wile-compare]].
+  Closure: `a2f579e` escapes the filename with `pfile.sw` in `Tasks#diff_erb`. Verified in Fluffy's pull review of `175da55..559164d` (suite green in a sandbox copy). `cmp` and `out` in the same popen string remain unescaped, but both come from internal code, not user input.
 - **Shellwords review — validate the input before running, not
   escape-and-run.** Shell escaping itself is fine, but it is not
   the guard: if the input string is not a filename (or not the
@@ -178,9 +180,10 @@ decides what gets picked up; the standing labels say where an item stands:
   directories). Distinct from M4/M7's escape fixes: this is
   validation-first, not just escaping. From Carlos's local TODO
   list, 2026-10-26; principle confirmed by Carlos the same day.
-- **L1.** A broken pipe is an internal error: `wile compare | head -5`
+- **L1 — Closed (`559164d`, 2026-11-05).** A broken pipe is an internal error: `wile compare | head -5`
   exits 70 with a backtrace. There is no `Errno::EPIPE` rescue in
   `lib/wile.rb`. Possible TODO: rescue `EPIPE` and exit quietly.
+  Closure: `9a4c76a` rescues `Errno::EPIPE` in `Run#handle_error` (`lib/wile/run.rb`) and exits `EX_OK` with no backtrace. Verified live by contrast in Fluffy's pull review of `175da55..559164d`: `wile compare | head -1` exited 70 with a backtrace before the pull and exits 0 after it.
 - **L4 — Closed (`db82f0f`, 2026-11-03).** `Array#display` crashes on empty arrays
   (`lib/wile/refinement.rb:12-13`). Latent only because call sites guard
   against empty input today.
@@ -195,15 +198,17 @@ decides what gets picked up; the standing labels say where an item stands:
 
 - **L2.** The `--config=FILE` global option is advertised (see
   [[Tasks]]) but never read anywhere.
-- **L3.** `COMPARE_USAGE` wording wrongly implies matchers are required,
+- **L3 — Closed (`559164d`, 2026-11-05).** `COMPARE_USAGE` wording wrongly implies matchers are required,
   and `wile compare --trace` exits 64 because tasks whitelist their
   options. Possible TODO: fix the wording, and/or let global options
   like `--trace` through the whitelist.
-- **L11.** The `dictionary`/`lexicon` confirmation prompts accept only
+  Closure: `bdf5f43` rewords `COMPARE_USAGE` to "Optionally takes one or more file matchers." The second leg stands as designed: `wile compare --trace` still exits 64, verified live at `559164d`, because `--trace` is on the global allow-list but not in compare's per-task allow-list, and a listed-but-not-allowed flag exits 64 by design (see the Options Dictionary page).
+- **L11 — Closed (`559164d`, 2026-11-05).** The `dictionary`/`lexicon` confirmation prompts accept only
   an answer containing uppercase `Y` (`include?('Y')`) —
   `lib/wile/tasks/dictionary.rb:33`, `lib/wile/tasks/lexicon.rb:32`.
   Lowercase "yes" is rejected. Possible TODO: accept case-insensitive
   yes, the way most prompts do.
+  Closure: `b436037` matches `/^[Yy]/` on the confirmation prompts in `Tasks#dictionary_ok?` and `Tasks#lexicon_ok?`; `2710977` applied the same case-insensitive, nil-safe pattern to the `gemcheck` install prompt. Verified in Fluffy's pull review of `175da55..559164d` (suite green in a sandbox copy).
 - **Bare `wile` should give its manpage — an actual beefy
   manpage — Closed (2026-11-01, `9a64a56..5a1c812`).** Today bare `wile` (and `wile help` with no args)
   prints only the `help` and `list` usage blocks: `Run` falls
@@ -270,8 +275,9 @@ decides what gets picked up; the standing labels say where an item stands:
 
 ## Code health
 
-- **L7.** `tput cols` in `Array#display` prints `$TERM` errors when
+- **L7 — Closed (`559164d`, 2026-11-05).** `tput cols` in `Array#display` prints `$TERM` errors when
   `TERM` is unset. It degrades gracefully, so this is noise, not a crash.
+  Closure: `7ee372a` redirects `tput cols` stderr to `/dev/null` in `Array#display`, covered by the new `test_array_display_with_unset_term` in `test/tc_ut_refinement`. Verified in Fluffy's pull review of `175da55..559164d`: the pre-pull sandbox run showed the `tput` error on stderr, the post-pull run does not.
 - **L8 — Closed (2026-10-22).** The 7 reek warnings reported at review
   time were suppressed in `fdd506c`, and `test/tc_reek` (upstream
   `7e906da`, template twin `cache/test/tc_reek` in `5e3dd73`) now runs
@@ -474,7 +480,7 @@ decides what gets picked up; the standing labels say where an item stands:
   `# Also:` convention (see [[wile gemfile|wile-gemfile]]); Carlos's
   `wile update` in `63a9757` propagated them into `wile.gemspec` as runtime dependencies, with versions scraped from the locally installed gems. Closed. (Note: the `ostruct` leg of this propagation was later undone by the `d224598` purge; see the ostruct item.)
 - **Replace `# Also:` + `# require` with `# wile: require` — decided
-  (Carlos, 2026-10-24), not yet implemented.**
+  (Carlos, 2026-10-24), Closed (`559164d`, 2026-11-05).**
   `Dependencies::DEPENDENCY_SCRAPES`
   (`lib/wile/autoloads/dependencies.rb`) matches `require` anywhere
   in a line, so a bare commented-out `# require '...'` currently
@@ -502,6 +508,7 @@ decides what gets picked up; the standing labels say where an item stands:
   form for now and joins the conversion list above as one more
   site to convert, rather than being rewritten to
   `# wile: require` ahead of the change.
+  Closure: `19ab630` converted the existing sites (including the `tmuxinator` site in `lib/wile.rb`) and `b60dd64` implemented the scraper: `# wile: require` counts, real `require`/`autoload` count only on non-comment code, and a bare `# require` counts for nothing. Verification as specified: `wile dependencies` output is identical before and after the conversion — checked in Fluffy's pull review of `175da55..559164d` by comparing sandbox runs at `175da55` and at `b60dd64` (after the conversion, before `.irbrc` scraping). Note: the same pull's `191f1c7` separately added `.irbrc` to scraping, so `wile dependencies` at `559164d` additionally reports `irbtools` (and a phantom `irbtools/configure` — see the pull report); that is a new scraping consequence, not a change to this conversion.
 - **Possibly vestigial `ostruct` require — Closed (2026-10-28,
   `bedd292`; file renamed in `310ad44`).** `test/test_module.rb`
   (and its `cache/` copy) did `require 'ostruct'`, but nothing in
