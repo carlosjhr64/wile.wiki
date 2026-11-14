@@ -9,28 +9,29 @@ source.
 $ wile help dependencies
 
 ## wile dependencies ##
-If the 'git' token is given, then
-it will only look at ruby file in git.
+List ruby dependencies.
 Usage:
-  wile dependencies [git] # list ruby dependencies
+  wile dependencies # list ruby dependencies
 ```
 
 ## How it works
 
-`lib/wile/tasks/dependencies.rb:20-30`. `Dependencies#dependencies`
-(`lib/wile/autoloads/dependencies.rb:19-38`) walks every Ruby file
-(`Project.rbfiles`, including shebang-ruby executables) and applies five
-scrape patterns (`DEPENDENCY_SCRAPES`, `dependencies.rb:60-66`): `require`
-and `autoload` lines become gem dependencies; backtick comments,
-backtick commands, and `system`/`spawn` calls become OS dependencies. Files
+`lib/wile/tasks/dependencies.rb:15-23`. `Dependencies#dependencies`
+(`lib/wile/autoloads/dependencies.rb:22-30`) walks every Ruby file
+(`Project.rbfiles`, including shebang-ruby executables) and applies six
+scrape patterns (`DEPENDENCY_SCRAPES`, `dependencies.rb:57-64`): the
+`# wile: os` directive and backtick commands, `system`/`spawn` calls
+become OS dependencies; `# wile: require`, real `require` lines in
+non-comment code, and `autoload` lines become gem dependencies. Files
 matched by `.gemignore` count as development dependencies; the rest are
 runtime. Each name is resolved: `gem which` for gems
-(`gem_which`, `dependencies.rb:94-103`), `which` plus a version probe for
-commands (`os_which`, `dependencies.rb:106-119`). Unresolvable names warn
+(`gem_which`, `dependencies.rb:113`), `which` plus a version probe for
+commands (`os_which`, `dependencies.rb:131`). Unresolvable names warn
 in red and report as "Missing".
 
-With the `git` token, `Project.rbfiles` switches to `Git.files` — git-tracked
-files only. "Walks every Ruby file" is true only without the token.
+It always walks git-tracked files: `Project.rbfiles` is `Git.files`
+filtered to Ruby files, so an untracked `.rb` file is invisible until
+it is `git add`ed.
 
 Output is four sections: `## runtime ##`, `## development ##`,
 `## system-run ##`, `## system-dev ##`, each `name  version` — the version
@@ -42,7 +43,6 @@ selects only `type == :gem`.
 
 ```console
 $ wile dependencies
-$ wile dependencies git
 ```
 
 ## Gotchas
@@ -53,15 +53,12 @@ $ wile dependencies git
   `CommandVersion` registry first and only then probes `--version`, `-v`,
   `-V`, printing a gray "trying" line (to stderr) for each attempt —
   noisy but honest.
-- The scrape is regex-based and its patterns are unanchored, so commented
-  lines count too: `wile dependencies` lists `reek`, `rubocop`, and
-  `colora`, which in-tree occur only as `# Also:` / `# require` comments.
-  That is the live behaviour today, but it is not the going-forward rule —
-  settled [[Technical Debt|Technical-Debt]] #21 replaces `# Also:` +
-  `# require` with `# wile: require` (a real `require` counts,
-  `# wile: require` counts, a bare `# require` counts for nothing, and
-  `DEPENDENCY_SCRAPES` must stop matching commented lines). The change is
-  decided but unimplemented; see [[wile gemfile|wile-gemfile]] for the
-  full transitional state.
+- The scrape counts commented lines only through the special form:
+  `wile dependencies` lists `reek`, `rubocop`, and `colora`, which
+  in-tree occur as `# wile: require` comments (`review.rb`,
+  `.bin/pane`) — a real `require` counts, `# wile: require` counts,
+  and a bare `# require` counts for nothing, since the #21 conversion
+  landed (`19ab630` + `b60dd64`). See [[Technical Debt|Technical-Debt]]
+  and [[wile gemfile|wile-gemfile]].
 - The scrape is regex-based, not AST-based; unusual formatting can miss or
   misclassify.

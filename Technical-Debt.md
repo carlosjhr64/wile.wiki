@@ -124,6 +124,20 @@ runtime dependency (see that item) — the missing
 configuration itself remains open. Unit/cucumber counts
 unchanged (7 features, 14 scenarios, 94 steps); lib files
 still 58, `tc_*` still 13 in `test/` (14 in `cache/test/`).
+Reconciled again 2026-11-13 against upstream `0a27f2d`
+(version `0.4.261113`) for the Options Dictionary / wile
+review / task-page wiki updates: the install-friction item
+is now Closed — `-f` skips the whole verify including
+`ready!` since the Nov 11 `verify_build` / `verify_install`
+refactor (see that item); the unit-tests item's counts are
+updated to the current suite (30 suites, 149 tests, 543
+assertions; cucumber 96 scenarios / 584 steps; 59 lib
+files); the smell item's numbers are updated (Undefined 16,
+Unused 157, plus the Implicit list); the single-sourcing
+item notes `data/command_version.tsv` landed as data, not
+yet loaded; two new items added — the Responds require gap
+and the Git-backed file-selection trade-off. No other item's
+open/deferred status changed.
 Carlos
 decides what gets picked up; the standing labels say where an item stands:
 
@@ -194,6 +208,26 @@ decides what gets picked up; the standing labels say where an item stands:
 - **L9 — Closed (`56fac29`, 2026-11-03).** `UsageError` construction is fragile —
   `lib/wile/usage.rb:11-17` can mask the real error if `Help.scrape_help` (`lib/wile/help.rb:18-27`) hits ENOENT — its bare `File.open` raises inside `UsageError.new`, replacing the original message. (The `nil.strip` form previously cited here does not occur on the `UsageError` path: `Help[]` returns `""`, not `nil`, when no help block is scraped; a `nil.strip` raise does exist on the separate `Help.usage` path, `help.rb:31-35`, when nothing was scraped.)
   Closure: `UsageError` hardened in `9c82a6f` (nil messages guarded, unformatted messages pass through untouched, bare `raise UsageError` in a rescue inherits the active message via `$ERROR_INFO`) and `Help` hardened in `1a7751d`/`cf5cd02` (`task_file` raises descriptive `ArgumentError` instead of raw ENOENT, `Help[]` returns `nil` on a missing block) and `56fac29` (`Help.usage` falls back to `"wile #{task}"` for headerless tasks, fixing the `wile list` crash). The residual path — a non-task key raising `ArgumentError` inside `UsageError.new` — is accepted by Carlos's ruling (2026-11-03, in chat): a non-task key is a programmer bug, and surfacing it as a Software error (exit 70) naming the bad key is correct behaviour, not masking to be fixed.
+- **`Responds#ok?` is false for unloaded stdlib namespaces — open.**
+  `Responds::METHOD_CALL` was widened to allow `::` chains (`e597408`),
+  and loaded namespaces now resolve (`Gem::Version.new`,
+  `File::Stat#size`, `Process::Status#exitstatus` all true), but
+  `ok?('Net::HTTP#get')` and `ok?('URI::Generic#request_uri')` are
+  still false: the pristine child process (`ruby -n -e SCRIPT` in
+  `responds.rb`) never requires those libraries, so
+  `Object.const_defined?("Net::HTTP")` is false there. The
+  `## Undefined ##` list in `wile smell` (16 entries at `0a27f2d`)
+  is dominated by such unloaded-stdlib calls (`FileUtils.*`,
+  `Find.*`, `ERB.new`, `JSON.pretty_generate`, `Prism.parse_file`,
+  `Shellwords.escape`, and the two `CodeDataFunction` reflection
+  calls, which are deferred with the parked smell work). The new
+  `test/tc_ut_responds` (3 tests / 10 assertions) covers only loaded
+  namespaces, so the gap has no pin. Possible fix shapes: a require
+  strategy for the child process, or treating an unresolvable
+  namespace as unknown rather than false — Carlos/Antigravity's
+  design call. Carried as the only open Nit in Fluffy's pull
+  reviews of `cda21f7..f69a562` (2026-11-09) through
+  `f3d1de4..0a27f2d` (2026-11-13).
 
 ## CLI and usage surface
 
@@ -273,6 +307,23 @@ decides what gets picked up; the standing labels say where an item stands:
   manpage into a scaffolded CLI (no man dispatch in the
   template's `bin`/`lib`) remains a documentation topic,
   not part of this item.
+- **Git-backed file selection: untracked `.rb` files are invisible
+  — open design question.** Since `f3d1de4` (`0765741`, `d29252c`,
+  `99da33b`, `c48ff82`), `Project.rbfiles`, `Project.find`,
+  `Project.files`, and `Project.pfiles` all read `Git.files`, and
+  the `ruby` task's `--git` flag and the `dependencies` /
+  `gemfile` `git` token are gone: `wile ruby`, `wile dependencies`,
+  `wile gemfile`, `wile gemspec`, `wile smell`, and `wile nvim`
+  all see only git-tracked files. A new `.rb` file is invisible
+  to every one of those tasks until it is `git add`ed (verified
+  live: an untracked `lib/untracked_probe.rb` does not appear in
+  `wile ruby`). The standardization itself is intended — it
+  replaced three different file-selection mechanisms with one —
+  but the trade-off (a just-created file silently missing from
+  the project's own tooling) is a design question, not a settled
+  rule. `tc_encoding` deliberately goes the other way (`Find.find`,
+  so untracked files are also encoding-checked). From Fluffy's
+  pull review of `ec65c81..f3d1de4` (2026-11-12).
 
 ## Code health
 
@@ -295,13 +346,13 @@ decides what gets picked up; the standing labels say where an item stands:
   is a standalone exploration tool, not in the review pipeline
   (`wile review` runs content, order, reek, rubocop, not smell)
   and no test gates on it, and it analyzes only `lib/` (not
-  `bin/`, `test/`, or `features/`). Runs against Wile itself
-  2026-10-26: **Unused** is 100+ methods, mostly false positives
+  `bin/`, `test/`, or `features/`). Runs against Wile itself at `0a27f2d`
+  (2026-11-13): **Unused** is 157 methods, mostly false positives
   — every `Tasks#` method, `GemUtils#` methods, and
   `CodeData` callbacks are called via dynamic dispatch (`Run`
   task dispatch, `method(key).call(md)`, `send(check)`) that
   name-based AST analysis cannot see, and methods used only
-  from `bin/`/tests are invisible; **Undefined** (22 entries)
+  from `bin/`/tests are invisible; **Undefined** (16 entries)
   is mostly real external/stdlib calls (`FileUtils.cp`,
   `Find.find`, `Shellwords.escape`, `ERB.new`,
   `JSON.pretty_generate`, `Prism::Translation::Parser.parse_file`)
@@ -310,7 +361,7 @@ decides what gets picked up; the standing labels say where an item stands:
   unused false positives; **Shared** is the most plausible list
   (`initialize` methods, `Git.*`, `Project.rbfiles`,
   `CodeStats.method_stats`); **Reused** is just common method
-  names in multiple unrelated classes (`files`, `find`, `generate`, `dependencies`, `clean?`/`clean!`), which is not a smell by itself. A sixth list, **Independent** (methods with no dependencies, `tasks/smell.rb:121`), is not assessed above; the keep/fix/drop question covers it too. It also inherits the `CodeContent` chain
+  names in multiple unrelated classes (`files`, `find`, `generate`, `dependencies`, `clean?`/`clean!`), which is not a smell by itself. There are now seven lists: **Implicit** (default constructors, added `54b2b45`) joined the six, and **Independent** (methods with no dependencies) is not assessed above; the keep/fix/drop question covers it too. (Counts as run 2026-10-26 were Unused 100+, Undefined 22; updated 2026-11-13.) It also inherits the `CodeContent` chain
   limit (`tc_long_chains`): chains beyond a bare send or
   `Const.method` collapse, so dependencies are lost and
   unused/independent/isolate misclassify. Open question,
@@ -351,10 +402,18 @@ decides what gets picked up; the standing labels say where an item stands:
   `tc_lexicon` now silences `ruby-parse` errors
   (`err: File::NULL`), so a broken file surfaces only as a lexicon
   diff.
-- **Write the unit tests and cucumber tests — Wile has no actual
-  tests on itself; the suite is very general.** The 13 `tc_*`
-  files in `test/` are all project-wide and thematic, none
-  asserting a Wile class's behavior: `tc_comments`,
+- **Write the unit tests and cucumber tests — per-lib unit tests
+  and per-task cucumber scenarios still incomplete.** The 30 `tc_*`
+  files in `test/` (149 tests, 543 assertions at `0a27f2d`) are no
+  longer all project-wide and thematic: the Nov 6–13 pulls added
+  per-component unit suites (`tc_ut_git`, `tc_ut_info`,
+  `tc_ut_project`, `tc_ut_cache`, `tc_ut_dependencies`,
+  `tc_ut_gemspec_slow`, `tc_ut_responds`, `tc_ut_smell_slow`,
+  `tc_ut_usage`, `tc_ut_command_version`, `tc_ut_readme`,
+  `tc_ut_gem_utils`, `tc_ut_tasks_slow`) that assert Wile class
+  behavior directly, and the
+  suite is green in a clean-clone sandbox. The older thematic files
+  remain: `tc_comments`,
   `tc_dictionary`/`tc_lexicon` (generated word lists match the
   committed dotfiles), `tc_encoding`, `tc_long_chains` (warn-only),
   `tc_readme_rocket_check` (README console examples' outputs
@@ -363,26 +422,28 @@ decides what gets picked up; the standing labels say where an item stands:
   `tc_ruby_syntax`, `tc_tags` (0 assertions),
   `tc_version` (version consistency),
   `tc_weird_filenames`, `tc_cucumber` (runs the cucumber suite
-  and flunks if rotten). Cucumber is 7 features, 14 scenarios
-  / 94 steps total (2026-10-31): help (3), version (2),
-  `wile_content` (2), `wile_help` (2), `wile_list` (3),
-  `wile_man` (1), and `wile_order` (1) — the former monolithic
-  `wile_tasks` file was decomposed into per-task files in
-  `05801f7`, with a new bare-`wile` man scenario and negative
-  regex steps (`does not match`) in `a1b4dc5`, so negative
-  scenarios now exist — but there are still no scenarios for most tasks
-  (`bump`, `dependencies`, `compare`, `smell`, `dictionary`,
-  `gemcheck`, etc.), and the
+  and flunks if rotten). Cucumber is 21 features, 96 scenarios
+  / 584 steps total (at `0a27f2d`): help (3), version (2),
+  compare (4), content_sample (7) plus six content_sample
+  splits (3 each), wile_help (2), wile_list (7), wile_man (1),
+  wile_note (4), wile_nvim (5), wile_options_dictionary (6),
+  wile_order (13), wile_ruby (5), wile_tc (8), wile_test (7),
+  wile_todo (4). Scenarios now exist for many tasks that had
+  none — but still none for `bump`, `dependencies`, `gemcheck`,
+  `smell`, `dictionary`, `lexicon`, `gemfile`, `build`,
+  `install`, `update`, `publish`, and others, and the
   JSON/digest/`stderr matches` steps remain unexercised.
-  Nothing asserts, for
-  example, that `Dependencies` scrapes a given file to a given
-  gem set, that `bump` increments a version correctly, that
+  Some of the gaps below are now closed (`Dependencies`
+  scraping is asserted by `tc_ut_dependencies` /
+  `tc_dependency_scrapes`), but nothing yet asserts, for
+  example, that `bump` increments a version correctly, that
   `CodeData` reports the right dependencies for a fixture, or
   that `Smell` classifies a known method correctly — so the
   functional bugs from the original review (`File.sub!` wiping
   files on no-match, `wile publish` crashing because `pkg/`
   was never created, unescaped project-name interpolation)
-  would all sail through this suite. Two symptoms already in
+  would still sail through the parts of the suite that cover
+  them. Two symptoms already in
   the code: `test/test_helper.rb` (formerly `test_module.rb`,
   renamed in `310ad44`) provides a `Coverage` helper
   that prints "Missing …" for every class method without a
@@ -391,15 +452,7 @@ decides what gets picked up; the standing labels say where an item stands:
   test demanding a dedicated `test/tc_*` file for every
   `lib/**/*.rb` — exists only in the template (`cache/test/`)
   and is deliberately excluded from Wile's own root via
-  `.wileignore`, precisely because Wile has 58 lib files (at `5a1c812`; was 57 before the `Manpage` autoload landed in `238f69c`) and zero per-file tests. Possible TODO, two halves: unit tests
-  for Wile's own `lib/` (Wile-specific, not template twins —
-  template projects have their own `lib/`; they would need
-  `tc_*` naming to be auto-run by `wile test`, which finds
-  `test/tc_\w+`, and sandbox fixtures, since most Wile classes
-  are coupled to the current directory, git, and shell
-  commands), and cucumber scenarios per task (`bump`,
-  `dependencies`, `compare`, `smell`, `order`, etc.) with
-  stdout/exit assertions using the existing step definitions.
+  `.wileignore`, precisely because Wile has 59 lib files (at `0a27f2d`) and no dedicated test per lib file. Possible TODO, two halves: unit tests for the remaining `lib/` files (the per-component suites above cover the tested ones; the rest still need `tc_*` naming to be auto-run by `wile test`, which finds `test/tc_\w+`, and sandbox fixtures, since most Wile classes are coupled to the current directory, git, and shell commands), and cucumber scenarios per task (`bump`, `dependencies`, `gemcheck`, `smell`, `dictionary`, `lexicon`, etc.) with stdout/exit assertions using the existing step definitions.
   If per-lib unit tests ever landed, the `tc_lib_tests`
   exclusion could be revisited. From Carlos's local TODO list,
   2026-10-26.
@@ -767,6 +820,14 @@ against upstream `a1b6e6c` on 2026-10-21.)
   against the running Ruby, not the floor, and the bash rbenv
   script echoes the `rbenv >= 1.3` floor — both additional drift
   channels under any option.
+  Update (2026-11-13): the data half of the third shape above
+  now exists — `data/command_version.tsv` landed at `0a27f2d`
+  (281 entries, synthesized from the Nov 12 version-probe
+  survey; every entry resolved to a probe string, `:man`, or
+  `:fish_plugin`, with no TODOs left). The in-code registry is
+  unchanged at 41 entries and the TSV is not loaded yet, so
+  nothing here has moved in behavior; the migration that loads
+  it is the announced next step.
 - **Extract the bootstrap scripts' common helpers into a shared
   module — Closed (2026-10-26).** Landed as `lib/wile/utilities.rb`
   (`Wile::Utilities`, autoloaded from `lib/wile.rb`) in upstream
@@ -843,6 +904,18 @@ against upstream `a1b6e6c` on 2026-10-21.)
   `ruby '4.0.7'` pin, once listed here as a blocker, was removed in
   `6cb0684` in favour of `ruby file: '.ruby-version'`.) See
   [[wile install|wile-install]].
+  Closed (2026-11-13, `0a27f2d`): `-f` now skips the whole verify —
+  `verify_build` / `verify_install` (`build.rb:25-29` /
+  `install.rb:26-30`, called only `unless options.force?`,
+  `build.rb:18` / `install.rb:19`) run `git.clean!`, `gmu.clean!`,
+  and `gmu.ready!` in sequence, so a slow pass that trips `ready!`
+  has a flag workaround after all. The bypass is now broader than
+  the item asked for (it skips the clean gates too, not just
+  `ready!`), which is the shape the Nov 11 `verify_build` /
+  `verify_install` refactor landed; the fresh-clone friction the
+  item described is gone either way. Verified against `0a27f2d`
+  by Fluffy (code read; the short-circuit paths are pinned by
+  `test_build_short_circuit` / `test_install_short_circuit`).
 - **Gemspec file list stale — fixed (2026-10-22).** `6cb0684`
   renamed the template `cache/Gemfile.erb` → `cache/Gemfile` while
   the gemspec still listed the old name, and `gem build` failed on

@@ -12,20 +12,22 @@ $ wile help todo
 Puts TODO.md's bullet lines.
 If match, greps matching ruby files for TODO's.
 Usage:
-  wile todo [<match>+] # scrape file's TODO's
+  wile todo [<match>+] # display TODO.md or scrape TODO comments
 ```
 
 ## How it works
 
-`lib/wile/tasks/todo.rb:17-25`. With no arguments, it runs
-`colora --on='^#\sTODO' --off='^#' TODO.md` — the `--on`/`--off`
-highlighting is colora's doing, not wile's; wile just shells out to it.
-With matchers, it instead walks `Project.rbfiles` (project files
-excluding `.git`, filtered to `.rb` files or executable files with a Ruby
+`lib/wile/tasks/todo.rb:14-19`. With no arguments and a `TODO.md`
+present, it runs `colora --on='^#\sTODO' --off='^#' TODO.md` — the
+`--on`/`--off` highlighting is colora's doing, not wile's; wile just
+shells out to it (`do_todo`, `todo.rb:22-24`). Otherwise — no
+`TODO.md`, or matchers given — it walks `Project.rbfiles` (git-tracked
+files, filtered to `.rb` files or executable files with a Ruby
 shebang — including `cache/` template and `test/` files, excluding
-non-executable shebang-less scripts), runs `egrep '#\s+TODO'` on each
-file whose path matches (shell-escaped filename), and prints the filename
-in blue with its TODO lines.
+non-executable shebang-less scripts), reads each matching file in Ruby
+and greps the lines for `/#\s*TODO/` (`do_todo_files`,
+`todo.rb:27-35`), and prints the filename in blue with its TODO lines.
+`features/fixtures/` is skipped unless a matcher is given.
 
 ## Examples
 
@@ -36,11 +38,10 @@ $ wile todo order
 
 ## Gotchas
 
-- The no-argument form is just `system "colora … TODO.md"` — wile code
-  itself establishes nothing about what happens if `colora` is missing or
-  `TODO.md` does not exist; whether anything prints in those cases
-  depends on the shell and colora, not wile. (Wile's own tree has no root
-  `TODO.md`, only `cache/TODO.md`.)
+- The colora form runs only when `TODO.md` exists. With no `TODO.md`,
+  bare `wile todo` scrapes the code comments instead — it does not
+  shell out to colora at all. (Wile's own tree has no root `TODO.md`,
+  only `cache/TODO.md`.)
 - The two forms are unrelated: one reads `TODO.md`, the other greps code
   comments. `# TODO` comments in code never appear in the plain `wile todo`
   output.

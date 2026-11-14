@@ -10,16 +10,18 @@ $ wile help note
 ## wile note ##
 Puts each NOTE line.
 Usage:
-  wile note [<match>+] # scrape ruby files for note's
+  wile note [<match>+] # scrape ruby files for NOTE comments
 ```
 
 ## How it works
 
-`lib/wile/tasks/note.rb:17-27`. For each Ruby file (`Project.rbfiles` —
-`.rb` files plus shebang-ruby executables), optionally filtered by matchers
-against the filename, it runs `egrep '#\s*NOTE'` on the (shell-escaped)
-filename and prints the filename in blue followed by the matching lines.
-Files with no matches are silent.
+`lib/wile/tasks/note.rb:16-27`. For each Ruby file (`Project.rbfiles` —
+`.rb` files plus shebang-ruby executables, git-tracked only), optionally
+filtered by matchers against the filename, it reads the file in Ruby
+and greps the lines for `/#\s*NOTE/` (`File.foreach(fn).grep`,
+`note.rb:23`) and prints the filename in blue followed by the matching
+lines. Files with no matches are silent. `features/fixtures/` is
+skipped unless a matcher is given.
 
 ## Examples
 
