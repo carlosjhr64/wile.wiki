@@ -8,9 +8,7 @@ current behaviour except where a row is marked *Today* or *Adopted*.
 allow-list entries; the proposed `--verbose` and `--dry-run` spellings
 were superseded (see *Adopted at ff6dbf1*); the proposed `-o` short
 for `--output` was rejected; the `WORD` pattern became `/^[\w-]+$/`;
-and the option descriptions were generalized across `bin/wile`, README, and `man/`. **Re-verified 2026-11-02 at wile `12b4e86` (version `0.3.261102`):** `bin/wile`'s HELP block is unchanged since `ff6dbf1`, every task's `Set` still yields the same eight live flags and eight Reserved flags as tabulated below, and the `review --check` / `--batch` / `--only` refactor, `--silent`, and `--color` remain open as recorded in *Decisions at ff6dbf1*. **Landed in part 2026-11-04 at wile `175da55` (version `0.3.261104`):** `--only=CSV` entered `bin/wile`'s HELP block (see *The HELP block, as landed at 175da55*), and `wile review` moved from `--check=CSV` to `--only=CSV` — so the `--only` half of decision 2 is landed and `--check` is now strictly boolean everywhere, but the `--batch` half is not: there is still no `--batch` flag, and review's auto mode still rides on `--only` (see *The `check` correction* and [[wile review|wile-review]]). The rest of the proposal — notably the remaining `--batch` half of the `check`
-refactor, `--silent`, and `--color` — remains as written below, with
-the ff6dbf1 decisions recorded in *Decisions at ff6dbf1*.
+and the option descriptions were generalized across `bin/wile`, README, and `man/`. **Re-verified 2026-11-02 at wile `12b4e86` (version `0.3.261102`):** `bin/wile`'s HELP block is unchanged since `ff6dbf1`, every task's `Set` still yields the same eight live flags and eight Reserved flags as tabulated below, and the `review --check` / `--batch` / `--only` refactor, `--silent`, and `--color` remain open as recorded in *Decisions at ff6dbf1*. **Landed in part 2026-11-04 at wile `175da55` (version `0.3.261104`):** `--only=CSV` entered `bin/wile`'s HELP block (see *The HELP block, as landed at 175da55*), and `wile review` moved from `--check=CSV` to `--only=CSV` — so the `--only` half of decision 2 is landed and `--check` is now strictly boolean everywhere, but the `--batch` half is not: there is still no `--batch` flag, and review's auto mode still rides on `--only` (see *The `check` correction* and [[wile review|wile-review]]). **Landed 2026-11-12 at wile `f3d1de4` (version `0.4.261112`):** `--batch` entered `bin/wile`'s HELP block as a live flag, accepted by the `test` task for parallel execution; `--all` had already become live at `ec65c81`, accepted by `gemcheck` and `review`; and `wile review`'s auto mode moved from `--only` to `--all` (`50d623b`). Decision 2's split is now complete in substance: `--only` selects, `--all` runs non-interactively — though `--batch` itself serves the `test` task, not `review` (see *The `check` correction* and *Decisions at ff6dbf1*). **Restructured 2026-11-06 at wile `eb8f0f7` (version `0.3.261106`):** the HELP block gained a `Reserved flags for custom tasks` section, and `--config`, `--detailed`, `--output`, and `--simulate` moved into it (see *Today's dictionary*). **Re-verified 2026-11-13 at wile `0a27f2d` (version `0.4.261113`):** `bin/wile`'s HELP block carries sixty long names — fourteen live flags and forty-four Reserved — and every task's `Set` was re-read to confirm the counts. That re-read also corrected the earlier counts: the table below had missed `format` (accepted by `list` since `80fce5b`) and `quiet` (accepted by `test` since `fde4b70`), both live before the `175da55` verification, so the live count at `175da55` was eleven, not nine. The rest of the proposal — notably `--silent` and `--color` — remains as written below, with the ff6dbf1 decisions recorded in *Decisions at ff6dbf1*.
 Anchored originally to wile `2fe7379` (the commit that unified the
 option descriptions across `bin/wile`, README, and `man/`).
 **Revised 2026-10-31:** at Carlos's direction, the page first adopted
@@ -76,40 +74,94 @@ deny-list behind it, all verified at `2fe7379`:
    the task header is the availability.
 
 That distinction is the whole reason this page exists. A reader who treats
-`wile --help` as "flags I can use with any task" will be misled eight times
+`wile --help` as "flags I can use with any task" will be misled forty-four times
 over (see *Today's dictionary*), and a future task author who picks a new
 flag without checking this page will collide with a short letter that
 already means something else — inside Wile, outside Wile, or both.
 
 ### Today's dictionary
 
-At `175da55`, `bin/wile`, in order, with the descriptions as written
-there (the `ff6dbf1` block below, plus `--only` and `CSV`):
+At `0a27f2d`, `bin/wile`, in order, with the descriptions as written
+there (the `ff6dbf1` and `175da55` blocks below are history):
 
 ```
--h --help	Show help summary
--v --version	Show version number
--a --all	Apply to all targets
--c --check	Run in check-only mode
---config=FILE	Configuration file path
---detailed	Display detailed output
--d --dump	Dump internal structure or data
--f --force	Force execution without safety checks
---format=WORD	Output format
--l --list	List items
---name=WORD	Filter or match by name
---only=CSV	Select only specified items
---output=FILE	Write output to file
--q --quiet	Suppress non-essential output
--r --raw	Raw / unformatted output
---simulate	Simulate execution without making changes
--s --strict	Enable strict mode
--t --trace	Trace execution
--y --yes	Assume yes to confirmation prompts
+Options:
+  -h --help	Show help summary
+  -v --version	Show version number
+  -a --all	Apply to all targets
+  --batch	Run in non-interactive batch mode
+  -c --check	Run in check-only mode
+  -d --dump	Dump internal structure or data
+  -f --force	Force execution without safety checks
+  --format=WORD	Output format
+  -l --list	List items
+  --name=WORD	Filter or match by name
+  --only=CSV	Select only specified items
+  -q --quiet	Suppress non-essential output
+  -r --raw	Raw / unformatted output
+  -s --strict	Enable strict mode
+  -t --trace	Trace execution
+  -y --yes	Assume yes to confirmation prompts
+
+Reserved flags for custom tasks:
+
+  --archive	Archive mode; preserve file attributes and permissions
+  --backup	Make backup before removal or overwrite
+  --clean	Remove build artifacts and temporary files
+  --color=WHEN	Control colored output (always, auto, never)
+  --config=FILE	Configuration file path
+  --context=INTEGER	Number of lines of context to display
+  --count	Print count of matching items instead of contents
+  --delete	Delete extraneous or target files
+  --dereference	Follow symbolic links
+  --detailed	Display detailed output
+  --diff	Show differences between files or states
+  --directory=FILE	Change to directory before operating
+  --encoding=WORD	Character encoding to use
+  --exclude=PATTERN	Exclude files or paths matching pattern
+  --follow	Output appended data as file grows
+  --git	Operate on git-tracked files
+  --header	Display or include header line
+  --icase	Ignore case distinctions in patterns or text
+  --include=PATTERN	Include only files or paths matching pattern
+  -i --interactive	Prompt before overwrite or action
+  --interval=DECIMAL	Time to wait between repetitions
+  --jobs=INTEGER	Number of concurrent jobs or tasks
+  --limit=INTEGER	Limit the number of results or records
+  --linenumber	Print line number with output lines
+  --logfile=FILE	Path to log file
+  --maxdepth=INTEGER	Descend at most INTEGER directory levels
+  --mode=MODE	File permission mode (octal or symbolic)
+  --nocache	Bypass cache and fetch fresh data
+  --output=FILE	Write output to file
+  -p --parents	Create intermediate parent directories as needed
+  --port=INTEGER	Port number to connect or listen to
+  --preserve=ATTRS	Preserve specified file attributes
+  --readable	Print human readable output
+  -R --recursive	Operate recursively on directories
+  --remote=URL	Remote repository or server address
+  --reverse	Reverse sorting order of results
+  --simulate	Simulate execution without making changes
+  --sort=WORD	Sort output by specified key or field
+  --status	Display operational status or summary
+  --sync	Synchronize data to storage before exiting
+  --tag=WORD	Tag name or label to apply or filter by
+  --target=FILE	Target file, directory, or architecture
+  --timeout=DECIMAL	Maximum time to wait before timing out
+  --user=USER	Run as or filter by user
+
 Types:
-  WORD /^[\w-]+$/
-  CSV /^[\w-]+(,[\w-]+)*$/
-  FILE /^(\/?[\w.][\w.-]*)+\/?$/
+  WORD      /\\A[\\w-]+\\z/
+  CSV       /\\A[\\w-]+(,[\\w-]+)*\\z/
+  FILE      /\\A(\\/?[\\w.][\\w.-]*)+\\/?\\z/
+  ATTRS     /\\A[a-zA-Z]+(,[a-zA-Z]+)*\\z/
+  MODE      /\\A[0-7]{3,4}\\z/
+  INTEGER   /\\A\\d+\\z/
+  DECIMAL   /\\A\\d+(\\.\\d+)?\\z/
+  PATTERN   /\\A\\S+\\z/
+  USER      /\\A([a-zA-Z_])[\\w-]*\\z/
+  WHEN      /\\A(always|auto|never)\\z/
+  URL       /\\A([a-zA-Z]+:\\/\\/\\S+|[\\w.-]+@\\S+)\\z/
 ```
 
 Help and version come first, out of alphabetical order, because
@@ -118,35 +170,51 @@ Help and version come first, out of alphabetical order, because
 name. That ordering is a rule to keep: a new flag slots in alphabetically
 by its long name, and help/version never move.
 
-Only nine long names are actually accepted by any task today
-(verified by reading every task's `*_USAGE` `Set`):
+Only fourteen long names are actually accepted by any task today
+(verified by reading every task's `*_USAGE` `Set` at `0a27f2d`):
 
 | Long name | Accepted by | Wile meaning today |
 | --- | --- | --- |
+| `all` | `gemcheck`, `review` | Apply to all targets (`gemcheck --all` searches every rbenv Ruby; `review --all` auto-advances) |
+| `batch` | `test` | Run in non-interactive batch mode (`test --batch` runs suites in parallel worker threads) |
 | `check` | `dictionary`, `lexicon` | Boolean check-only (see the `check` note below) |
 | `dump` | `content` | Dump the AST (`content --dump`) |
 | `force` | `build`, `install`, `update`, `cp` | Bypass the clean-git gate / overwrite |
+| `format` | `list` | Output format (`list --format=dictionary`, `--format=name`) |
 | `list` | `list`, `nvim` | Print the list instead of doing the thing |
 | `name` | `smell` | Filter by list name (`--name=undefined`) |
 | `only` | `review` | Select only specified items (`--only=CSV`, see below) |
+| `quiet` | `test` | Fault-only output (`test --quiet`) |
 | `raw` | `content` | Simple, unformatted output |
 | `strict` | `review` | Strict checks mode |
 | `trace` | `cp` | Trace the cache copy (`Cache.new(trace:)`) |
+| `yes` | `dictionary`, `lexicon` | Assume yes to confirmation prompts |
 
-The other eight — `all`, `config`, `detailed`, `format`, `output`,
-`quiet`, `simulate`, `yes` — appear in no task's `Set` and are read
-by no code in `lib/`. They are a Reserved pool, not live flags:
-on the global allow-list, parseable, but not accepted by any task
-yet — which, per Carlos 2026-10-31, is what an allow-list entry
-means. It does not mean they are being used. `config` is explicitly
-reserved on that understanding (it was already in the block before
-`fec56d9` added the other five); `detailed` and `simulate` joined
-the pool at `ff6dbf1` (see *Adopted at ff6dbf1*). This page keeps
-all eight in the dictionary, labelled *Reserved* throughout, so the
-pool and the live set are never again confused. HELP itself stays
-clean — no "(Reserved)" marking in `bin/wile` — by the ff6dbf1
-decision on open question 1 (see *Decisions at ff6dbf1*); this
-page is the reserve record.
+The other forty-four appear in no task's `Set` and are read
+by no code in `lib/`. They are a Reserved pool, listed in the
+Reserved section of the HELP block above: `config`, `detailed`,
+`output`, and `simulate` (moved there at `eb8f0f7`) plus forty
+further flags for custom tasks (`archive`, `backup`, `clean`,
+`color`, `context`, `count`, `delete`, `dereference`, `diff`,
+`directory`, `encoding`, `exclude`, `follow`, `git`, `header`,
+`icase`, `include`, `interactive`, `interval`, `jobs`, `limit`,
+`linenumber`, `logfile`, `maxdepth`, `mode`, `nocache`,
+`parents`, `port`, `preserve`, `readable`, `recursive`,
+`remote`, `reverse`, `sort`, `status`, `sync`, `tag`, `target`,
+`timeout`, `user`). They are Reserved in the same sense as
+before: on the global allow-list, parseable, but not accepted
+by any task yet — which, per Carlos 2026-10-31, is what an
+allow-list entry means. It does not mean they are being used.
+`config` is explicitly reserved on that understanding (it was
+already in the block before `fec56d9` added the other five);
+`detailed` and `simulate` joined the pool at `ff6dbf1` (see
+*Adopted at ff6dbf1*). This page keeps all forty-four in the
+dictionary, labelled *Reserved* throughout, so the pool and
+the live set are never again confused. HELP itself carries no
+per-flag "(Reserved)" marking — the Reserved flags live under
+their own section heading instead — by the ff6dbf1 decision
+on open question 1 (see *Decisions at ff6dbf1*); this page is
+the reserve record.
 
 ## How the survey was done
 
@@ -316,13 +384,23 @@ recording because a future author might try to shorten them:
 
 ### Keep, as live
 
-These nine are already in use and already right, with the `check`
-correction now landed in part (see below):
+These fourteen are already in use and already right, with the `check`
+correction now landed (see below):
 
 - `-h --help` — Show help summary. Global, via `help_parser`. Never
   reused.
 - `-v --version` — Show version number. Global, via `help_parser`.
   Never reused for verbose.
+- `-a --all` — Apply to all targets. `gemcheck` and `review`, since
+  `ec65c81`. Matches `ls`/`du`/`git add`. `gemcheck --all`
+  searches every installed rbenv Ruby instead of just the
+  previous one; `review --all` auto-advances through passing
+  files and drives review's auto mode (see *The `check`
+  correction*). It must never become archive mode.
+- `--batch` — Run in non-interactive batch mode. `test` only,
+  since `f3d1de4`. Runs the test suites in parallel worker
+  threads instead of one at a time. Long-only; it has no short,
+  and none is proposed.
 - `-c --check` — Run in check-only mode. Used by `dictionary` and
   `lexicon` as pure check-only (report the diff, exit 1 on mismatch,
   never prompt). Since `175da55` it is no longer used by `review`
@@ -334,6 +412,11 @@ correction now landed in part (see below):
 - `-f --force` — Force execution without safety checks. `build`,
   `install`, `update`, `cp`. The flagship short: four tasks, one
   meaning, matching the `cp`/`mv`/`rm` family.
+- `--format=WORD` — Output format. `list` only
+  (`list --format=dictionary`, `--format=name`). Long-only,
+  because `-f` is force (see the table). The earlier editions
+  of this page listed it as Reserved; that was wrong — `list`
+  has accepted it since `80fce5b`.
 - `-l --list` — List items. `list` (the `+ task: comment`
   lines) and `nvim` (print files instead of spawning the editor).
   One meaning, loosely: "print the list instead of doing the thing".
@@ -350,10 +433,19 @@ correction now landed in part (see below):
   fails that pattern and exits 64, the strip in the csv macro does
   not rescue it. In `review` it selects a subset of
   `AVAILABLE_CHECKS` (`content`, `order`, `reek`, `rubocop`),
-  validated with "Unknown checks:" otherwise — and it still
-  switches review to auto mode (see [[wile review|wile-review]]);
-  a separate `--batch` for non-interactive execution has not
-  landed yet.
+  validated with "Unknown checks:" otherwise. Since `50d623b`
+  it no longer switches review to auto mode — `--all` does that
+  now (see [[wile review|wile-review]]). `--batch` has since
+  landed as a live flag, but for the `test` task's parallel
+  execution, not for review.
+- `-q --quiet` — Suppress non-essential output. `test` only
+  (`test --quiet`, fault-only output). The strongest short
+  consensus in the survey. The earlier editions of this page
+  listed it as Reserved; that was wrong — `test` has accepted
+  it since `fde4b70`. The `--silent` synonym (open question 3)
+  was deferred until a task adopted `--quiet`; `test` has now
+  done so, so the question is live again — it is not decided
+  here.
 - `-r --raw` — Raw / unformatted output. `content` only. A Wile
   coinage, kept but contained: "raw" here means *simple* output (the
   task's own wording is "simple output"), not byte-raw output, and
@@ -365,30 +457,32 @@ correction now landed in part (see below):
 - `-t --trace` — Trace execution. `cp` only (`Cache` trace lines).
   Wile-specific, kept. If Wile ever gains a `--debug` flag, it must
   be long-only: `-d` is dump.
+- `-y --yes` — Assume yes to confirmation prompts. `dictionary`
+  and `lexicon`, since `6ef46bd` (`unless options.yes?` skips
+  the update prompt). The package-manager spelling, and the
+  natural counterpart to Wile's existing prompts. The prompts
+  now honor it, so `--yes` is a real bypass and not a second,
+  parallel way to say yes.
 
 ### Keep, as Reserved
 
-These eight are in `bin/wile` today and in no task's `Set`. The proposal
-keeps them in the dictionary — Carlos added five of them in `fec56d9`
-as the pool, and dropping them a day later would undo that decision
-without a reason — but records them honestly as Reserved, meaning
-"parseable, not yet usable anywhere" (and, per Carlos 2026-10-31,
-being on the allow-list does not mean being used):
+These forty-four are in `bin/wile` today and in no task's `Set`.
+Four of them are the original pool — `config`, `detailed`,
+`output`, `simulate` — kept in the dictionary as the proposal
+kept them (Carlos added five of them in `fec56d9` as the pool,
+and dropping them a day later would undo that decision without
+a reason). The other forty are the custom-task pool added at
+`eb8f0f7`, listed in *Today's dictionary* above. All forty-four
+are recorded honestly as Reserved, meaning "parseable, not yet
+usable anywhere" (and, per Carlos 2026-10-31, being on the
+allow-list does not mean being used):
 
-- `-a --all` — Apply to all targets. Reserved. Matches `ls`/`du`/`git
-  add`. The future use is obvious (a task that today takes a match
-  and could take all), and `-a` must never become archive mode.
 - `--config=FILE` — Configuration file path. Reserved. Long-only,
   because `-c` is check (see the table). Note the trap inside Wile
   itself: `review --strict` already passes `--config` *to reek and
   rubocop* as a subprocess flag; a future Wile-level `--config`
   must not be confused with those subprocess configs, and its
   description will need to say which config it is.
-- `--format=WORD` — Output format. Reserved. Long-only, because `-f`
-  is force, even though rubocop, reek, and cucumber all use `-f`
-  for format. The most likely first use is a `content` / `order`
-  dump format, or a `list` format — but until a task opts in, it is
-  a name waiting for a meaning, not a meaning waiting for a task.
 - `--detailed` — Display detailed output. Reserved. Adopted at
   `ff6dbf1` in place of the proposal's `--verbose` (see
   *Adopted at ff6dbf1*). Long-only, never `-v` (`-v` is version).
@@ -411,17 +505,17 @@ being on the allow-list does not mean being used):
   natural tasks are `cp` (show the copies), `update` (show the
   README/gemspec diff without writing), and `build` / `install`
   (show the commands).
-- `-q --quiet` — Suppress non-essential output. Reserved. The
-  strongest short consensus in the survey; the first task to need
-  "less output" should take it as-is, with the `silent` question
-  (below) decided at the same time.
-- `-y --yes` — Assume yes to confirmation prompts. Reserved. The
-  package-manager spelling, and the natural counterpart to Wile's
-  existing prompts (`dictionary` / `lexicon`'s `Update ... (Yes/No)?`
-  — which today only accepts an uppercase `Y` — and `gemcheck`'s
-  install prompt). The first task to adopt `--yes` should also
-  fix those prompts to accept it, so `--yes` is a real bypass and
-  not a second, parallel way to say yes.
+
+The forty custom-task flags (`archive` through `user`, as listed
+in *Today's dictionary*) carry their descriptions in `bin/wile`
+itself and need no prose here: they are names a custom task may
+claim, with the short-letter rules of the collision table
+applying to any short they take (`-R` for recursive, `-i` for
+interactive, `-p` for parents — the three shorts in the pool —
+are already assigned by it, and the rest are long-only). A
+custom task that opts in to one of them moves it from Reserved
+to live, and this page's tables gain a row at that point, as
+`all`, `batch`, `format`, `quiet`, and `yes` gained theirs.
 
 ### Adopted at ff6dbf1
 
@@ -539,16 +633,21 @@ its uses. That split is now landed in part, at wile `175da55`:
   non-interactively — and it was the only valued-or-boolean flag
   in Wile, against principle 6.
 - `review`, since `175da55`: `--check` is gone from review's `Set`
-  (`Set['strict', 'only']`), so `wile review --check` is a
+  (`Set['all', 'strict', 'only']` at `0a27f2d`), so `wile review --check` is a
   `UsageError`, exit 64. Selection moved to its own valued flag,
   `--only=CSV` (see *Keep, as live*), and `--check` is now
   strictly boolean check-only across all tasks, as decision 2
-  required. What has *not* landed is the other half of that
-  decision: `--batch` for non-interactive execution. Review's
-  auto mode still rides on `--only` — `--only` both selects the
-  checks and sets `@auto = true` — so the `--batch` half of the
-  refactor remains open, and must not be described as landed
-  until a `--batch` flag actually exists.
+  required. The other half has landed in substance, though not
+  in the letter: `--batch` exists as a live flag since `f3d1de4`,
+  accepted by the `test` task for parallel execution — but
+  review's non-interactive execution is driven by `--all`, not
+  by `--batch`. Since `50d623b`, `--only` only selects the
+  checks; `@auto` follows `options.all?`, so `wile review --all`
+  runs without the prompt loop and `--only` alone does not. The
+  split decision 2 required — selection separate from
+  non-interactive execution — is therefore complete; the
+  specific prescription that review itself would take `--batch`
+  was not the mechanism that landed.
 
 ## The HELP block, as adopted at ff6dbf1
 
@@ -646,11 +745,45 @@ Types:
 
 That makes five valued flags (`config`, `format`, `name`, `only`,
 `output`), all long-only, and nine live flags in total (see
-*Today's dictionary*). The landing was likewise synchronized:
+*Today's dictionary*). The nine-live count repeats the error
+corrected in the header: `format` and `quiet` were already
+accepted by `list` and `test` at `175da55`, so the live count
+then was eleven, not nine. The landing was likewise synchronized:
 `bin/wile`, `man/wile.md`, `man/wile.1`, README's console block,
 and the `.lexicon` (`only`, `csv`, `AVAILABLE_CHECKS`, and the
 `responce` → `response` correction) all moved in the same pull,
 `80fce5b..175da55`.
+
+## The HELP block, as restructured at 0a27f2d
+
+`bin/wile`'s HELP block at `0a27f2d` (version `0.4.261113`) is
+the block reproduced in full in *Today's dictionary* above. It
+differs from the `175da55` block in these ways:
+
+- `--batch` joined the Options block at `f3d1de4`, between
+  `--all` and `--check` (alphabetical by long name, as the
+  ordering rule requires).
+- `--config`, `--detailed`, `--output`, and `--simulate` left
+  the Options block at `eb8f0f7` for a new `Reserved flags for
+  custom tasks` section, which also added forty further flags
+  for custom tasks (see *Today's dictionary*).
+- `--git` left the Options block at `f3d1de4` for the Reserved
+  section (the `ruby` task's `--git` flag was removed the same
+  day, `d29252c`).
+- The `Types:` block grew from three types (`WORD`, `CSV`,
+  `FILE`) to eleven (`ATTRS`, `MODE`, `INTEGER`, `DECIMAL`,
+  `PATTERN`, `USER`, `WHEN`, `URL` added), and the patterns
+  moved from `^...$` anchors to `\A...\z`.
+
+The landing was likewise synchronized: `bin/wile`, `man/wile.md`,
+`man/wile.1`, README's console block, and the `.lexicon` all
+moved in the same pulls (`559164d..0a27f2d`), and the
+`options_dictionary.rb` data file carries the same sixty long
+names as the HELP block (verified live: `wile --simulate`,
+`--config=x`, `--detailed`, `--output=x`, `--format=json`,
+`--quiet`, and `--yes` all print their dictionary entry and
+exit 0, so the Reserved section is parsed as part of the
+allow-list, not skipped as a comment).
 
 ## Keeping an eye on options
 
@@ -729,8 +862,13 @@ decisions, so the page no longer asks what has been answered:
    `HelpParser.csv(:only)`), review's `Set` is now
    `['strict', 'only']`, and `review --check` is a `UsageError`;
    the `--batch` half has not landed, and review's auto mode
-   still rides on `--only`. Until `--batch` lands, the
-   remaining gap in *The `check` correction* above stays open.
+   still rides on `--only`. **Landed in substance 2026-11-12
+   at wile `f3d1de4`:** `--batch` is a live flag, accepted by
+   the `test` task; review's auto mode moved to `--all` at
+   `50d623b`, so `--only` now only selects and review's `Set`
+   is `['all', 'strict', 'only']`. The split this decision
+   required is complete; review itself does not take `--batch`
+   — its non-interactive execution is `--all`.
 3. **`--silent` with `--quiet`: deferred.** Avoids premature
    plumbing in `help_parser` before any task adopts `--quiet`.
 4. **Promote `-n` for simulation? Decided: no.** Keep
@@ -745,19 +883,23 @@ decisions, so the page no longer asks what has been answered:
    global color switching lands, it will be added to `bin/wile`
    as long-only, with semantics governed by [[Colors]].
 
-Still open after ff6dbf1: the `review` `--batch` half of the
-refactor (decision 2, `--only` landed at `175da55`, `--batch`
-not yet implemented); the
-`--silent` decision when the first task adopts `--quiet`
-(decision 3); and the actual landing of `--color` /
-`--no-color` (decision 6).
+Still open after ff6dbf1: the `--silent` decision when the
+first task adopts `--quiet` (decision 3) — `test` has now
+adopted `--quiet`, so the question is live again; and the actual
+landing of `--color` / `--no-color` (decision 6). Decision 2
+is closed in substance (see above).
 
 ## Sources and anchors
 
 - Wile at `2fe7379` (original proposal anchor), at
-  `ff6dbf1` (adoption anchor), and at `175da55` (`--only`
-  anchor): `bin/wile` (HELP block), every
+  `ff6dbf1` (adoption anchor), at `175da55` (`--only`
+  anchor), at `eb8f0f7` (Reserved-section anchor), at
+  `ec65c81` (`--all` live), at `f3d1de4` (`--batch` live),
+  at `50d623b` (review auto on `--all`), and at `0a27f2d`
+  (re-verification anchor): `bin/wile` (HELP block), every
   task's `*_USAGE` `Set` in `lib/wile/tasks/`,
+  `lib/wile/autoloads/options_dictionary.rb` (the sixty
+  long names, verified against the HELP block),
   `lib/wile/usage.rb` (the `Set` allow-list check), and
   `help_parser` 9.0.240926 (`parsea.rb` for bundling, `=`
   values, and `--` handling; `constants.rb` for `VSN`/`HLP`
