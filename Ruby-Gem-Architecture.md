@@ -216,6 +216,30 @@ living template, or its own rules require something else.
   and `rbenv`. That list serves every project Wile helps
   maintain, not just Wile itself, so registry membership does
   not mean Wile strictly needs each row.
+- **Gotcha: the generated gemspec's Ruby floor is
+  major-only.** `Gemspec#ruby_floor`
+  (`lib/wile/autoloads/gemspec.rb:126`, verified at Wile
+  `721f7df`) takes the first integer of the probed Ruby
+  version and writes `s.required_ruby_version = '~> 4.0'`
+  for any Ruby `4.*.*` — `4.0.7` included. `~> 4.0` means
+  `>= 4.0` and `< 5.0`, so the gemspec claims the gem runs
+  on every 4.x, including 4.0, even when the project was
+  only developed and tested on one 4.x and uses features
+  from a later minor. If the project needs a higher minor,
+  raise the floor by hand in the generated gemspec (for
+  example `~> 4.2`); note that `wile update gemspec`
+  regenerates the file from scratch, so a hand-raised floor
+  is overwritten on the next update run and must be
+  re-applied. The other two requirement kinds do not have
+  this trap: runtime gems are written as
+  `s.add_runtime_dependency 'name', '~> major.minor',
+  '>= installed'` from the versions actually installed and
+  scraped, so those constraints resolve against versions
+  that exist in RubyGems; and the system tools go in as
+  plain `s.requirements << 'name: version'` strings, which
+  RubyGems records but does not enforce at install — they
+  tell the installer what the gem was tested with, and a
+  missing or older tool does not break the install.
 - **The license lives in the README, not in `LICENSE.txt`.**
   The full MIT text is the final section of `README.md`, and
   the same text is embedded in the template
