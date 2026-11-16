@@ -88,7 +88,7 @@ puts 'Hello'
 ```
 
 ```console
-$ wile requirements
+$ wile oscheck
 ```
 ````
 

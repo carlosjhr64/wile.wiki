@@ -201,9 +201,21 @@ living template, or its own rules require something else.
   `bin/bootstrap_*` scripts are install tooling, excluded from
   the gem by `.gemignore`, as are `Gemfile`, `test/`, and
   `features/`.
-- **The version source is `.version`, not `version.rb`.** `Info#version` reads `.version` directly (`lib/wile/autoloads/info.rb:43-44`). `lib/wile.rb` does *not* read it: `Wile::VERSION` (`lib/wile.rb:28`) is a propagated literal copy, as is the gemspec's version, both kept in sync by `wile bump` (which rewrites `.version` and substitutes the version into `lib/<project>.rb`, the README, and the gemspec) and `wile update gemspec`, not read dynamically from `.version` at build time. That propagation is a known lag point: any copy can trail the version until the next update run — including `Wile::VERSION` itself, which is what `wile --version` reports.
+- **The version source is `.version`, not `version.rb`.**
+  `Info#version` reads `.version` directly
+  (`lib/wile/autoloads/info.rb:47-49`). `lib/wile.rb` does *not*
+  read it: `Wile::VERSION` (`lib/wile.rb:28`) is a propagated
+  literal copy, as is the gemspec's version, both kept in sync by
+  `wile bump` (which rewrites `.version` and substitutes the
+  version into `lib/<project>.rb`, the README, and the gemspec)
+  and `wile update gemspec`, not read dynamically from `.version`
+  at build time. That propagation is a known lag point: any copy
+  can trail the version until the next update run — including
+  `Wile::VERSION` itself, which is what `wile --version` reports.
 - **The version is not SemVer.** `wile bump` stamps the third
-  segment with the date, `YYMMDD`, giving versions like `0.2.261026` (example; Wile's current version at this writing is `0.3.261102`). Major and minor still move, but the third
+  segment with the date, `YYMMDD`, giving versions like
+  `0.2.261026` (example; Wile's current version at this writing
+  is `0.5.261115`). Major and minor still move, but the third
   segment is a build date, not a patch counter.
 - **The toolchain is a runtime dependency.** The gemspec has
   ten runtime dependencies and zero development dependencies,
@@ -255,7 +267,8 @@ living template, or its own rules require something else.
   The full MIT text is the final section of `README.md`, and
   the same text is embedded in the template
   `cache/README.md.erb`. The gemspec declares `MIT` only. The
-  section does not currently bloat the README: it is 26 lines (169-194) of a 195-line file.
+  section does not currently bloat the README: it is 26 lines
+  (229-254) of a 255-line file.
 - **`History.txt` is not a changelog.** `Project.archive`
   moves a built gem into `pkg/` and appends only version,
   timestamp, and md5sum to `History.txt`. It records no
@@ -269,7 +282,8 @@ living template, or its own rules require something else.
   Methods follow the system Wile's author runs, Debian-family
   `apt-get`, rather than every Linux flavour.
 
-Current notes, not design points: as of Wile `5a1c812`, the gemspec still has no `metadata` block, so no `source_code_uri`,
+Current notes, not design points: as of Wile `35eaf60`, the gemspec
+still has no `metadata` block, so no `source_code_uri`,
 `changelog_uri`, or `bug_tracker_uri`, even though the README
 links to GitHub and to releases. The gemspec date can also lag
 the version date until the next `wile update gemspec` run.
@@ -349,7 +363,7 @@ in `Run`. A task file, an autoload file, or any other feature
 file should not introduce its own external require, and should
 not become a third loading location.
 
-Current tensions at Wile `5a1c812`, recorded here rather than
+Current tensions at Wile `35eaf60`, recorded here rather than
 resolved, because the changes to meet this rule are still to
 be made. Two tensions from the `00fff62` snapshot are now
 resolved and are not repeated here: the bootstrap scripts no
@@ -367,8 +381,9 @@ autoload, and the `RbConfig` autoload:
   `lib/wile.rb` can load `colorize` — but it is a loading
   location all the same.
 - `lib/wile.rb` itself autoloads internal modules (`Run`,
-  `Sysexits`, `Refinement`, `Utilities`) as well as external
-  ones. Whether those core internal autoload registrations
+  `Sysexits`, `Utilities`, `UtilitiesRefinements`,
+  `WileRefinements`) as well as external ones. Whether those
+  core internal autoload registrations
   count as loading in `lib/wile.rb`, or as an exception for
   the entry point that must start `Run`, is part of the
   change to be worked out, not settled here.
@@ -379,9 +394,9 @@ autoload, and the `RbConfig` autoload:
 In Wile today, that shape is already visible: `bin/wile` requires only `../lib/wile` (via `require_relative`) and hands the parsed options to
 `Wile::Run`; `lib/wile.rb` is the entry manifest, with stdlib
 autoloads (including `RbConfig`), an autoloaded `HelpParser`, an eager `colorize`
-require, and autoload entries for `Run`, `Sysexits`,
-`Refinement`, and `Utilities`; `lib/wile/run.rb` holds `Run`
-together with `Wile.autoloads` and the task dispatch; and
+require, and autoload entries for `Run`, `Sysexits`, `Utilities`,
+`UtilitiesRefinements`, and `WileRefinements`; `lib/wile/run.rb`
+holds `Run` together with `Wile.autoloads` and the task dispatch; and
 `lib/wile/tasks/` files reopen `Wile::Tasks` with one task
 method each, loaded only on dispatch.
 
@@ -400,4 +415,4 @@ features load on demand, and tasks load only when commanded.
 Nothing in the goal architecture changes that budget; it names
 where each kind of file belongs in it.
 
-Current as of Wile `0.3.261102` (`4389c2a`), 2026-11-02.
+Current as of Wile `0.5.261115` (`35eaf60`), 2026-11-16.

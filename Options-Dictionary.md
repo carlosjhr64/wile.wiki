@@ -175,7 +175,7 @@ Only fourteen long names are actually accepted by any task today
 
 | Long name | Accepted by | Wile meaning today |
 | --- | --- | --- |
-| `all` | `gemcheck`, `review` | Apply to all targets (`gemcheck --all` searches every rbenv Ruby; `review --all` auto-advances) |
+| `all` | `gemcheck`, `oscheck`, `review` | Apply to all targets (`gemcheck --all` searches every rbenv Ruby; `review --all` auto-advances) |
 | `batch` | `test` | Run in non-interactive batch mode (`test --batch` runs suites in parallel worker threads) |
 | `check` | `dictionary`, `lexicon` | Boolean check-only (see the `check` note below) |
 | `dump` | `content` | Dump the AST (`content --dump`) |
@@ -185,7 +185,7 @@ Only fourteen long names are actually accepted by any task today
 | `name` | `smell` | Filter by list name (`--name=undefined`) |
 | `only` | `review` | Select only specified items (`--only=CSV`, see below) |
 | `quiet` | `test` | Fault-only output (`test --quiet`) |
-| `raw` | `content` | Simple, unformatted output |
+| `raw` | `content`, `tc` | Simple, unformatted output |
 | `strict` | `review` | Strict checks mode |
 | `trace` | `cp` | Trace the cache copy (`Cache.new(trace:)`) |
 | `yes` | `dictionary`, `lexicon` | Assume yes to confirmation prompts |
@@ -340,11 +340,12 @@ recording because a future author might try to shorten them:
    GNU tools accept both `--opt value` and `--opt=value`; Wile
    accepts only the second, and that divergence must be documented
    in task help, not discovered by trial. The `Types:` block
-   (`WORD`, `CSV`, `FILE`) is part of each valued flag's definition, not
-   decoration: `--name` takes a `WORD`, `--output` takes a `FILE`,
-   `--only` takes a `CSV`,
-   and a value that fails its pattern is a usage error. At
-   `ff6dbf1`, `WORD` is `/^[\w-]+$/`, so kebab-case values
+   (`WORD`, `CSV`, `FILE`, `ATTRS`, `MODE`, `INTEGER`, `DECIMAL`,
+   `PATTERN`, `USER`, `WHEN`, `URL`) is part of each valued flag's
+   definition, not decoration: `--name` takes a `WORD`, `--output`
+   takes a `FILE`, `--only` takes a `CSV`, and a value that fails
+   its pattern is a usage error. At `ff6dbf1`, `WORD` is
+   `/^[\w-]+$/`, so kebab-case values
    (`--format=json-pretty`, `--name=foo-bar`) parse; before that
    it was `/^\w+$/` and they did not. At `175da55`, `CSV` is
    `/^[\w-]+(,[\w-]+)*$/`. And valued flags are
@@ -391,8 +392,9 @@ correction now landed (see below):
   reused.
 - `-v --version` — Show version number. Global, via `help_parser`.
   Never reused for verbose.
-- `-a --all` — Apply to all targets. `gemcheck` and `review`, since
-  `ec65c81`. Matches `ls`/`du`/`git add`. `gemcheck --all`
+- `-a --all` — Apply to all targets. `gemcheck`, `oscheck`, and
+  `review`, since `ec65c81` (`oscheck` since its rename landed).
+  Matches `ls`/`du`/`git add`. `gemcheck --all`
   searches every installed rbenv Ruby instead of just the
   previous one; `review --all` auto-advances through passing
   files and drives review's auto mode (see *The `check`
@@ -446,7 +448,7 @@ correction now landed (see below):
   was deferred until a task adopted `--quiet`; `test` has now
   done so, so the question is live again — it is not decided
   here.
-- `-r --raw` — Raw / unformatted output. `content` only. A Wile
+- `-r --raw` — Raw / unformatted output. `content` and `tc`. A Wile
   coinage, kept but contained: "raw" here means *simple* output (the
   task's own wording is "simple output"), not byte-raw output, and
   it must never be extended to mean recursive or reverse.

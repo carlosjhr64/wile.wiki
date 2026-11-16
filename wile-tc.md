@@ -8,9 +8,16 @@ part of the template.
 ```console
 $ wile help tc
 
-## wile tc ###
+## wile tc ##
+Lists custom unit tests in project, or wile template gates.
+Scopes:
+  * project    Custom project unit tests (default)
+  * wile       Wile template quality gates
+  * all        Both project and Wile tests
+Options:
+  --raw        Suppress headers and spaces
 Usage:
-  wile tc # lists custom unit tests in project
+  wile tc [<scope>] [<match>+] [--raw] # lists unit tests
 ```
 
 ## How it works
@@ -19,9 +26,10 @@ Usage:
 (`Cache#p2c_hash` keys matching `^test/tc_`, honoring `.wileignore`) and
 subtracts it from the project's `test/tc_*` files. What remains is custom —
 tests the project added beyond the template. The ordered section prints
-only the custom tests the ranked lib files imply (via `NvimFiles`), in
-that order; custom tests with no ranked-lib counterpart are silently
-dropped, never printed. If there are none, it warns `No custom test/tc_*`
+the custom tests the ranked lib files imply (via `NvimFiles`), in
+that order; any other custom test — one with no ranked-lib
+counterpart — is appended after them, sorted (`order_tc_custom`,
+`tc.rb:62-72`). If there are none, it warns `No custom test/tc_*`
 in red.
 
 The ranked-lib → test mapping is mechanical (see
@@ -41,5 +49,6 @@ $ wile tc
 ## Gotchas
 
 - This lists files; it doesn't run them. That's [[wile test|wile-test]].
-- In Wile itself there is now one custom test, `test/tc_ut_tasks`
-  (at wile `f01fab1`), and `wile tc` lists it under the mapping above.
+- In Wile itself there are now 16 custom tests, the `test/tc_ut_*`
+  files (at wile `35eaf60`); `test/tc_ut_tasks` is now
+  `test/tc_ut_tasks_slow`.

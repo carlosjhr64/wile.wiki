@@ -73,6 +73,6 @@ $ wile order lib/wile/tasks/order.rb dump
   means it is. [[wile review|wile-review]] relies on this.
 - Only methods within the same category block are reordered relative to
   each other; categories never mix.
-- Method names containing regex metacharacters (notably `[]`) can break the
-  dependency matching (`String#namex`, `lib/wile/refinement.rb:94-99` builds
-  a regex from the name unescaped).
+- Method names containing regex metacharacters (notably `[]`) are safe:
+  `String#namex` (`lib/wile/wile_refinements.rb:99-105`) builds the
+  match with `Regexp.escape`, with `[]` handled specially.

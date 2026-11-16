@@ -19,8 +19,9 @@ pane it is running in (`tmux display-message -p '#P'`). A command
 argument runs that command under a blue `# <cmd>:` header instead
 of the preset, and any flag prints HELP — exiting 0 only for
 `-h` or `--help` alone, and 64 for any other flag (wile
-`e5d8fb9`). Either way it
-clears the screen first, then fills the pane:
+`e5d8fb9`). A flag prints HELP and exits before anything is
+cleared; otherwise it clears the screen first, then fills the
+pane:
 
 | Pane | Display |
 |---|---|
@@ -50,14 +51,18 @@ hand.
 
 ## Dependencies
 
-`pane` requires the `colorize` gem, and its `# Also:` block registers
-`colora` and `rubocop` as dependencies — the "magic comments" the
-Gemfile/gemspec generators scrape, since the script shells out to
-those commands without requiring their libraries (see
-[[wile gemfile|wile-gemfile]]). Everything else it runs is the project's own tooling: `git`, `wile`, `ncal`, and `agy`, plus `clear` (every run) and `tmux` (to learn its own pane number when no argument is given) (the gemspec
-carries the scraped `agy: 1.4` requirement, though
-`wile requirements` doesn't probe it — see
-[[Technical Debt|Technical-Debt]]).
+`pane` requires the `colorize` gem, and its `# wile: require`
+lines (`cache/.bin/pane:42-43`) register `colora` and `rubocop`
+as dependencies — the "magic comments" the Gemfile/gemspec
+generators scrape, since the script shells out to those commands
+without requiring their libraries (see
+[[wile gemfile|wile-gemfile]]). Everything else it runs is the
+project's own tooling: `git`, `wile`, `ncal`, and `agy`, plus
+`clear` (every run) and `tmux` (to learn its own pane number
+when no argument is given). The gemspec carries the scraped
+`agy: 1.5` requirement, and `wile oscheck` probes it from
+`data/command_version.tsv:5` — see
+[[Technical Debt|Technical-Debt]].
 
 ## The session it presumes
 

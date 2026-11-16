@@ -9,7 +9,7 @@ contents.
 $ wile help info
 
 ## wile info ##
-Show much info as found in gemspec.
+Show as much info as found in gemspec.
 Usage:
   wile info # show project info
 ```

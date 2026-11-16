@@ -8,7 +8,8 @@ differences. Files matching a matcher are checked; others are skipped.
 ```console
 $ wile help compare
 
-## wile compare ###
+## wile compare ##
+Compares project files with template.
 Usage:
   wile compare [<match>+] # compares project with template
 ```
@@ -16,14 +17,14 @@ Usage:
 ## How it works
 
 `lib/wile/tasks/compare.rb:15-22`. It builds a project-file → template-file
-map from the template (`p2c_and_missing`, `compare.rb:48-53`, via
+map from the template (`p2c_and_missing`, `compare.rb:55`, via
 `Cache#p2c_hash`, `lib/wile/autoloads/cache.rb:36`),
 honoring `.wileignore`. Files present in the template but missing from the
 project print under `# Missing:` in red. Each present file is diffed against its template counterpart (`compare.rb:86-95`): `diff -sq` by default (output discarded, only the pass/fail marker is shown), and `diff --color=always` — plain `diff` when colorization is disabled (piped/non-tty output) — when a matcher is given and the diff itself is shown. `.erb` template files are rendered with
-the project's info before diffing (`diff_erb`, `compare.rb:98-105`), so the
+the project's info before diffing (`diff_erb`, `compare.rb:103`), so the
 comparison is against what the template *would* generate.
 
-Markers and colors: `✓` green identical, `Δ` blue expected-but-changed, `✗` red different. The expected list is `EXPECTED_CHANGES` (`compare.rb:30-38`): README.md, version/dotfiles, anything under `lib/`, `bin/`, `.bin/`, `.git/`, `man/`, `.tasks/`, Gemfile,
+Markers and colors: `✓` green identical, `Δ` blue expected-but-changed, `✗` red different. The expected list is `EXPECTED_CHANGES` (`compare.rb:37-45`): README.md, version/dotfiles, anything under `lib/`, `bin/`, `.bin/`, `.git/`, `man/`, `.tasks/`, Gemfile,
 TODO.md, CREDITS.md, History.txt, the ignore files, `.dictionary`,
 `.lexicon`, and the rubocop/reek/cucumber configs. Template custom tasks
 follow the same scheme: a modified one shows blue `Δ`, and a deleted

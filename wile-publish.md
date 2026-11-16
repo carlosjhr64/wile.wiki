@@ -16,26 +16,26 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/publish.rb:19-25`, in order:
+`lib/wile/tasks/publish.rb:14-21`, in order:
 
-1. `verify_version!` (`publish.rb:29-32`): the argument must match
+1. `verify_version!` (`publish.rb:26-29`): the argument must match
    `/^\d+\.\d+\.\d+$/` and equal the current project version
-   (`Info#verify_version!`, `lib/wile/autoloads/info.rb:33-35`); the version
-   must not already exist as a git tag (`Git.already_published!`,
-   `lib/wile/autoloads/git.rb:27-30`).
-2. `project_ready!` (`publish.rb:42-48`): git tree must be clean, no leftover
+   (`Info#verify_version!`, `lib/wile/autoloads/info.rb:35-37`); the version
+   must not already exist as a git tag (`Git.verify_unpublished!`,
+   `lib/wile/autoloads/git.rb:33-36`).
+2. `project_ready!` (`publish.rb:47-53`): git tree must be clean, no leftover
    `.gem` — then `Test.test!` runs the
    *entire* test suite. Any failure aborts the publish. Note the
    gemspec-freshness check does *not* run here: `gmu.clean! &&
    gmu.ready!` short-circuits because `clean!` returns `nil` on success,
    so `ready!` (the 5-minute check) is never called in the publish flow,
    and a stale gemspec will not make `project_ready!` refuse.
-3. `publish_and_archive!` (`publish.rb:35-40`): `gem build`, then
+3. `publish_and_archive!` (`publish.rb:39-44`): `gem build`, then
    `gem push <pkg>` to rubygems.org, then `Project.archive`
    (`lib/wile/autoloads/project.rb:8-14`) moves the `.gem` into `pkg/` and
    appends a `History.txt` entry: `# <version> / <timestamp>` plus the
    `md5sum` of the archived gem.
-4. `commit_and_tag!` (`publish.rb:29-33`): `git commit -a -m <version>`,
+4. `commit_and_tag!` (`publish.rb:32-36`): `git commit -a -m <version>`,
    `git tag <version>`, `git push`.
 
 ## Examples

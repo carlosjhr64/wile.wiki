@@ -16,10 +16,11 @@ system('colora')
 ```
 
 `pane` declares the dependency without requiring the library — the
-`# Also: # require 'colora'` block in `.bin/pane` is one of the
+`# wile: require 'colora'` line in `.bin/pane`
+(`cache/.bin/pane:42`) is one of the
 "magic comments" the Gemfile/gemspec generators scrape (see
 [[wile gemfile|wile-gemfile]] and [[pane]]). `colora`'s other
-in-project use is `wile todo` (`lib/wile/tasks/todo.rb:24`), which
+in-project use is `wile todo` (`lib/wile/tasks/todo.rb:26`), which
 runs it over `TODO.md` with `--on`/`--off` patterns —
 `colora --on='^#\sTODO' --off='^#' TODO.md` — highlighting the TODO
 section and muting the rest.
@@ -33,5 +34,7 @@ $ gem install colora
 It is a runtime dependency of Wile itself (`wile.gemspec`:
 `colora ~> 1.0, >= 1.0.250401`), so the bootstrap gems phase
 installs it with the bundle on a fresh machine — no separate step.
-`wile requirements` probes it as `colora --version`, floor `1.0`
-(`command_version.rb:13`). See [[wile requirements|wile-requirements]].
+`wile oscheck` probes it as `colora --version`
+(`data/command_version.tsv:37`); there is no version floor any
+more — `oscheck` reports the installed version only. See
+[[wile oscheck|wile-oscheck]].

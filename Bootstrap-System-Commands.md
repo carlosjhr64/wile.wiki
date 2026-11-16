@@ -23,17 +23,20 @@ With [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] (Ruby),
 [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]] (the plugins)
 landed, four system commands that Wile, its tasks, or the template's pane scripts actually invoke were still covered by no phase:
 
-| Command | Tier | Invoked by | `wile requirements` expects |
+| Command | Tier | Invoked by | `wile oscheck` probes |
 |---|---|---|---|
-| `diff` | **required** | `wile dictionary`, `wile lexicon`, `wile compare`; the template's `tc_dictionary`/`tc_lexicon` | ≥ 3.8 |
-| `pandoc` | **required** | `wile update` (manpage generation from markdown) | ≥ 2.17 |
-| `tmux` | optional | `.bin/pane`, `.bin/panes` (and their `cache/` copies) | ≥ 3.3 |
-| `ncal` | optional | `.bin/pane` (the calendar pane) | man-page year ≥ 2019 |
+| `diff` | **required** | dictionary, lexicon, compare | `diff --version` |
+| `pandoc` | **required** | `wile update` (manpage generation) | `pandoc -v` |
+| `tmux` | optional | `.bin/pane`, `.bin/panes` | `tmux -V` |
+| `ncal` | optional | `.bin/pane` (the calendar pane) | man-page year (`:man`) |
 
-(Expected versions are the `CommandVersion::COMMAND_VERSION`
-entries, `lib/wile/autoloads/command_version.rb`. Note `ncal`'s
-probe is the `:man` kind — it reads the year off the man page, so
-there is no `ncal --version` number to compare.)
+(`wile oscheck` probes the installed version of each command
+from `data/command_version.tsv` and reports it; it compares
+against no floor. The gemspec still carries informational
+`s.requirements` rows such as `diff: 3.8` and `ncal: 2019`,
+which nothing enforces. Note `ncal`'s probe is the `:man` kind
+— it reads the year off the man page, so there is no
+`ncal --version` number to compare.)
 
 The tiers are Carlos's ruling (2026-10-23). `diff` is required because Wile's own tasks and tests shell out to it (native GNU diff since `15dff42`, replacing `colordiff`); `pandoc` is required since `9a64a56` because `wile update` generates the man page through it.
 `tmux` is just optional: nothing in Wile itself invokes it —
@@ -80,10 +83,9 @@ earns a notice, not a failure.
   classifies by end state (required prerequisite unavailable),
   and `EX_UNAVAILABLE` is the more specific error.
 - **Presence-only, no version floors.** The script checks that
-  the commands exist, not their versions. Probing against the
-  requirements floors is **deferred (Carlos, 2026-10-23)** until
-  the single-sourcing work is taken up — where the floors live
-  is exactly what that design decides (see
+  the commands exist, not their versions. Probing against
+  floors is gone with the floors: `wile oscheck` reports
+  installed versions and compares them against no floor (see
   [[Technical Debt|Technical-Debt]], "Single-source the version
   floors"). For the apt four, presence plus a current distro
   is a reasonable stand-in meanwhile; the one command whose
@@ -138,14 +140,16 @@ was split out by Carlos's ruling (2026-10-23): the `nvim`
 install is **not an `apt-get` install**, so it does not belong
 in this script. It is the one command whose version genuinely
 worries — pre-1.0, with breaking changes between releases —
-and apt cannot reach the ≥ 0.12 floor anyway (Debian 12 ships
-neovim 0.7.2, Ubuntu 24.04 ships 0.9.5); it must come from the
-upstream Neovim repo. The follow-on landed the same day as
+and apt ships neovim far older than the latest stable
+(Debian 12 ships neovim 0.7.2, Ubuntu 24.04 ships 0.9.5); it
+must come from the upstream Neovim repo. The follow-on landed
+the same day as
 [[bootstrap_install_neovim|Bootstrap-Install-Neovim]], which
 installs the latest stable release into `~/.local` with a
 SHA256 digest check. Keeping this script apt-only is also
-what keeps it simple: no command→package name mapping (apt's
-package is `neovim`), no second install route.
+what keeps it simple: the one command→package name mapping is
+`diff` → `diffutils` (`bin/bootstrap_system_commands:49`), and
+there is no second install route.
 
 ## Out of scope, deliberately
 
@@ -153,12 +157,14 @@ package is `neovim`), no second install route.
   grep, diffutils, man-db, ncurses, and friends: what any
   sensible Linux already has. This phase assumes them, the same
   assumption [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] makes;
-  if one is genuinely missing, `wile requirements` shows it and
+  if one is genuinely missing, `wile oscheck` shows it and
   the distro's base install is the fix, not this script.
-- **The registry-only rows.** `COMMAND_VERSION` is a
-  version-probe registry serving every project Wile helps
-  maintain, not just Wile's own requirements (Carlos's
-  reframing, 2026-10-22 — see [[Technical Debt|Technical-Debt]]).
+- **The registry-only rows.** `data/command_version.tsv`
+  is a version-probe registry serving every project Wile
+  helps maintain, not just Wile's own requirements
+  (Carlos's reframing, 2026-10-22 — see
+  [[Technical Debt|Technical-Debt]]). The in-code
+  `COMMAND_VERSION` constant it replaced is gone.
   Rows like `GET`, `ripper-tags`, `stree`, `todo.sh`, and
   `xdg-open` are never invoked by Wile or its template; they
   belong to other projects. This script installs only what Wile

@@ -5,7 +5,7 @@ proposal by Carlos and Antigravity (2026-11-03), reviewed by Fluffy the
 same day. The convention below is adopted policy, not a proposal.
 
 **Migration landed at wile `f01fab1` (version `0.3.261103`):** the code
-now follows this convention. Wile carries `test/tc_ut_tasks`,
+now follows this convention. Wile carries `test/tc_ut_tasks_slow`,
 `lib/wile/tasks/tc.rb` maps lib files to `test/tc_ut_*`, and
 `cache/test/tc_lib_tests` expects `test/tc_ut_*` (see *Migration*
 below). The pages describing current behaviour —
@@ -30,7 +30,8 @@ reviewed by Fluffy the same day. The expanded Tier 3 section below
 is adopted policy, not a proposal. Unlike method naming, it needs
 no code harmonization: the current tree already conforms, at wile
 `fc7ab3c` (version `0.3.261103`) with 7 feature files, 14
-scenarios, and 94 steps.
+scenarios, and 94 steps; the tree has since grown to 23 files,
+103 scenarios, and 553 steps.
 
 **Feature content adopted 2026-11-04** — written by Fluffy from
 the amended proposal by Carlos and Antigravity (2026-11-04),
@@ -60,11 +61,12 @@ compute from the filename alone.
 ### Tier 1: Template quality gates (`test/tc_<gate>`)
 
 Universal repository health checks shipped from `cache/test/` to every
-scaffolded project. These 14 filenames are a reserved vocabulary,
+scaffolded project. These 15 filenames are a reserved vocabulary,
 tracked via template parity (`wile compare`):
 
 - `test/tc_comments` — inline comment formatting and standards.
-- `test/tc_cucumber` — feature scenario test runner.
+- `test/tc_cucumber_slow` — feature scenario test runner.
+- `test/tc_dependency_scrapes` — dependency-scraper line lint.
 - `test/tc_dictionary` — spelling whitelist verification.
 - `test/tc_encoding` — UTF-8 and file encoding validation.
 - `test/tc_lexicon` — code symbol vocabulary tracking.
@@ -80,7 +82,7 @@ tracked via template parity (`wile compare`):
 - `test/tc_version` — authoritative `.version` synchronization check.
 - `test/tc_weird_filenames` — filename character set enforcement.
 
-Rule: domain unit tests must never reuse these 14 names. The `tc_ut_`
+Rule: domain unit tests must never reuse these 15 names. The `tc_ut_`
 infix is what keeps them apart — `tc_ut_version` is a unit test, not
 the `tc_version` gate.
 
@@ -102,6 +104,9 @@ project directory, then joins the rest with `_`:
 
 The test class inside the file follows the same mapping in PascalCase:
 `test/tc_ut_tasks` → `class TestUtTasks < Test::Unit::TestCase`.
+Long-running suites carry a `_slow` suffix for batch
+prioritisation (`test/tc_ut_tasks_slow`); the suffix is not part
+of the mapping.
 
 Note the extensionless names: like every other `tc_*` runner, these
 are executable scripts, not `*_test.rb` files.
@@ -109,7 +114,7 @@ are executable scripts, not `*_test.rb` files.
 ### Tier 3: Feature and integration tests (`features/*.feature`)
 
 End-to-end command execution and user-facing CLI behaviour lives
-in `features/`, run via Cucumber through `test/tc_cucumber`.
+in `features/`, run via Cucumber through `test/tc_cucumber_slow`.
 `.feature` files live flat directly in `features/`; the only
 subdirectories are `step_definitions/` and `support/`.
 
@@ -127,9 +132,8 @@ an unadorned `help.feature` or `version.feature`:
 
 Because these files are rendered from `.erb` templates, they are
 generated files, not verbatim twins. In Wile, rendering either
-template with `wile` reproduces the root file byte-for-byte, yet
-`wile compare` still shows ✗ for both; treat that ✗ as
-generated-file tracking, not drift.
+template with `wile` reproduces the root file byte-for-byte, and
+`wile compare` shows ✓ for both at wile `35eaf60`.
 
 #### Tier 3B: Domain subcommand and aspect features
 
@@ -143,7 +147,12 @@ features/<project>_<command_or_aspect>.feature
 Task features verify a subcommand defined in
 `lib/<project>/tasks/<task>.rb`:
 
-- `lib/wile/tasks/content.rb` → `features/wile_content.feature`
+- `lib/wile/tasks/content.rb` → seven
+  `features/wile_content_sample*.feature` files (`sample`,
+  `sample_calls`, `sample_constants`, `sample_methods`,
+  `sample_operators`, `sample_refinements`, `sample_scopes`), all
+  tagged `@wile_content` and titled "Testing wile content task
+  with sample_* fixture".
 - `lib/wile/tasks/help.rb` → `features/wile_help.feature`
 - `lib/wile/tasks/list.rb` → `features/wile_list.feature`
 - `lib/wile/tasks/order.rb` → `features/wile_order.feature`
@@ -165,15 +174,17 @@ concern, for example `features/wile_custom_tasks.feature` or
 
 Scope, as with the other tiers: this convention defines what a
 feature file is called when authored. It does not claim every task
-has a feature — Wile has 27 tasks in `lib/wile/tasks/` and 5
+has a feature — Wile has 27 tasks in `lib/wile/tasks/` and 21
 domain features today — and adopting it does not close the open
 per-task Cucumber coverage debt.
 
 #### Inside a feature file
 
-Every `.feature` file begins, on line 1, with a single tag
-matching its basename, followed by a disambiguated Feature
-title (landed at wile `32ebd2d`):
+Every `.feature` file begins, on line 1, with a single tag —
+usually matching its basename, except the seven
+`wile_content_sample*.feature` files, which share `@wile_content` —
+followed by a disambiguated Feature title (landed at wile
+`32ebd2d`):
 
 - Tier 3A: `Feature: Testing <project> help option` /
   `Feature: Testing <project> version option`
@@ -185,14 +196,14 @@ The tags are:
 
 - `features/help.feature` → `@help`
 - `features/version.feature` → `@version`
-- `features/wile_content.feature` → `@wile_content`
+- `features/wile_content_sample*.feature` (seven files) → `@wile_content`
 - `features/wile_help.feature` → `@wile_help`
 - `features/wile_list.feature` → `@wile_list`
 - `features/wile_man.feature` → `@wile_man`
 - `features/wile_order.feature` → `@wile_order`
 
 Tags are for targeted manual runs (`cucumber -t @wile_list`).
-The automated suite does not filter by tag: `test/tc_cucumber`
+The automated suite does not filter by tag: `test/tc_cucumber_slow`
 and `wile test` run the entire feature set.
 
 Every feature defines the same Background, setting the CLI
@@ -223,8 +234,9 @@ split:
 - `features/step_definitions/<project>_steps.rb` — project-specific
   steps, only if custom steps beyond `command_steps.rb` are
   needed; none exists in Wile today.
-- `features/support/env.rb` — requires `open3`, `json`, and
-  `digest`, and sets `RUBYLIB`, tracked via template parity from
+- `features/support/env.rb` — requires `open3`, `json`, `digest`,
+  and `fileutils`, and sets `RUBYLIB`, tracked via template parity
+  from
   `cache/features/support/`. Both shipped files are byte-identical
   to their cache twins, and `wile compare` shows ✓ for both.
 
@@ -232,9 +244,10 @@ split:
 
 Naming says what a feature file is called; this subsection says
 what goes inside it. It describes current behaviour at wile
-`fc7ab3c`: all 7 files, all 14 scenarios, all 87 step lines
-follow it, so adopting it required no file, template, or code
-change.
+`fc7ab3c`: the tree then held 7 files, 14 scenarios, and 87 step
+lines, so adopting it required no file, template, or code change.
+The tree has since grown to 23 files, 103 scenarios, and 553
+step lines.
 
 Layout: tag on line 1 and `Feature:` on line 2, with no blank
 line between them; Background and Scenario headers at 2 spaces;
@@ -247,9 +260,12 @@ line before the comment — that is how the `-h --help` comment in
 `help.feature` is placed, and it is the one comment in the tree.
 
 Lifecycle: every scenario runs the same four phases, in this
-order, and the guards come before any payload assertion, so a
-crash reports as a status or stderr failure rather than a
-confusing stdout mismatch:
+order — but the guards do not always come first: 28 scenarios
+assert stdout before the status guard (the 21
+`wile_content_sample*` scenarios, which put
+`stdout is fixture` first, and the 7 `wile_order` scenarios,
+which do the same), so a crash there reports as a stdout
+mismatch first. The intended order is:
 
 ```gherkin
   Scenario: <title>
@@ -264,8 +280,9 @@ The Given step is omitted only for the bare default invocation,
 as in `wile_man.feature`. The stderr guard is `stderr is ""`
 for clean runs, or `stderr includes` for expected stderr content
 written by design, such as the `# Start:` and `# End:` progress
-markers in `wile order`. Today every scenario in the tree
-asserts exit status `"0"`; this standard governs the structure
+markers in `wile order`. Today 67 scenarios assert exit status
+  `"0"`, 15 assert `"1"`,
+and 21 assert `"64"`; this standard governs the structure
 of scenarios when authored, and does not require adding failure
 scenarios, nor close the negative-testing coverage debt.
 
@@ -283,6 +300,11 @@ precision:
   `@stdout.inspect`). The most precise, and the most brittle
   against formatting or whitespace tweaks; unused in Wile today,
   reserved for strict minimal-output commands.
+- Exact fixture — `stdout is fixture '<filename>'` (whole-output
+  equality against a file in `features/fixtures/`), used by the
+  `wile_content_sample*` and `wile_order` scenarios.
+- Fixture setup — `Given fixture link "<target>"` (symlinks a file
+  from `features/fixtures/` into place before the run).
 - Header banner — `header is "## <title> ##"`, which checks the
   first line of stdout exactly. Preferred for help and manpage
   banners without coupling the test to the body.
@@ -318,16 +340,22 @@ is `snake_case` and starts with `def test_`.
 
 ### Tier 1 methods
 
-For a single-purpose gate, the method name strictly matches the gate
+For a single-purpose gate, the method name usually matches the gate
 name: `def test_<gate>`. So `test/tc_comments` defines
 `def test_comments`, `test/tc_rubocop` defines `def test_rubocop`,
-and so on for the 14 gates listed above.
+and so on for the 15 gates listed above.
 
 The sole Tier 1 outlier was `test/tc_readme_rocket_check`, which
 defined `def test_readme_rocket_test` in
 `class TestReadmeRocketTest`. It normalized at wile `fc7ab3c` to
 `def test_readme_rocket_check` in `class TestReadmeRocketCheck`
 (see *Harmonization* below), so there is no Tier 1 outlier left.
+Two gates now break the strict form, so the rule above is the
+usual form, not a strict one: `cache/test/tc_dependency_scrapes`
+defines six methods (`test_require_lines`, `test_valid_lines`,
+and so on), none named `test_dependency_scrapes`; and
+`cache/test/tc_cucumber_slow` defines `test_cucumber`, not
+`test_cucumber_slow`.
 
 For a multi-facet gate, each method identifies the facet and ends
 with the gate name: `def test_<facet_or_target>_<gate>`. The only
@@ -346,14 +374,16 @@ def test_<method>_<scenario>[_<outcome>]
 `<method>` is the snake_case method under test, `<scenario>` is the
 input, state, or condition, and `[<outcome>]` is the expected
 behaviour when it is not evident from the scenario. From
-`test/tc_ut_tasks` (testing `Tasks#find`): `test_find_exact`,
-`test_find_prefix`, `test_find_suffix`, `test_find_substring`,
-`test_find_ambiguous_returns_nil`,
-`test_find_ambiguous_prefix_falls_back_to_suffix`,
-`test_find_short_or_empty_returns_nil`, and
-`test_find_unmatched_returns_nil`. A method needing only a single
-comprehensive test, with no sub-scenarios, is just
-`def test_<method>`.
+`test/tc_ut_tasks_slow` (testing `Tasks#find`): a single
+comprehensive `def test_find`, covering exact, prefix, suffix,
+and substring matches plus ambiguous, short, empty, and
+unmatched inputs. A method needing only a single comprehensive
+test, with no sub-scenarios, is just `def test_<method>` — the
+form `test_find` takes. Other methods in the same file follow
+the scenario form, for example `test_build_flow` and
+`test_install_short_circuit`, and a second class,
+`TestUtTasksExtra`, holds the remaining flows
+(`test_review_files`, `test_mkdir`, `test_bump_flow`).
 
 For a class or singleton method, prefix with `class_`:
 
@@ -371,13 +401,14 @@ class name, downcased:
 def test_<receiver>_<method>[_<scenario>]
 ```
 
-From `test/tc_ut_refinement`: `test_array_unique`,
+From `test/tc_ut_wile_refinements`: `test_array_unique`,
 `test_array_display`, `test_array_display_empty`,
 `test_enumerable_first_truthy_value`,
 `test_enumerable_first_truthy_none`, `test_file_match_bang`,
 `test_file_sub_bang`, `test_kernel_system2`, `test_object_as`,
-`test_string_camel_case`, `test_string_snake_case`, and
-`test_string_namex_operators`.
+`test_string_camel_case`, `test_string_snake_case`,
+`test_string_pascal_case`, `test_string_kebab_case`,
+`test_string_namex`, and `test_string_namex_operators`.
 
 When the test's sole purpose is verifying an exception, the form is
 `def test_<method>_raises_<exception_or_condition>`, for example
@@ -416,14 +447,14 @@ check. Names use clear domain terminology rather than cryptic
 shorthand, and each method evaluates a single coherent concept or
 scenario, so a failure isolates one scenario. A scenario test may
 still assert several inputs for that one scenario, as
-`test_find_exact` does.
+`test_find` does.
 
 ### Advisory tooling alignment
 
 `test/test_helper.rb` provides `TestModule::Coverage`, an advisory
 helper that prints non-failing yellow warnings for methods lacking
 a test. It is primarily for downstream projects scaffolding from
-the template; neither `tc_ut_tasks` nor `tc_ut_refinement` invokes
+the template; neither `tc_ut_tasks_slow` nor `tc_ut_wile_refinements` invokes
 it today. Adopting this naming does not make `Coverage` a gate,
 and it does not enforce per-lib coverage on Wile itself.
 
@@ -450,7 +481,7 @@ end
 
 Second, `Coverage#test_method` accepts the canonical name, any
 scenario-prefixed variant of it (so splitting a method into
-`test_find_exact`, `test_find_prefix`, and so on satisfies the
+`test_find_exact`, `test_find_prefix`, and so on would satisfy the
 audit for `find`), and the legacy `_wut` form for a `?` method.
 As landed, this is implemented with two new helpers:
 `covered?` (canonical check, then the `_wut` legacy check for a
@@ -501,7 +532,8 @@ and the `tc_lib_tests` expectation disagree:
    migration commit also carries `0.3.261102` → `0.3.261103`).
 
 Wile's own `test/` now follows the new names: `test/tc_ut_tasks`,
-listed by `wile tc`.
+listed by `wile tc` (later renamed `test/tc_ut_tasks_slow` with
+the `_slow` suffix for batch prioritisation).
 
 ## Harmonization
 
@@ -523,7 +555,8 @@ disagreed and `wile compare` stayed green on the changed files:
    canonical `_predicate`, legacy `_wut`, and operator names all
    accepted; only a genuinely uncovered method flagged), the
    targeted tests (`tc_readme_rocket_check`,
-   `tc_ut_tasks`, `tc_ut_refinement`), RuboCop and Reek on the
+   `tc_ut_tasks`, `tc_ut_refinement` — now `tc_ut_tasks_slow` and
+   `tc_ut_wile_refinements`), RuboCop and Reek on the
    changed files, and `wile compare` (changed twins ✓).
 
 Wile's code now follows the method convention in full. The one
@@ -554,12 +587,13 @@ regression.
 - Feature naming, formerly open, now CLOSED at wile `32ebd2d`:
   Feature titles are disambiguated. Formerly, `help.feature`
   and `wile_help.feature` both carried "Testing wile help".
-  Now all 7 titles are unique and self-describing: Tier 3A
+  Now all titles are unique and self-describing: Tier 3A
   "Testing wile help option" and "Testing wile version option";
-  Tier 3B tasks "Testing wile content task", "Testing wile help
-  task", "Testing wile list task", and "Testing wile order
-  task"; and the aspect "Testing wile man page". The landing
-  was a single title-only commit touching all 7 feature files
-  and the 2 template `.erb` files, verified in a chat-only
-  review with no per-file reports, with Cucumber still at 14
-  scenarios and 94 steps passed.
+  Tier 3B tasks the seven "Testing wile content task with
+  sample_* fixture" titles, "Testing wile help task",
+  "Testing wile list task", and "Testing wile order task"; and
+  the aspect "Testing wile man page". The landing was a single
+  title-only commit touching all 7 feature files and the 2
+  template `.erb` files, verified in a chat-only review with no
+  per-file reports, with Cucumber still at 14 scenarios and 94
+  steps passed.

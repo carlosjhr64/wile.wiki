@@ -5,7 +5,7 @@ plugins Wile's workflow runs on.
 
 **Status: landed** — upstream `6e608b8` (2026-10-21; the earlier
 `c8d2da1` commit contained only the README change — the script file
-itself was added in the follow-up). Current as of `5a1c812` (2026-11-01). This
+itself was added in the follow-up). Current as of `35eaf60` (2026-11-15). This
 page began as the agreed design spec and now records the landed
 script and its review.
 
@@ -92,10 +92,22 @@ Carlos's prompting:
   `theme-local` reports no version anywhere. (`@ref` pinning
   exists, but neither plugin's workflow uses it, and pinning would
   contradict the bring-to-latest bootstrap model — not used.)
-- **What `wile requirements` probes afterwards** (`lib/wile/autoloads/command_version.rb`) — not probes the script itself runs. The script re-verifies Fisher only (see "The landed script"); a successful plugin install is the plugins' verification, by design (see "Possible TODOs"). Requirements then probes the *installed code*, not any Fisher-tracked state (there is none):
-  - `fish -c 'fisher --version'` ≥ 4.4
-  - `carlosjhr64/theme-local` present in `~/.config/fish/fish_plugins`
-  - `fish -c 'goto --version'` ≥ 2.1
+- **What `wile oscheck` probes afterwards**
+  (`data/command_version.tsv`) — not probes the script itself
+  runs. The script re-verifies Fisher only (see "The landed
+  script"); a successful plugin install is the plugins'
+  verification, by design (see "Possible TODOs"). Oscheck then
+  probes the *installed code*, not any Fisher-tracked state
+  (there is none), and reports the installed version — it
+  compares against no floor:
+  - `fish -c 'fisher --version'` (TSV row 109)
+  - `carlosjhr64/theme-local` in `~/.config/fish/fish_plugins`
+    (TSV row 26, the `:fish_plugin` probe)
+  - `fish -c 'goto --version'` (TSV row 25)
+
+  The script's own `FISHER_MIN_VERSION = '4.4'`
+  (`bin/bootstrap_fisher_plugins:26`) still stands as its
+  hardcoded floor; oscheck does not re-check it.
 
   The expected end state of `~/.config/fish/fish_plugins`:
 
@@ -172,5 +184,5 @@ exits 1. See [[Exit Codes|Exit-Codes]].
   possible where a plugin happens to offer one — a
   `<command> --version` the author chose to implement (as
   `pkg-goto`'s `goto --version`), or a `.version` file to read —
-  which is why `wile requirements`' own probes are a per-plugin
+  which is why `wile oscheck`'s own probes are a per-plugin
   patchwork rather than a standard. Nothing to add here.

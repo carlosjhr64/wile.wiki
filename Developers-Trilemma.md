@@ -75,8 +75,13 @@ the tool, and vice versa.
 Wile's own settlement is a mix, and the mix is the point. The entry
 point is thin: `lib/wile.rb` only declares the stdlib autoloads
 (including `RbConfig`), the `HelpParser` autoload, and the `colorize`
-require, plus autoload entries for `Run`, `Sysexits`, `Refinement`,
-and `Utilities` — and it eagerly requires `English` and `tmpdir` — and it sets the colour gate (`lib/wile.rb:21-23`: colour off unless stdout is a tty with `NO_COLOR` unset-or-empty and `TERM` not `dumb`), which is what makes requiring the colour library up front safe for piped output. The autoload-directory
+require, plus autoload entries for `Run`, `Sysexits`, `Utilities`,
+`UtilitiesRefinements`, and `WileRefinements` — and it eagerly
+requires `English` and `tmpdir` — and it sets the colour gate
+(`lib/wile.rb:21-23`: colour off unless stdout is a tty with
+`NO_COLOR` unset-or-empty and `TERM` not `dumb`), which is what
+makes requiring the colour library up front safe for piped output.
+The autoload-directory
 scanning lives in `Wile.autoloads` (`lib/wile/run.rb`), called from
 `Run`'s initialize — and each task's file is still required only when
 that task is actually dispatched, so `wile help` does not pay for the

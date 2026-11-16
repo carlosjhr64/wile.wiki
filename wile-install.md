@@ -9,18 +9,20 @@ version first.
 $ wile help install
 
 ## wile install ##
-Installs current version of project,
-uninstalling the version if it exists.
+Builds and installs current project locally,
+uninstalling the version first if already installed.
+Refuses to build unless git status is clean, unless forced.
 Usage:
-  wile install [-f|--force] # install current local project
+  wile install [--force] # install current local project
 ```
 
 ## How it works
 
-`lib/wile/tasks/install.rb:18-28`. Same guards as [[wile build|wile-build]] —
-clean git tree and no leftover `.gem`, both skippable with `--force` — plus
-the fresh-gemspec check (`GemUtils#ready!`), which runs regardless of
-`--force`. Then it builds the gem, runs
+`lib/wile/tasks/install.rb:16-30`. Same guards as [[wile build|wile-build]] —
+clean git tree, no leftover `.gem`, and a fresh gemspec
+(`GemUtils#ready!`) — all three run only without `--force`: with
+`--force` the whole verify chain is skipped, including `ready!`.
+Then it builds the gem, runs
 `gem uninstall <project> --version <version> --executables` if that exact
 version is installed (`GemUtils#installed?`, `lib/wile/autoloads/gem_utils.rb:55-58`),
 installs the freshly built gem with `gem install --no-document --local`,
@@ -42,11 +44,7 @@ $ wile install --force
   `run.rb` are load-path-relative, so `lib` must be on `$LOAD_PATH`.
   Run `ruby -Ilib bin/wile install` instead.
 - Possible TODOs for the final step of the install sequence (see
-  [[Technical Debt|Technical-Debt]]): `--force` only skips the clean-tree
-  and leftover-`.gem` gates; the fresh-gemspec check (`GemUtils#ready!`)
-  runs regardless, so a fresh clone still fails until the gemspec is
-  regenerated — `-f` alone does not fix a fresh clone.
-  (The `Gemfile`'s old exact `ruby '4.0.7'` pin is gone as of
-  `6cb0684`: the Gemfile now reads the version from `.ruby-version`
-  via `ruby file: '.ruby-version'`, so the Gemfile and rbenv can no
-  longer disagree.)
+  [[Technical Debt|Technical-Debt]]): `--force` now skips the whole
+  verify chain, including the fresh-gemspec check
+  (`GemUtils#ready!`), so a stale gemspec no longer blocks a forced
+  install.

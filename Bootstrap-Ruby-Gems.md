@@ -4,7 +4,9 @@ Phase 2 of the fresh-machine install story: satisfy the project's gems.
 
 **Status: landed** — upstream `a1b6e6c` (2026-10-21), preceded by
 `3e7ed65` "Bundle update", the lockfile refresh the script itself
-would produce. Current as of `5a1c812` (2026-11-01). It is a Ruby script, confirm-gated, and the README's INSTALL block no longer carries a `# TODO` marker on its line.
+would produce. Current as of `35eaf60` (2026-11-15). It is a Ruby
+script, confirm-gated, and the README's INSTALL block no longer
+carries a `# TODO` marker on its line.
 
 ## Why it exists
 
@@ -19,7 +21,7 @@ fetches nothing. This phase is the one that downloads.
 ## Gates (up front, in this order)
 
 1. **Project root.** `.version`, `.ruby-version`, and `Gemfile` must
-   all exist and be non-empty, else it exits **66** (`EX_NOINPUT`)
+   all exist, else it exits **66** (`EX_NOINPUT`)
    with "run this from a Wile project's root directory." (HelpParser
    runs at load, *before* this gate, so `--help` outside a project
    root exits 0 — unlike the rbenv script, whose root gate runs
@@ -99,9 +101,9 @@ under `bundle exec`.
   after `rbenv rehash`, it runs the resolved Ruby with
   `-rbundler/setup -rhelp_parser` as a child, and any failure exits
   **69** (`EX_UNAVAILABLE`) instead of printing "setup complete".
-  One nit survives, take-or-leave: on that failure path the child
-  prints Bundler's ~20-line `GemNotFound` backtrace to stderr;
-  `err: File::NULL` on the child call would silence it.
+  The nit is fixed in `c514e4b`: the child call now passes
+  `err: File::NULL` (`bin/bootstrap_ruby_gems:48`), so the failure
+  path no longer prints Bundler's `GemNotFound` backtrace to stderr.
 - **`.version` is read but not guarded — closed in `3591e3f`.**
   `--version` does `File.read('.version')`, but `.version` was
   not one of the project-root files checked in gate 1, so in a

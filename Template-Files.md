@@ -52,11 +52,19 @@ still copies them.
   elsewhere), and `tc_version` checks everything else against it.
 - **`.ruby-version.erb`** → `.ruby-version` — the Ruby that scaffolded the
   project (`<%=RUBY_VERSION%>`). rbenv reads this.
+- **`.ruby-version-floor`** — `4.0.0` in the template, the floor for the
+  generated gemspec's `required_ruby_version`
+  (`'~> 4.0', '>= 4.0.0'`); edit the file, not the generated gemspec,
+  to raise the floor.
 - **`.title.erb`** → `.title` — the project name in title case.
 - **`.greeting.erb`** → `.greeting` — `Welcome to <Title>!`
 - **`.prompt.erb`** → `.prompt` — `<Title>> ` shell prompt fragment.
 - **`.irbrc`** — IRB config: requires the project, prints
-  `### <Class>:<version> Ruby:<ruby> ###`, loads `colorize` and `irbtools`.
+  `### <Class>:<version> Ruby:<ruby> ###`, loads `colorize` and
+  `irbtools` (via `# wile: require 'irbtools'`). The version comes
+  from `Object.const_get`; a load failure falls back to printing
+  the error message, and a missing `irbtools` is caught by a
+  `LoadError` rescue that just warns the banner.
 - **`.config.fish`** — fish shell config: puts `bin` and `.bin` on the path,
   sets `RUBYLIB=lib`.
 - **`.dictionary`** — empty seed for the accepted-words list. See
@@ -65,11 +73,11 @@ still copies them.
   [[wile lexicon|wile-lexicon]] and `tc_lexicon`.
 - **`.gemignore`** — regex of paths excluded from the gem package *and*
   from runtime dependencies (matched files count as development): dotfiles
-  except `.version`, `bin/bootstrap` executables, the gemspec,
+  except `.version`, `bin/bootstrap` and `bin/maint` executables, the gemspec,
   `cucumber.*`, `examples/`, `features/`, `Gemfile`, `History.*`, `img/`,
   `sig/`, `test/`, `tmp/`, `TODO.*`.
-- **`.gitignore`** — `TODO.*`, `*.swp`, `pkg/*.gem`, `tags`, `tmp`,
-  `.git-backup-*`, `.solargraph.yml`.
+- **`.gitignore`** — `TODO.*`, `*.swp`, `pkg/*.gem`, `tags`, `tmp/*`,
+  `!tmp/README.md`, `.git-backup-*`, `.solargraph.yml`.
 - **`.wileignore`** — the template exclusion regex (see above); Wile's
   own root `.wileignore` additionally excludes `test/tc_lib_tests`.
 - **`.rubocop.yml`** — `NewCops: enable`, line length 80. Enforced by
@@ -114,9 +122,11 @@ still copies them.
 
 ### `.tasks/`
 
-- **`cache/.tasks/hello.rb`** → `.tasks/hello.rb` — the custom-task demo:
-  `wile hello` prints `Hello World`. It is the template copy that ships
-  in the gem; the root `.tasks/hello.rb` in Wile itself is its twin,
+- **`cache/.tasks/example.rb`** → `.tasks/example.rb` — the custom-task
+  demo: `wile example` prints `Hello, World!` (green), with optional
+  `[<name>]`, `--detailed`, `--limit=N`, and `--reverse`. It is the
+  template copy that ships in the gem; the root `.tasks/example.rb`
+  in Wile itself is its twin,
   excluded from the gem by `.gemignore`. A project's own `.tasks/` files
   are project-local. Full documentation: [[Custom Tasks|Custom-Tasks]].
 
@@ -129,7 +139,15 @@ still copies them.
 
 ### `git/`
 
-- **`git/hooks/pre-commit`** — installed to `.git/hooks/` by `mkdir`. On commit it runs `ruby -c` over `lib/` and `bin/` (when `bin/` exists), verifies the VERSION build segment starts with the last commit date for `lib/`/`bin/` (or today's date, when anything there is staged or there is no log), and checks the README copyright year. If a `wile` executable is found and a terminal is attached, it then asks `Run wile test? [y/N]:` and runs the suite, aborting the commit on failure. A failing check aborts the commit.
+- **`git/hooks/pre-commit`** — installed to `.git/hooks/` by
+  `mkdir`. On commit it runs `ruby -c` over `lib/` and `bin/`
+  (when `bin/` exists), verifies the VERSION build segment starts
+  with the last commit date for `lib/`/`bin/` (or today's date,
+  when anything there is staged or there is no log), and checks
+  the README copyright year. If a `wile` executable is found and
+  a terminal is attached, it then asks `Run wile test? [y/N]:`
+  and runs `wile test --batch`, aborting the commit on failure.
+  A failing check aborts the commit.
 
 ### `man/`
 
@@ -137,7 +155,15 @@ still copies them.
 
 ### `test/`
 
-The project test suite. Every `tc_*` file is an executable `test-unit` script run by `wile test` (`test_helper.rb` is required by them, not run; `cons.gz` is data). The template ships 14 `tc_*` files; Wile's own `test/` has those 13 plus one custom unit test, `test/tc_ut_tasks` (at wile `f01fab1`). See [[Project Tests|Project-Tests]] for details, and [[Test Naming Conventions|Test-Naming-Conventions]] for the `tc_ut_*` naming form.
+The project test suite. Every `tc_*` file is an executable
+`test-unit` script run by `wile test` (`test_helper.rb` is
+required by them, not run; `cons.gz` is data). The template ships
+15 `tc_*` files; Wile's own `test/` has 14 of them (all but
+template-only `tc_lib_tests`) plus 16 custom unit tests,
+`test/tc_ut_*` — 30 `tc_*` files in all. See
+[[Project Tests|Project-Tests]] for details, and
+[[Test Naming Conventions|Test-Naming-Conventions]] for the
+`tc_ut_*` naming form.
 
 - **`test/tc_rubocop`** — all git-tracked Ruby files pass
   `rubocop --config .rubocop.yml`.
@@ -145,7 +171,11 @@ The project test suite. Every `tc_*` file is an executable `test-unit` script ru
   pass `reek --config .reek.yml`.
 - **`test/tc_ruby_syntax`** — all git-tracked Ruby files pass `ruby -c`.
 - **`test/tc_tags`** — regenerates the `tags` file with `ripper-tags` over `lib/**/*.rb`, `bin/*`, `test/tc_*`, and `test/test_helper.rb`, and reports if it changed. It never fails on a change.
-- **`test/tc_version`** — `.version`, `data/VERSION` (if present), the first `bin/*` executable's `--version`, the gemspec, and the README all agree with `.version`, the authoritative version source; the README's `Ruby version:` line must also match the running Ruby's major.minor.
+- **`test/tc_version`** — `.version`, the first `bin/*`
+  executable's `--version`, the gemspec, and the README all agree
+  with `.version`, the authoritative version source; the README's
+  `Ruby version:` line must also match the running Ruby's
+  major.minor.
 - **`test/tc_dictionary`** — every word in README/`bin`/`lib` is a known
   word (3-letter chunks against `test/cons.gz`) or listed in `.dictionary`.
 - **`test/tc_lexicon`** — every symbol in `bin`/`lib` (via `ruby-parse`)
@@ -154,9 +184,16 @@ The project test suite. Every `tc_*` file is an executable `test-unit` script ru
   non-ASCII lines are reported.
 - **`test/tc_comments`** — no side-comments contain `'"/)\}]`
   (Prism-based).
+- **`test/tc_dependency_scrapes`** — lints `require`,
+  `require_relative`, `autoload`, and `# wile: require` /
+  `# wile: os` lines so the dependency scraper can read them:
+  single quotes, no `/` in a `# wile: require` name, backticks for
+  `# wile: os`, and a symbol constant for `autoload`. Six methods,
+  none named `test_dependency_scrapes`.
 - **`test/tc_long_chains`** — warns (never fails) on 4+ method chains in
   `lib/`.
-- **`test/tc_cucumber`** — `cucumber -f progress` passes.
+- **`test/tc_cucumber_slow`** — `cucumber -f progress` passes
+  (renamed with the `_slow` suffix for batch prioritisation).
 - **`test/tc_readme_rocket_check`** — ` ```ruby ` blocks in README.md
   with `#=>` / `#~>` / `#!>` markers are executed and their output
   asserted.
@@ -171,17 +208,22 @@ The project test suite. Every `tc_*` file is an executable `test-unit` script ru
 - **`test/test_helper.rb`** — shared helpers, required by every `tc_*` runner (`require_relative 'test_helper'`): `TestModule::Coverage` (warns about methods lacking tests), `rubocop`/`reek` runner helpers, mock utilities. It also sets `Encoding.default_external = Encoding::UTF_8` and the colour gate (colour only on a tty, with `NO_COLOR` unset and `TERM` not `dumb`), so every runner inherits both. The module inside is still named `TestModule`; only the filename changed (`310ad44`).
 - **`test/cons.gz`** — gzipped word list backing the dictionary test.
 
-Wile's own `test/` and the template's `test/` now carry the same `tc_*` set except for `tc_lib_tests` (template-only, below): both ship `tc_tags`. The root-only files under `test/` are the `test/local/sample.rb` cucumber fixture, which is not a `tc_*` test, and the custom unit test `test/tc_ut_tasks`.
+Wile's own `test/` and the template's `test/` now carry the same
+gate set except for `tc_lib_tests` (template-only, below): both
+ship `tc_tags`. The root-only files under `test/` are the 16 custom
+unit tests, `test/tc_ut_*`; there is no `test/local/sample.rb` —
+the `sample.rb` fixture lives in `features/fixtures/`.
 
 ### `features/`
 
-Cucumber suite, run by `tc_cucumber`.
+Cucumber suite, run by `tc_cucumber_slow`.
 
 - **`features/help.feature.erb`** — `--help`/`-h` exit `0` with empty
   stderr.
 - **`features/version.feature.erb`** — `--version`/`-v` exit `0`, print
   `\d+\.\d+\.\d+`.
-- **`features/support/env.rb`** — requires `open3`, `json`, `digest`.
+- **`features/support/env.rb`** — requires `open3`, `json`,
+  `digest`, and `fileutils`.
 - **`features/step_definitions/command_steps.rb`** — generic command
   steps: run, exit status, stdout/stderr assertions, JSON and digest
   matchers.
@@ -203,20 +245,16 @@ Cucumber suite, run by `tc_cucumber`.
 ### `tmp/`
 
 - **`tmp/README.md`** — "# Temporary Files". Explains that temporary
-  working files — `tmp/dictionary` and `tmp/lexicon`, generated by
+  working files — `tmp/.dictionary` and `tmp/.lexicon`, generated by
   `wile test`, [[wile dictionary|wile-dictionary]], and
   [[wile lexicon|wile-lexicon]] — are placed here; the tests write
   those files unconditionally. The tests create the directory themselves (`tc_dictionary` and `tc_lexicon` both `mkdir_p('tmp')` before writing), so the scaffolded `tmp/` is belt-and-braces, not a precondition — but the tracked `README.md` is what guarantees the directory on every clone and scaffold. In the
   Wile repo the README was force-added (upstream `0268ffa`), because
-  `.gitignore` still ignores `tmp` as a whole, and `mkdir` copies it
-  into new projects along with the rest of `cache/`. Caveat for new
-  projects: the copied `tmp/` is on disk, but their `.gitignore` also
-  ignores it, so retaining it in a clone of the new project takes a
-  `git add -f tmp/README.md` there too. Possible TODO (see
-  [[Technical Debt|Technical-Debt]]): change `tmp` to `tmp/*` plus
-  `!tmp/README.md` in both `.gitignore` files, the way `pkg/` already
-  ignores only `pkg/*.gem` — verified to work in a scratch scaffold,
-  no decision yet.
+  `.gitignore` then ignored `tmp` as a whole, and `mkdir` copies it
+  into new projects along with the rest of `cache/`. That changed
+  at wile `12b4e86`: both `.gitignore` files now read `tmp/*` plus
+  `!tmp/README.md`, the way `pkg/` already ignores only `pkg/*.gem`,
+  so the tracked `README.md` is kept without a force-add.
 
   Standing rule: `tmp/` is part of the project's directory
   structure — the staging area where dictionary and lexicon outputs

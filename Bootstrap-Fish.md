@@ -3,7 +3,8 @@
 Phase 3 of the fresh-machine install story: a standalone Ruby script
 (`bin/bootstrap_fish`) that sets up the fish shell layer — fish >= 4.0,
 rbenv initialization inside fish, and fish as the default login shell.
-Steps that change the system ask first. Current as of upstream `5a1c812` (2026-11-01).
+Steps that change the system ask first.
+Current as of upstream `35eaf60` (2026-11-15).
 
 It is *not* a `wile` task. It is written in Ruby, which is why it runs
 third: [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] guarantees the Ruby,
@@ -29,8 +30,8 @@ this script loads `help_parser` through `lib/wile.rb`'s autoload, so it cannot e
 1. **Ensures fish >= 4.0.** If the installed fish already qualifies, it
    reports it and moves on. Otherwise it explains how Wile uses fish —
    the per-project `.config.fish` / `.greeting` mechanism that
-   `carlosjhr64/theme-local` applies on arrival, and `wile requirements`
-   checking fish and its plugins — then tries to install.
+   `carlosjhr64/theme-local` applies on arrival, and `wile oscheck`
+   reporting the installed fish version — then tries to install.
 2. **Installs via apt — only when that can work.**
    `apt_fish_available?` reads the `apt-cache policy fish` candidate
    first: if the candidate is older than 4.0 (Debian 12 offers 3.6,

@@ -9,9 +9,30 @@ in [[Custom Tasks|Custom-Tasks]].
 
 ## The dispatcher
 
-- **Global options** (`bin/wile`, the parse allow-list): `-h --help`, `-v --version`, `-a --all`, `-c --check`, `--config=FILE`, `--detailed`, `-d --dump`, `-f --force`, `--format=WORD`, `-l --list`, `--name=WORD`, `--output=FILE`, `-q --quiet`, `-r --raw`, `--simulate`, `-s --strict`, `-t --trace`, `-y --yes`. Word/FILE types are regex-validated; WORD now allows hyphens (`/^[\w-]+$/`). `--config=FILE` is advertised but never read. Being on this global list does not mean a task accepts the flag: each task accepts only its own `Set` (see [[Options Dictionary|Options-Dictionary]]), and `-a`, `--detailed`, `--format`, `--output`, `-q`, `--simulate`, `-y` are Reserved — parseable globally, accepted by no task yet.
-- **Fuzzy matching** (`lib/wile/tasks.rb:18-24`): a task name matches by prefix,
-  then suffix, then substring. Minimum 2 characters. Only a *unique* match counts: `wile upd` → `update`, but `wile c` matches nothing and raises `UsageError` (exit `64`, with a list-help fragment in the message). Bare `wile` shows the man page (`man/wile.1` via `man -l` on a tty, else the `man/wile.md` text). `wile <task> --help` shows the global help; task help comes from `wile help <task>`.
+- **Global options** (`bin/wile`): `-h --help`, `-v --version`,
+  `-a --all`, `--batch`, `-c --check`, `-d --dump`, `-f --force`,
+  `--format=WORD`, `-l --list`, `--name=WORD`, `--only=CSV`,
+  `-q --quiet`, `-r --raw`, `-s --strict`, `-t --trace`, `-y --yes`.
+  Word/FILE types are regex-validated; WORD now allows hyphens
+  (`/^[\w-]+$/`). Below that, a "Reserved flags for custom tasks"
+  section lists 44 more flags (`--color`, `--config`, `--context`,
+  `--detailed`, `--jobs`, `--output`, `--simulate`, …) that custom
+  tasks may accept. Being on the global list does not mean a task
+  accepts the flag: each task accepts only its own `Set` (see
+  [[Options Dictionary|Options-Dictionary]]). The flags that went
+  live in task `Set`s are `--all` (gemcheck, review, oscheck),
+  `--format` (list), `--quiet` (test), and `--yes` (dictionary,
+  lexicon); `--config`, `--detailed`, `--output`, and `--simulate`
+  moved to Reserved.
+- **Fuzzy matching** (`lib/wile/tasks.rb:15-19`): a task name matches by prefix,
+  then suffix, then substring. Minimum 2 characters. Only a *unique*
+  match counts: `wile upd` → `update`, but `wile c` matches nothing
+  and raises `UsageError` (exit `64`, with a list-help fragment in
+  the message). Bare `wile` with no options shows the man page
+  (`man/wile.1` via `man -l` on a tty, else the `man/wile.md` text);
+  bare `wile` with options shows the Options Dictionary instead
+  (`run.rb:50-51`). `wile <task> --help` shows the global help; task
+  help comes from `wile help <task>`.
 - **Argument validation**: each task declares a `Usage` contract
   (`lib/wile/usage.rb`). Bad args raise `UsageError`.
 - **Exit codes** (`lib/wile/run.rb`, `handle_error`, sysexits): `64` bad usage,
@@ -19,10 +40,12 @@ in [[Custom Tasks|Custom-Tasks]].
   The conversion landed at `c695f10`: `handle_error` exits `EX_USAGE` /
   `EX_FAIL` / `EX_SOFTWARE` via the `Wile::Sysexits` constants (landed
   `f9377a3`) — see [[Wile Sysexits|Wile-Sysexits]].
-- **Known debt**: piping into a closing reader (`wile compare | head -5`)
-  raises `EPIPE` and exits `70` with a backtrace, and `UsageError`
-  construction can mask the real error — these and all other open review
-  items are listed as possible TODOs in [[Technical Debt|Technical-Debt]].
+- **Known debt, resolved**: piping into a closing reader
+  (`wile compare | head -5`) used to raise `EPIPE` and exit `70`
+  with a backtrace; it now exits `EX_OK` (`run.rb:79-81`, landed
+  `9a4c76a`). `UsageError` construction masking the real error is
+  fixed too (`usage.rb:8-14` guards nil help; `help.rb:13-21`
+  raises `ArgumentError`, no bare ENOENT; L9 closed `a7a3d83`).
 
 ## Task index
 
@@ -46,8 +69,8 @@ in [[Custom Tasks|Custom-Tasks]].
 | [[wile note|wile-note]] | Scrape `# NOTE` comments from Ruby files. |
 | [[wile nvim|wile-nvim]] | Open project files in nvim. |
 | [[wile order|wile-order]] | Suggest a method ordering. |
+| [[wile oscheck|wile-oscheck]] | Check system commands and versions. |
 | [[wile publish|wile-publish]] | Build, push, archive, commit, tag. |
-| [[wile requirements|wile-requirements]] | Check required system commands. |
 | [[wile review|wile-review]] | Walk files through content/order/reek/rubocop. |
 | [[wile ruby|wile-ruby]] | List all Ruby files. |
 | [[wile smell|wile-smell]] | Classify methods (unused, undefined, ...). |

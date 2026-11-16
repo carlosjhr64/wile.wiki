@@ -25,8 +25,8 @@ become OS dependencies; `# wile: require`, real `require` lines in
 non-comment code, and `autoload` lines become gem dependencies. Files
 matched by `.gemignore` count as development dependencies; the rest are
 runtime. Each name is resolved: `gem which` for gems
-(`gem_which`, `dependencies.rb:113`), `which` plus a version probe for
-commands (`os_which`, `dependencies.rb:131`). Unresolvable names warn
+(`gem_which`, `dependencies.rb:112`), `which` plus a version probe for
+commands (`os_which`, `dependencies.rb:144`). Unresolvable names warn
 in red and report as "Missing".
 
 It always walks git-tracked files: `Project.rbfiles` is `Git.files`
@@ -49,10 +49,10 @@ $ wile dependencies
 
 - This is the data source for `wile gemfile` and the generated gemspec's
   requirements (`lib/wile/autoloads/gemspec.rb`).
-- Version probing for OS commands is fallback-only: `os_which` tries the
-  `CommandVersion` registry first and only then probes `--version`, `-v`,
-  `-V`, printing a gray "trying" line (to stderr) for each attempt —
-  noisy but honest.
+- Version probing for OS commands is fallback-only: `os_which` asks
+  `CommandVersion#version`, which tries the registry probe first and
+  then guesses silently (`--version`, `-v`, `-V`, then the man page)
+  — nothing is printed for the attempts.
 - The scrape counts commented lines only through the special form:
   `wile dependencies` lists `reek`, `rubocop`, and `colora`, which
   in-tree occur as `# wile: require` comments (`review.rb`,

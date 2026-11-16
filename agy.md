@@ -25,16 +25,18 @@ code on his machine (the Wile bootstrap scripts among it), while
 Fluffy reviews and verifies by execution, and Carlos decides. That
 split is the standing protocol for Wile work.
 
-## Requirements — the scrape-only row
+## Requirements — the probed row
 
-There is no `COMMAND_VERSION` entry for `agy`, so
-`wile requirements` never probes it. What exists is a gemspec
-requirement, `agy: 1.4` (`wile.gemspec`), scraped from `.bin/pane`'s
+`agy` has a registry row: `data/command_version.tsv:5` reads
+`agy agy --version`, so `wile oscheck` probes it like every other
+row. What also exists is a gemspec requirement, `agy: 1.5`
+(`wile.gemspec:164`), scraped from `.bin/pane`'s
 `system('agy -c')` call by the dependencies scrape, with the version
 probed live at `wile update` time. Corollary: run `wile update` on a
 machine without `agy` and the row drops out with a "Missing
-command" warning. Whether to give it a registry row is an open
-item — see [[Technical Debt|Technical-Debt]].
+command" warning. The Technical-Debt item asking whether to give
+it a registry row is answered by the code — the row exists — see
+[[Technical Debt|Technical-Debt]].
 
 `agy` is installed from Google's Antigravity distribution and
 self-updates (`agy update`); it is not an apt package or a gem, and

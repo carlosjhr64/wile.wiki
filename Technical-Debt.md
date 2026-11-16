@@ -149,27 +149,33 @@ decides what gets picked up; the standing labels say where an item stands:
 ## Correctness and robustness
 
 - **M4 — Closed (`559164d`, 2026-11-05).** Unescaped project-name interpolation in `GemUtils`
-  shell calls — `lib/wile/autoloads/gem_utils.rb:33` (gem build), `:59` (gem install), `:64-65` (gem list — escape at `:64`, call at `:65`), `:69` (gem push), `:73` (gem uninstall). The project name is the directory basename, unconstrained
-  for pre-existing directories. Possible fix: `Shellwords.escape` or
-  array-form `system`.
+  shell calls — `lib/wile/autoloads/gem_utils.rb:51` (gem build),
+  `:62` (gem push), `:67` (gem install), `:72` (gem list), `:77`
+  (gem uninstall). The project name is the directory basename,
+  unconstrained for pre-existing directories. Possible fix:
+  `Shellwords.escape` or array-form `system`.
   Closure: `274e69d` escapes the project name with `.sw` (`Shellwords.escape`) in `build!`, `install`, `installed?`, `push!`, and `uninstall`, and adds `weird_filename!` validation on the names in `installed?`, `push!`, and `uninstall`; `b2c97ae` applies the same `.sw` hardening to `Dependencies` and `CommandVersion`. Verified in Fluffy's pull review of `175da55..559164d` (full suite green in a sandbox copy: 18 suites, cucumber 23 scenarios / 145 steps, rubocop/reek clean).
-- **M6 — Closed (`f36a9e3`, 2026-11-03).** `String#namex` builds a Regexp from the unescaped method name —
-  `lib/wile/refinement.rb:95-98` (regex at `:98`). `"#[]".namex` raises
-  `RegexpError: empty char-class`, crashing `order`/`smell`/`content` on
-  `[]`; an unescaped `.` can match wrong lines. Possible fix:
+- **M6 — Closed (`f36a9e3`, 2026-11-03).** `String#namex`
+  builds a Regexp from the unescaped method name —
+  `lib/wile/wile_refinements.rb:99-112`. `"#[]".namex` raises
+  `RegexpError: empty char-class`, crashing `order`/`smell`/`content`
+  on `[]`; an unescaped `.` can match wrong lines. Possible fix:
   `Regexp.escape(nme)`.
   Bracket part Closed (`db82f0f`, 2026-11-03): `#[]` now maps to
   `/\[\s*\]/` and `#[]=` to `/\[\s*\]=/`, so the `RegexpError` crashes
-  are fixed, covered by `test/tc_ut_refinement`. Remainder Closed
+  are fixed, covered by `test/tc_ut_wile_refinements`. Remainder Closed
   (`f36a9e3`, 2026-11-03): wordless names (`==`, `+`, `<=>`) map to an
   escaped literal with no word boundaries, `!`/`?`/`=` endings escape
   the prefix and bracket the suffix, and all other names escape within
   `\b` — so `'a.b'.namex` no longer matches `'aXb'`, and operators
   match themselves. Covered by `test_string_namex_operators` and
-  `test_kernel_system2` in `test/tc_ut_refinement`; full suite green
+  `test_kernel_system2` in `test/tc_ut_wile_refinements`; full suite green
   (15 suites, cucumber 14 scenarios / 94 steps, rubocop/reek clean).
-- **M7 — Closed (`559164d`, 2026-11-05).** `compare`'s ERB diff branch doesn't escape the filename —
-  `lib/wile/tasks/compare.rb:97-104` (`diff_erb`, `pfile` interpolated raw at `:99`), unlike the sibling plain branch, which escapes both paths (`:90-91`). Possible fix: `Shellwords.escape(pfile)`.
+- **M7 — Closed (`559164d`, 2026-11-05).** `compare`'s ERB diff
+  branch doesn't escape the filename —
+  `lib/wile/tasks/compare.rb:103-110` (`diff_erb`, `pfile.sw` at
+  `:105`), unlike the sibling plain branch, which escapes both
+  paths (`:98`). Possible fix: `Shellwords.escape(pfile)`.
   See [[wile compare|wile-compare]].
   Closure: `a2f579e` escapes the filename with `pfile.sw` in `Tasks#diff_erb`. Verified in Fluffy's pull review of `175da55..559164d` (suite green in a sandbox copy). `cmp` and `out` in the same popen string remain unescaped, but both come from internal code, not user input.
 - **Shellwords review — validate the input before running, not
@@ -188,9 +194,10 @@ decides what gets picked up; the standing labels say where an item stands:
   allowed filename pattern (`tc_weird_filenames`), not starting
   with `-` — and refuse invalid input instead of escaping it
   and proceeding. Sites in scope: the escaped calls
-  (`note.rb:18`, `todo.rb:32`, `review.rb:128-150`, `compare.rb:90-91`, `gem_utils.rb:64`), the unescaped ERB
-  branch (M7 above), and the unescaped `GemUtils` project-name
-  calls (M4 above, project name unconstrained for pre-existing
+  (`note.rb:18`, `todo.rb:31`, `review.rb:39`, `compare.rb:25,
+  :98, :105`, `gem_utils.rb:64`), the unescaped ERB branch (M7
+  above), and the unescaped `GemUtils` project-name calls (M4
+  above, project name unconstrained for pre-existing
   directories). Distinct from M4/M7's escape fixes: this is
   validation-first, not just escaping. From Carlos's local TODO
   list, 2026-10-26; principle confirmed by Carlos the same day.
@@ -200,13 +207,20 @@ decides what gets picked up; the standing labels say where an item stands:
   `lib/wile.rb`. Possible TODO: rescue `EPIPE` and exit quietly.
   Closure: `9a4c76a` rescues `Errno::EPIPE` in `Run#handle_error` (`lib/wile/run.rb`) and exits `EX_OK` with no backtrace. Verified live by contrast in Fluffy's pull review of `175da55..559164d`: `wile compare | head -1` exited 70 with a backtrace before the pull and exits 0 after it.
 - **L4 — Closed (`db82f0f`, 2026-11-03).** `Array#display` crashes on empty arrays
-  (`lib/wile/refinement.rb:12-13`). Latent only because call sites guard
-  against empty input today.
+  (`lib/wile/wile_refinements.rb:12-13`). Latent only because call
+  sites guard against empty input today.
   Closure: `return if empty?` added to `Array#display`, so `[].display`
   returns `nil` with the io untouched, covered by
-  `test_array_display_empty` in `test/tc_ut_refinement`.
-- **L9 — Closed (`56fac29`, 2026-11-03).** `UsageError` construction is fragile —
-  `lib/wile/usage.rb:11-17` can mask the real error if `Help.scrape_help` (`lib/wile/help.rb:18-27`) hits ENOENT — its bare `File.open` raises inside `UsageError.new`, replacing the original message. (The `nil.strip` form previously cited here does not occur on the `UsageError` path: `Help[]` returns `""`, not `nil`, when no help block is scraped; a `nil.strip` raise does exist on the separate `Help.usage` path, `help.rb:31-35`, when nothing was scraped.)
+  `test_array_display_empty` in `test/tc_ut_wile_refinements`.
+- **L9 — Closed (`56fac29`, 2026-11-03).** `UsageError`
+  construction is fragile —
+  `lib/wile/usage.rb:8-16` can mask the real error if
+  `Help.scrape_help` (`lib/wile/help.rb:22-30`) hits ENOENT — its
+  bare `File.open` raises inside `UsageError.new`, replacing the
+  original message. (The `nil.strip` form previously cited here
+  does not occur: `Help[]` returns `nil`, not `""`, when no help
+  block is scraped, and `Help.usage` falls back to `"wile #{task}"`
+  when nothing was scraped.)
   Closure: `UsageError` hardened in `9c82a6f` (nil messages guarded, unformatted messages pass through untouched, bare `raise UsageError` in a rescue inherits the active message via `$ERROR_INFO`) and `Help` hardened in `1a7751d`/`cf5cd02` (`task_file` raises descriptive `ArgumentError` instead of raw ENOENT, `Help[]` returns `nil` on a missing block) and `56fac29` (`Help.usage` falls back to `"wile #{task}"` for headerless tasks, fixing the `wile list` crash). The residual path — a non-task key raising `ArgumentError` inside `UsageError.new` — is accepted by Carlos's ruling (2026-11-03, in chat): a non-task key is a programmer bug, and surfacing it as a Software error (exit 70) naming the bad key is correct behaviour, not masking to be fixed.
 - **`Responds#ok?` is false for unloaded stdlib namespaces — open.**
   `Responds::METHOD_CALL` was widened to allow `::` chains (`e597408`),
@@ -238,10 +252,10 @@ decides what gets picked up; the standing labels say where an item stands:
   options. Possible TODO: fix the wording, and/or let global options
   like `--trace` through the whitelist.
   Closure: `bdf5f43` rewords `COMPARE_USAGE` to "Optionally takes one or more file matchers." The second leg stands as designed: `wile compare --trace` still exits 64, verified live at `559164d`, because `--trace` is on the global allow-list but not in compare's per-task allow-list, and a listed-but-not-allowed flag exits 64 by design (see the Options Dictionary page).
-- **L11 — Closed (`559164d`, 2026-11-05).** The `dictionary`/`lexicon` confirmation prompts accept only
+- **L11 — Closed (`559164d`, 2026-11-05).** The `dictionary`/`lexicon` confirmation prompts accepted only
   an answer containing uppercase `Y` (`include?('Y')`) —
-  `lib/wile/tasks/dictionary.rb:33`, `lib/wile/tasks/lexicon.rb:32`.
-  Lowercase "yes" is rejected. Possible TODO: accept case-insensitive
+  `lib/wile/tasks/dictionary.rb:35`, `lib/wile/tasks/lexicon.rb:35`.
+  Lowercase "yes" was rejected. Possible TODO: accept case-insensitive
   yes, the way most prompts do.
   Closure: `b436037` matches `/^[Yy]/` on the confirmation prompts in `Tasks#dictionary_ok?` and `Tasks#lexicon_ok?`; `2710977` applied the same case-insensitive, nil-safe pattern to the `gemcheck` install prompt. Verified in Fluffy's pull review of `175da55..559164d` (suite green in a sandbox copy).
 - **Bare `wile` should give its manpage — an actual beefy
@@ -329,7 +343,7 @@ decides what gets picked up; the standing labels say where an item stands:
 
 - **L7 — Closed (`559164d`, 2026-11-05).** `tput cols` in `Array#display` prints `$TERM` errors when
   `TERM` is unset. It degrades gracefully, so this is noise, not a crash.
-  Closure: `7ee372a` redirects `tput cols` stderr to `/dev/null` in `Array#display`, covered by the new `test_array_display_with_unset_term` in `test/tc_ut_refinement`. Verified in Fluffy's pull review of `175da55..559164d`: the pre-pull sandbox run showed the `tput` error on stderr, the post-pull run does not.
+  Closure: `7ee372a` redirects `tput cols` stderr to `/dev/null` in `Array#display`, covered by the new `test_array_display_with_unset_term` in `test/tc_ut_wile_refinements`. Verified in Fluffy's pull review of `175da55..559164d`: the pre-pull sandbox run showed the `tput` error on stderr, the post-pull run does not.
 - **L8 — Closed (2026-10-22).** The 7 reek warnings reported at review
   time were suppressed in `fdd506c`, and `test/tc_reek` (upstream
   `7e906da`, template twin `cache/test/tc_reek` in `5e3dd73`) now runs
@@ -337,10 +351,14 @@ decides what gets picked up; the standing labels say where an item stands:
   scope is deliberate (Carlos, 2026-10-22): reek 6.6.0 recognizes only
   `.rb` files, and the refactoring it would demand on the extensionless
   files isn't worth it.
-- **L10.** `OrderOptimizer#optimize` mutates the class at runtime via a
+- **L10 — Closed (2026-11-07, `3ea2085`/`cb60986`).**
+  `OrderOptimizer#optimize` mutated the class at runtime via a
   `OrderSwap` include — `lib/wile/autoloads/order_optimizer.rb:24`.
   Works, but it makes the code harder to reason about than a plain
   branch would.
+  Closed: `OrderSwap` is gone (removed in `3ea2085`/`cb60986`);
+  `optimize` (`order_optimizer.rb:24-31`) now dispatches with
+  `method(@sort).call`, and no runtime include remains.
 - **Review `wile smell` for usefulness — needs beta testing.**
   `smell` (`lib/wile/tasks/smell.rb`, `lib/wile/autoloads/smell.rb`)
   is a standalone exploration tool, not in the review pipeline
@@ -421,14 +439,15 @@ decides what gets picked up; the standing labels say where an item stands:
   examples already in the README), `tc_reek`/`tc_rubocop` (lint),
   `tc_ruby_syntax`, `tc_tags` (0 assertions),
   `tc_version` (version consistency),
-  `tc_weird_filenames`, `tc_cucumber` (runs the cucumber suite
-  and flunks if rotten). Cucumber is 21 features, 96 scenarios
-  / 584 steps total (at `0a27f2d`): help (3), version (2),
-  compare (4), content_sample (7) plus six content_sample
-  splits (3 each), wile_help (2), wile_list (7), wile_man (1),
-  wile_note (4), wile_nvim (5), wile_options_dictionary (6),
-  wile_order (13), wile_ruby (5), wile_tc (8), wile_test (7),
-  wile_todo (4). Scenarios now exist for many tasks that had
+  `tc_weird_filenames`, `tc_cucumber_slow` (runs the cucumber
+  suite and flunks if rotten). Cucumber is 23 features, 103
+  scenarios / 633 steps total (at `35eaf60`): help (3), version
+  (2), compare (4), content_sample (7) plus six content_sample
+  splits (3 each), wile_help (2), wile_info (3), wile_list (7),
+  wile_man (1), wile_note (4), wile_nvim (5), wile_oscheck (4),
+  wile_options_dictionary (6), wile_order (13), wile_ruby (5),
+  wile_tc (8), wile_test (7), wile_todo (4). Scenarios now exist
+  for many tasks that had
   none — but still none for `bump`, `dependencies`, `gemcheck`,
   `smell`, `dictionary`, `lexicon`, `gemfile`, `build`,
   `install`, `update`, `publish`, and others, and the
@@ -470,7 +489,11 @@ decides what gets picked up; the standing labels say where an item stands:
 - **L5 — Closed (2026-10-22).** The gemspec date, stale at
   `2026-04-18` when this was filed, is stamped by the gemspec
   generator (`gemspec.rb` writes `s.date` from the project info);
-  Carlos's `wile update` pass in `63a9757` brought `wile.gemspec:8` to `2026-10-22`, current with the release it ships in (later `wile update` passes have since moved it to `2026-11-01` at `5a1c812`; the stamping mechanism, not the date, is the closed point). See
+  Carlos's `wile update` pass in `63a9757` brought `wile.gemspec:8`
+  to `2026-10-22`, current with the release it ships in (later
+  `wile update` passes have since moved it to `2026-11-15` at
+  `35eaf60`; the stamping mechanism, not the date, is the closed
+  point). See
   [[wile bump|wile-bump]].
 - **L6.** Template drift: `cache/test/tc_lib_tests` exists in the
   template but not in Wile's own `test/`, excluded via `.wileignore`
@@ -488,9 +511,9 @@ decides what gets picked up; the standing labels say where an item stands:
   `!tmp/README.md` in both files (`12b4e86`); `git check-ignore`
   confirms `tmp/README.md` is no longer ignored while other
   `tmp/*` content still is.
-- **The tmuxinator configuration is missing.** `wile requirements`
-  checks `tmuxinator` (expected `3.4`, `command_version.rb:42`) — the
-  gem that maintains tmux configurations — but no tmuxinator
+- **The tmuxinator configuration is missing.** `wile oscheck`
+  probes `tmuxinator` (`data/command_version.tsv:238`) — the gem
+  that maintains tmux configurations — but no tmuxinator
   configuration exists anywhere in the repo or the `cache/` template.
   What ships is only the consumer side: `.bin/pane` gives each of the
   11 panes a role and `.bin/panes` broadcasts to them, both presuming
@@ -501,7 +524,7 @@ decides what gets picked up; the standing labels say where an item stands:
   Noted by Carlos 2026-10-21. This also corrects an earlier review
   classification: `tmuxinator` is **not** a vestigial requirements row;
   the check has a purpose, and the missing config is the debt. See
-  [[wile requirements|wile-requirements]]. Update 2026-11-02:
+  [[wile requirements|wile-oscheck]]. Update 2026-11-02:
   the companion install gap is closed in code — tmuxinator is
   now a runtime dependency in the `Gemfile` and `wile.gemspec`
   (`e31ffa1`, `~> 3.4, >= 3.4.2`), so it arrives with the gem,
@@ -546,7 +569,7 @@ decides what gets picked up; the standing labels say where an item stands:
   a real-require scrape restricted to non-comment code, and convert
   the existing sites, dropping their `# Also:` lines —
   `lib/wile/tasks/review.rb`, `test/tc_reek`, `tc_rubocop`,
-  `tc_cucumber`, `tc_tags`, `test_helper.rb` (formerly
+  `tc_cucumber_slow`, `tc_tags`, `test_helper.rb` (formerly
   `test_module.rb`, renamed in `310ad44`) and their
   `cache/test/` twins, plus `.bin/pane` and its cache twin
   — keeping twins
@@ -593,8 +616,9 @@ decides what gets picked up; the standing labels say where an item stands:
   consistent with `.version` as the single authoritative
   source; the other fork (make bump maintain `data/VERSION`
   if present) was not taken. From Carlos's local TODO list, 2026-10-26.
-- **Requires in `.irbrc` are missed — `irbtools` is missing from
-  the requirement list.** `.irbrc` (root and `cache/` twin,
+- **Requires in `.irbrc` are missed — Closed (2026-11-05,
+  `191f1c7`) — `irbtools` is missing from the requirement list.**
+  `.irbrc` (root and `cache/` twin,
   byte-identical) requires `colorize` and `irbtools/configure`,
   with the `irbtools` require outside the `begin`/`rescue` block,
   so a missing `irbtools` makes `irb` in the project fail rather
@@ -627,6 +651,9 @@ decides what gets picked up; the standing labels say where an item stands:
   Ruby-required, just from a file the scraper never reads.
   Distinct from the `# wile: require` item above. From Carlos's
   local TODO list, 2026-10-26.
+  Closed: `191f1c7` scrapes `.irbrc` explicitly in `Dependencies`
+  (`dependencies.rb:51,55`), so `irbtools` lands in the Gemfile
+  (`Gemfile:14`) and `Gemfile.lock` (`:118, :245`).
 
 ## Install story and bootstrapping
 
@@ -636,7 +663,8 @@ See [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]],
 [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]], and
 [[bootstrap_system_commands|Bootstrap-System-Commands]], and the tracked goal,
 "Wile install documentation overhaul". (This section re-verified
-against upstream `a1b6e6c` on 2026-10-21.)
+against upstream `a1b6e6c` on 2026-10-21; individual items carry
+later verifications.)
 
 - **Exit codes on the bootstrap scripts — implemented**
   (2026-10-22, upstream `2983a35`). The four bootstrap scripts now
@@ -659,6 +687,8 @@ against upstream `a1b6e6c` on 2026-10-21.)
   [[Exit Codes|Exit-Codes]]; extending sysexits across `wile`
   itself has since landed (see the next item) — the bootstraps
   were its first landed piece.
+  Count note: four install-phase scripts then; six since the
+  2026-10-27 restart (see the helpers item's update below).
 - **Sysexits across `wile` itself — Closed (2026-11-03, landed
   `c695f10`, completed `26a2942`).** `Run#handle_error` now
   uses `EX_USAGE`/`EX_FAIL`/`EX_SOFTWARE` only; the more specific
@@ -752,9 +782,9 @@ against upstream `a1b6e6c` on 2026-10-21.)
   install (after `rbenv rehash`), failing with 69 if the gems don't
   load. The second finding — `--version` reading `.version` without
   the project-root gate guarding it — was closed earlier in
-  `3591e3f`. One nit survives, take-or-leave: on the 69 path the
-  child prints Bundler's ~20-line `GemNotFound` backtrace to stderr;
-  `err: File::NULL` on the child call would silence it. Details on
+  `3591e3f`. The nit is fixed: `c514e4b` added `err: File::NULL`
+  to the child call (`bin/bootstrap_ruby_gems:48`), silencing
+  Bundler's ~20-line `GemNotFound` backtrace on the 69 path.
   [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]].
 - **`bootstrap_fisher_plugins` review — findings closed
   (2026-10-21); one doc drift found and ruled on (2026-10-22).**
@@ -774,17 +804,23 @@ against upstream `a1b6e6c` on 2026-10-21.)
   `$HOME`'s fish configuration, not the project tree — and the page
   now says so.
 - **Single-source the version floors — Deferred (Carlos,
-  2026-10-22), best done after a full code review.** The
-  expected-version truth lives in
-  `CommandVersion::COMMAND_VERSION` (`command_version.rb` — it
-  drives `wile requirements` and, via the OS-requirements scrape,
-  the generated gemspec), but the bootstrap scripts hardcode their
-  own copies: fish ≥ 4.0 in `bin/bootstrap_fish` and
-  `bin/bootstrap_fisher_plugins`, ruby ≥ 4.0 and fisher ≥ 4.4 in
-  `bin/bootstrap_fisher_plugins`. (The fisher 4.4-vs-4.4.8
-  disagreement that motivated this TODO was quick-fixed in
-  `c6fc1bf`.) Carlos's distillation (2026-10-22): there are two
-  candidate mechanisms and **no reason to do both** —
+  2026-10-22), best done after a full code review.** Update
+  (2026-11-16, against `35eaf60`): the data half landed —
+  `CommandVersion` now reads `data/command_version.tsv`
+  (`command_version.rb:11-19`, `85a91d8`/`259122b`), probe-only
+  with 281 entries, and the in-code `COMMAND_VERSION` constant
+  is gone (0 references). The floors half is still open: the
+  bootstrap scripts hardcode their own floors (fish ≥ 4.0 in
+  `bin/bootstrap_fish:26` and `bin/bootstrap_fisher_plugins:24`,
+  ruby ≥ 4.0 and fisher ≥ 4.4 in `bin/bootstrap_fisher_plugins`),
+  and the Ruby floor is now a file, `.ruby-version-floor`, read
+  by `Gemspec#ruby_floor` (`gemspec.rb:135-149`) — not a live
+  probe. `tc_version` still checks the running Ruby, not the
+  floor (`test/tc_version:64`).
+  (The fisher 4.4-vs-4.4.8 disagreement that motivated this
+  TODO was quick-fixed in `c6fc1bf`.) Carlos's distillation
+  (2026-10-22): there are two candidate mechanisms and **no
+  reason to do both** —
   - **Ask `Wile::CommandVersion`.** An accessor the scripts call
     for their floors. Grounding caveat, updated 2026-10-27: the scripts
     now require `lib/wile` (since `fb6134d`/`00fff62`; the 2026-10-27
@@ -807,27 +843,27 @@ against upstream `a1b6e6c` on 2026-10-21.)
   must *merge into* the existing TSV, not regenerate it (the
   scrape only finds commands referenced in Ruby files), and the
   TSV needs a probe column, including `:fish_plugin` and `:man`
-  probe kinds. Separately: the generated gemspec's
-  `required_ruby_version '>= 4.0'` (`wile.gemspec`, from
-  `gemspec.rb`) comes from a live probe — a drift channel of its
-  own, not a hardcoded copy.
+  probe kinds. The data half of that shape landed differently:
+  `data/command_version.tsv` was synthesized from the Nov 12
+  version-probe survey (281 entries, every entry resolved to a
+  probe string, `:man`, or `:fish_plugin`, with no TODOs left),
+  and the migration (`85a91d8`/`259122b`) made `CommandVersion`
+  read it directly, with no `COMMAND_VERSION` left to populate.
   The `.ruby-version` file is the working exemplar of the idea:
-  one file, read by rbenv, the Gemfile (`ruby file:`), and the
-  gates alike.
+  one file, read by rbenv and the gates alike.
   Two further verified findings from Antigravity's 2026-10-22
   proposals (its hybrid of the two mechanisms above was rejected —
   no reason to do both): `tc_version` checks README's Ruby line
   against the running Ruby, not the floor, and the bash rbenv
   script echoes the `rbenv >= 1.3` floor — both additional drift
   channels under any option.
-  Update (2026-11-13): the data half of the third shape above
-  now exists — `data/command_version.tsv` landed at `0a27f2d`
-  (281 entries, synthesized from the Nov 12 version-probe
-  survey; every entry resolved to a probe string, `:man`, or
-  `:fish_plugin`, with no TODOs left). The in-code registry is
-  unchanged at 41 entries and the TSV is not loaded yet, so
-  nothing here has moved in behavior; the migration that loads
-  it is the announced next step.
+- **Empty `.ruby-version-floor` yields a malformed requirement —
+  candidate item (Nov 15 pull report's one Nit).** An empty floor
+  file reads as floor `""`, and `Gemspec#ruby_requirement`
+  (`gemspec.rb:135-149`) then writes `s.required_ruby_version =
+  '~> '`, malformed. Live at `35eaf60`; `.ruby-version-floor` is
+  otherwise mentioned only in `Ruby-Gem-Architecture.md:219-232`.
+  Candidate, not closed or confirmed: no fix is proposed here.
 - **Extract the bootstrap scripts' common helpers into a shared
   module — Closed (2026-10-26).** Landed as `lib/wile/utilities.rb`
   (`Wile::Utilities`, autoloaded from `lib/wile.rb`) in upstream
@@ -862,8 +898,9 @@ against upstream `a1b6e6c` on 2026-10-21.)
   all five scripts) — a direct `require_relative` into
   `lib/wile/autoloads/`, since autoloads register only in
   `Run#initialize` — and consider reusing `confirm?` in wile
-  tasks, which would also close L11 above (`dictionary.rb:33`,
-  `lexicon.rb:32` accept only uppercase `Y`). Design wrinkles to
+  tasks, which would also close L11 above (`dictionary.rb:35`,
+  `lexicon.rb:35` then accepted only uppercase `Y` — L11 is closed
+  by `b436037`). Design wrinkles to
   settle first: the gems script's own prompts are plain
   `puts`/`print`, while the other four colour their own
   messages with `.yellow`/`.red` — not, as this note once
@@ -899,8 +936,14 @@ against upstream `a1b6e6c` on 2026-10-21.)
 - **The final `wile install` still has friction.** The INSTALL TODO
   itself closed 2026-10-25 (`ac4e912` + `61a9a6a`: the README tail,
   and the `RBENV_VERSION` per-invocation pin for outside-the-clone
-  runs — see [[Install]]), but the step itself gates on `Git.clean!` and `GemUtils#ready!` (gemspec touched within 5 minutes), so a slow review/customize pass on a fresh clone trips it — today `-f` bypasses only the clean gates (`install.rb:18`, `build.rb:19`); `ready!` (`install.rb:19`, `build.rb:20`) runs unconditionally even with `-f`, so a slow pass that trips `ready!` has no flag workaround. Possible TODO: revisit those gates for the fresh-clone path. Possible TODO: revisit those
-  gates for the fresh-clone path. (The `Gemfile:2` exact
+  runs — see [[Install]]), but the step itself gates on `Git.clean!`
+  and `GemUtils#ready!` (gemspec touched within 5 minutes), so a
+  slow review/customize pass on a fresh clone trips it — today `-f`
+  bypasses only the clean gates (`install.rb:18`, `build.rb:19`);
+  `ready!` (`install.rb:19`, `build.rb:20`) runs unconditionally even
+  with `-f`, so a slow pass that trips `ready!` has no flag
+  workaround. Possible TODO: revisit those gates for the
+  fresh-clone path. (The `Gemfile:2` exact
   `ruby '4.0.7'` pin, once listed here as a blocker, was removed in
   `6cb0684` in favour of `ruby file: '.ruby-version'`.) See
   [[wile install|wile-install]].
@@ -936,18 +979,24 @@ against upstream `a1b6e6c` on 2026-10-21.)
   No registry/requirements-split design work for now. The related
   proposal stands separately: add an install hint to each entry and
   show it for missing/red rows, so the report tells a fresh user
-  what to do. See [[wile requirements|wile-requirements]].
-- **The `agy` row is scrape-only.** Since `63a9757` the gemspec
-  declares an `agy: 1.4` requirement, scraped from `.bin/pane`'s
-  `system('agy -c')` — but there is no `COMMAND_VERSION` entry for
-  it, so `wile requirements` never checks it. Add a registry row,
-  or leave it scrape-only; undecided. (The TSV design in the
-  single-sourcing item above would absorb this.)
+  what to do. See [[wile requirements|wile-oscheck]].
+- **The `agy` row is scrape-only — Closed (2026-11-06, `b8f8d63`).**
+  Since `63a9757` the gemspec declares an `agy: 1.4` requirement,
+  scraped from `.bin/pane`'s `system('agy -c')` — but there is no
+  `COMMAND_VERSION` entry for it, so `wile requirements` never
+  checks it. Add a registry row, or leave it scrape-only;
+  undecided. (The TSV design in the single-sourcing item above
+  would absorb this.)
+  Closed: the registry row now exists:
+  `data/command_version.tsv:5` reads `agy agy --version` (row
+  added `b8f8d63`, carried into the TSV by the migration), so
+  `wile oscheck` probes it, and the gemspec now says `agy: 1.5`
+  (`wile.gemspec:164`).
 - **VM-only: fish stuck at 3.7.0.** Restoring fish 4.x on this VM is
   blocked by the egress proxy (403 for the PPA host; do not retry or
   circumvent). Decision open with Carlos: allowlist the host, accept
-  3.7.0 here (only cost: the fish row red in `wile requirements`
-  on the VM), or another route. Ruby shims in `/usr/local/bin`
+  3.7.0 here (only cost: `wile oscheck` reports 3.7.0, with no
+  floor to flag it), or another route. Ruby shims in `/usr/local/bin`
   vanish on VM replacements — re-link:
   `for s in ~/.rbenv/shims/*; do ln -sf "$s" "/usr/local/bin/$(basename $s)"; done`.
   This is a VM environment note, not a Wile code debt.

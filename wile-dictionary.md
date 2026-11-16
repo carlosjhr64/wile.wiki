@@ -9,16 +9,18 @@ $ wile help dictionary
 
 ## wile dictionary ##
 Usage:
-  wile dictionary [--check] # view changes and update dictionary
+  wile dictionary [--check] [--yes] # view changes and update dictionary
 ```
 
 ## How it works
 
-`lib/wile/tasks/dictionary.rb:18-31`. It runs `test/tc_dictionary
---verbose=silent`. If the test passes, prints `OK`. If it fails, it shows a `diff` of `.dictionary` vs the generated `tmp/dictionary` (`diff --color` on a tty, plain `diff` otherwise), and — unless
-`--check` — prompts `Update dictionary(Yes/No)?: ` and copies
-`tmp/dictionary` over `.dictionary` on confirmation. Any other outcome prints
-`Fail` and exits `1`.
+`lib/wile/tasks/dictionary.rb:14-40`. It runs `test/tc_dictionary
+--verbose=silent`. If the test passes, prints `OK`. If it fails, it
+shows a `diff` of `.dictionary` vs the generated `tmp/.dictionary`
+(`diff --color` on a tty, plain `diff` otherwise), and — unless
+`--check` — prompts `Update dictionary (Yes/No)?: ` and copies
+`tmp/.dictionary` over `.dictionary` on confirmation. Any other
+outcome prints `Fail` and exits `1`.
 
 The test (`cache/test/tc_dictionary`) extracts every word from `README.md`,
 `bin/*`, and `lib/**/*.rb`, lowercases and dedupes them, and flags a word
@@ -26,8 +28,8 @@ when *any* of its 3-letter chunks is absent from the compressed word list
 `test/cons.gz` (`unrecognized?` is `!each_cons(3).all? { VALID.include? }`).
 Words shorter than 3 letters are assumed good — `each_cons(3)` is empty
 and `.all?` on it is true. The test writes the *entire* unrecognized set
-(sorted) to `tmp/dictionary` and asserts the diff against `.dictionary` is
-empty, so `.dictionary` must equal `tmp/dictionary` exactly: extra
+(sorted) to `tmp/.dictionary` and asserts the diff against `.dictionary` is
+empty, so `.dictionary` must equal `tmp/.dictionary` exactly: extra
 hand-added entries fail just as missing ones do.
 
 To rebuild `test/cons.gz` itself (system dictionary plus
@@ -41,11 +43,12 @@ well — the script writes `test/cons.gz` only.
 ```console
 $ wile dictionary
 $ wile dictionary --check
+$ wile dictionary --yes
 ```
 
 ## Gotchas
 
-- The prompt only accepts an answer containing an uppercase `Y`
-  (`dictionary.rb:28`). Lowercase "yes" is rejected. Possible TODO:
-  accept case-insensitive yes — see [[Technical Debt|Technical-Debt]] (L11).
+- The prompt accepts either case: an answer starting with `Y` or `y`
+  (`/^[Yy]/`, `dictionary.rb:35`). `--yes` skips the prompt entirely
+  and copies `tmp/.dictionary` over `.dictionary` on a mismatch.
 - `--check` never prompts; it reports the diff and exits `1` on mismatch.

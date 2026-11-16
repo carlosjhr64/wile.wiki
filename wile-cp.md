@@ -11,7 +11,7 @@ $ wile help cp
 ## wile cp ##
 The force option will overwrite existing files.
 Usage:
-  wile cp [<match>] [-f|--force|-t|--trace] # copy template files into project
+  wile cp [<match>] [--force] [--trace] # copy template files into project
 ```
 
 ## How it works
@@ -22,7 +22,7 @@ template file with its project path (`.erb` stripped, `project` renamed to
 the real project name, `git/` mapped to `.git/`) and honors `.wileignore`.
 With a matcher argument, only project paths matching the regex are copied.
 
-`Cache#copy2project` (`cache.rb:28-44`): without `--force`, existing files
+`Cache#copy2project` (`cache.rb:18-30`): without `--force`, existing files
 are left alone; with `--force`, they are overwritten. `.erb` files are
 rendered with the project's info (`erb_result`, `lib/wile/autoloads/info.rb:22-24`);
 `git/hooks/pre-commit` is installed into `.git/hooks/pre-commit`.

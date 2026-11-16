@@ -9,7 +9,7 @@ override a built-in task (Carlos, 2026-11-03: overriding is supported,
 not just a side effect of the lookup order).
 
 Landed at wile `c7ffacb` (version `0.3.261103`): custom tasks in
-`.tasks/` with the hello demo, direct absolute autoload paths in `Run`,
+`.tasks/` with the example demo, direct absolute autoload paths in `Run`,
 and `.tasks/` support in compare. The root guard landed in the same
 range applies to built-in project tasks only — see *Project root*
 below.
@@ -19,27 +19,47 @@ below.
 Create `.tasks/<name>.rb` at the project root. The file reopens
 `Wile::Tasks` and defines one method whose name matches the file's
 basename. The file is required, not executed, so it needs no shebang
-and the usual mode (`644`) is correct. The shipped demo, `.tasks/hello.rb`
-(and its template twin `cache/.tasks/hello.rb`), is the whole pattern:
+and the usual mode (`644`) is correct. The shipped demo, `.tasks/example.rb`
+(and its template twin `cache/.tasks/example.rb`), is the whole
+pattern — abridged here; the shipped file also defines a
+`print_details` helper for `--detailed`:
 
 ```ruby
 # frozen_string_literal: true
 
-# ## wile hello ##
+# ## wile example ##
+# Demonstrates how to create custom project tasks in .tasks/.
+# Custom tasks dynamically extend Wile by reopening Wile::Tasks.
+#
+# Options:
+#   --detailed         Display options metadata
+#   --limit=INTEGER    Repeat message INTEGER times
+#   --reverse          Reverse the greeting text
 # Usage:
-#   wile hello # prints Hello World
+#   wile example [<name>] [--detailed] [--limit=N] [--reverse] # demo task
 module Wile
-  # This file is loaded upon a :hello task request.
+  # This file is loaded upon an :example task request.
   class Tasks
-    def hello(_options)
-      puts 'Hello World'
+    EXAMPLE_USAGE = [
+      'example: Accepts at most one name, and flags: detailed, limit, reverse.',
+      (0..1),
+      Set['detailed', 'limit', 'reverse']
+    ].freeze
+
+    def example(options)
+      args = Usage.new(options, *EXAMPLE_USAGE).args
+      name = args&.first || 'World'
+      limit = options.limit || 1
+      greeting = "Hello, #{name}!"
+      greeting = greeting.reverse if options.reverse?
+      limit.times { puts greeting.green }
     end
   end
 end
 ```
 
 The header matters. Help is scraped from the file itself
-(`Help.scrape_help`, `lib/wile/help.rb:18-30`): scraping starts at the
+(`Help.scrape_help`, `lib/wile/help.rb:22-30`): scraping starts at the
 first comment line beginning `# #` and yields every comment line until
 the first non-comment line. Follow the demo's shape — a
 `# ## wile <name> ##` header, then a `Usage:` block — and `wile help`
@@ -76,17 +96,19 @@ validation inside the task is the author's job, using the same `Usage`
 contract built-ins use (`lib/wile/usage.rb`): declare a usage message
 and validators and call `Usage.new(options, ...)`, as built-in tasks
 do. A custom task that skips that step silently accepts any
-globally-parseable flag — for the demo, `wile hello --bogus` is
-rejected globally, but `wile hello --force` would parse and be
-ignored.
+globally-parseable flag — for the demo, `wile example --bogus` is
+rejected globally, and `wile example --force` is rejected by its
+own `Usage` check, since `force` is not in its allowed set.
 
 ## Overriding a built-in
 
-Because custom tasks are prepended, `.tasks/version.rb` defining
-`version` replaces the built-in `version` task, including its help:
-`wile help version` shows the custom header, and `wile version` runs
+Because custom tasks are prepended, `.tasks/todo.rb` defining
+`todo` replaces the built-in `todo` task, including its help:
+`wile help todo` shows the custom header, and `wile todo` runs
 the custom method. This is supported behaviour, verified end to end
-at `c7ffacb`. It follows that overriding is a sharp tool: the
+at `c7ffacb`. (There is no built-in `version` task to override —
+`-v` is a `bin/wile` flag — so a custom `version.rb` would add a
+task, not replace one.) It follows that overriding is a sharp tool: the
 project's own task silently wins, with no warning, so an override
 should be deliberate and its help header should say what changed.
 
@@ -95,16 +117,16 @@ should be deliberate and its help header should say what changed.
 Custom tasks are context-dependent: a custom task exists only where
 a `./.tasks/` directory containing it exists. Discovery is relative
 to the current directory, not to the project root, so from a
-subdirectory a custom task is not found at all: `wile hello` from
-`lib/` gives `No tasks matched 'hello'`, exit `64`. That is correct
+subdirectory a custom task is not found at all: `wile example` from
+`lib/` gives `No tasks matched 'example'`, exit `64`. That is correct
 behaviour, not a failure to locate the project root — outside its
-context, the `hello` task does not exist (Carlos, 2026-11-03, closing
+context, the `example` task does not exist (Carlos, 2026-11-03, closing
 the open question from the `eb1bf58..49838a7` review). Note the
 asymmetry with built-ins since `c7ffacb`: built-in project tasks are
 found anywhere but carry the `Utilities.verify_project_root!` guard,
 so from a subdirectory they fail clearly (exit `66`,
 `.version not found`), while a custom task simply is not there.
-Global tasks (`help`, `list`, `mkdir`, `requirements`, `gemcheck`,
+Global tasks (`help`, `list`, `mkdir`, `oscheck`, `gemcheck`,
 `content`, `order`) are unguarded and run from anywhere, though
 `list` from a subdirectory naturally shows no custom tasks.
 
@@ -112,17 +134,17 @@ Global tasks (`help`, `list`, `mkdir`, `requirements`, `gemcheck`,
 
 `wile compare` treats template custom tasks like other template
 files (see [[wile compare|wile-compare]]): `.tasks/` is in
-`EXPECTED_CHANGES` (`lib/wile/tasks/compare.rb:30-38`), so a modified
+`EXPECTED_CHANGES` (`lib/wile/tasks/compare.rb:37-45`), so a modified
 template custom task shows blue `Δ`, and `.tasks/` is rejected from
-`# Missing:` (`compare.rb:48-53`), so deleting a template custom
+`# Missing:` (`compare.rb:58`), so deleting a template custom
 task does not warn. A custom task with no template counterpart — one
 the user created from scratch in `.tasks/` — is invisible to compare
 by design: compare only iterates template files, so it is neither
 listed, matched, nor flagged in any state.
 
-Packaging follows the same split. The root `.tasks/hello.rb` is
+Packaging follows the same split. The root `.tasks/example.rb` is
 excluded from the gem by `.gemignore`'s dot-file rule, while the
-template twin `cache/.tasks/hello.rb` ships in the gem (in
+template twin `cache/.tasks/example.rb` ships in the gem (in
 `wile.gemspec`'s `s.files` since `d2835ff`) and lands in scaffolded
 projects via the template — see
 [[Template Files|Template-Files]]. A project's own `.tasks/` files
@@ -131,13 +153,19 @@ are project-local and never ship in the gem.
 ## Examples
 
 ```console
-$ wile hello
-Hello World
-$ wile help hello
+$ wile example
+Hello, World!
+$ wile help example
 
-## wile hello ##
+## wile example ##
+Demonstrates how to create custom project tasks in .tasks/.
+Custom tasks dynamically extend Wile by reopening Wile::Tasks.
+Options:
+  --detailed         Display options metadata
+  --limit=INTEGER    Repeat message INTEGER times
+  --reverse          Reverse the greeting text
 Usage:
-  wile hello # prints Hello World
-$ wile list hello --list
-+ hello: prints Hello World
+  wile example [<name>] [--detailed] [--limit=N] [--reverse] # demo task
+$ wile list example --format=DICTIONARY
++ example: demo task
 ```

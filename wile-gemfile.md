@@ -20,10 +20,10 @@ Usage:
 (`lib/wile/autoloads/gemspec.rb`) — which runs the same dependency scrape as
 [[wile dependencies|wile-dependencies]] — then writes the file
 (default `Gemfile`, `File.write(file, gemfile_content(gemspec))`):
-`source`, the literal directive `ruby file: '.ruby-version'` — no
-version number is printed — and the runtime and development gem names
-(deduped, sorted; `dev -= run` removes *runtime* gems from the *dev*
-list, not the other way round).
+`source`, then `## runtime ##` and `## development ##` sections
+listing the runtime and development gem names (deduped, sorted;
+`dev -= run` removes *runtime* gems from the *dev* list, not the
+other way round).
 
 ## Declaring dependencies: real requires and `# wile: require`
 

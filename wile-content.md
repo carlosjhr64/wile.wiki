@@ -10,15 +10,15 @@ $ wile help content
 
 ## wile content ##
 Options:
-  -d, --dump   dumps AST
-  -r, --raw    simple output
+  --dump       dumps SEXP
+  --raw        simple output
 Usage:
-  wile content <filename>+ [:option] # show file's contents
+  wile content <filename>+ [--dump] [--raw] # show file's contents
 ```
 
 ## How it works
 
-`lib/wile/tasks/content.rb:18-34`. Each file is parsed through
+`lib/wile/tasks/content.rb:15`. Each file is parsed through
 `CodeContent` (`lib/wile/autoloads/code_content.rb`), which walks the Prism
 AST and emits a normalized outline: `def Scope#name` lines for methods,
 `casgn Scope::NAME Type` lines for constants, and indented `  name` lines for
@@ -35,12 +35,12 @@ everything a method body references. `Content`
 - **magenta** — a constant of unknown or wrong type; also `.new` with no
   `#initialize`, and a method call on a constant of unknown type
 - **red** — unresolvable; sets a flag and `content` exits `1`
-  (`content.rb:25`)
+  (`content.rb:19`)
 
 `--raw` skips the colorized analysis but still prints the `pp`'d
 method-line-count hash before the normalized outline.
-`--dump` skips everything and prints the raw Prism AST
-(`CodeContent.ast`, `content.rb:37-42`), warning a gray `# <filename>`
+`--dump` skips everything and prints the raw Prism SEXP
+(`CodeContent.ast`, `content.rb:36`), warning a gray `# <filename>`
 heading to stderr first.
 
 ## Examples

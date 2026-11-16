@@ -16,11 +16,12 @@ latest release (v0.12.6).
 `nvim` is the editor the workflow assumes — the `wile nvim`
 task exec's it with the project's files, and `.bin/pane` runs
 it too — and it is the one command whose version genuinely
-worries: pre-1.0, with breaking changes between releases, and
-a `wile requirements` floor of ≥ 0.12
-(`command_version.rb:31`). apt cannot reach that floor:
-Debian 12 ships neovim 0.7.2 and Ubuntu 24.04 ships 0.9.5, so
-an apt install would leave the row red.
+worries: pre-1.0, with breaking changes between releases.
+`wile oscheck` probes the installed version (`nvim --version`,
+`data/command_version.tsv:155`) and enforces no floor, and apt
+ships neovim far older than the latest stable: Debian 12 ships
+neovim 0.7.2 and Ubuntu 24.04 ships 0.9.5, so an apt install
+would leave the user far behind the latest release.
 
 It is therefore its own script, split out of
 [[bootstrap_system_commands|Bootstrap-System-Commands]] by

@@ -131,16 +131,20 @@ when it shells out to reek and rubocop; Wile's own reports mostly do not.
 ## The Wile problem: colorize colors always
 
 Wile colors through the `colorize` gem, required unconditionally in
-`lib/wile.rb:17`. Colorize's contract is the opposite of the three tools'
+`lib/wile.rb:18`. Colorize's contract is the opposite of the three tools'
 rule. Verified against colorize 1.1.0: `String#red` and friends emit ANSI
 sequences whether stdout is a terminal or a pipe, whether `NO_COLOR` is set,
 and whether `TERM` is `dumb`. The only off-switch is the global flag
 `String.disable_colorization = true` (`colorize/class_methods.rb:67-83`),
-which nothing in Wile set before `500fa9b`; since then the entry point sets it (`lib/wile.rb:21-23`, and `test/test_helper.rb:11-13` for test runners), so the unconditional colour described below is now gated, not removed — the vocabulary corrections below are the remaining work, not the gate.
+which nothing in Wile set before `500fa9b`; since then the entry
+point sets it (`lib/wile.rb:21-23`, and `test/test_helper.rb:12-14`
+for test runners), so the unconditional colour described below is
+now gated, not removed — the vocabulary corrections below are the
+remaining work, not the gate.
 
 Consequences, all verified at `accf3e59`:
 
-- `wile requirements | cat` emits `^[[0;32;49m` around every command name.
+- `wile oscheck | cat` emits `^[[0;32;49m` around every command name.
   A report whose whole purpose is a table of versions cannot be redirected
   to a file, grepped, or pasted into a bug report without escape sequences
   in it.
@@ -156,8 +160,9 @@ working out what it should gate, and what color should mean once it does.
 1. **Color is presentation, never content.** A colored line must read
    correctly with the color stripped: the words, not the hue, carry the
    verdict. `OK` / `Fail`, `Missing`, `Warning`, the `↑` / `↓` in `wile
-   order`, the `> expected` / `< expected` in `wile requirements` — these
-   survive uncolorized today, and that is why those reports are sound.
+   order`, the version printed beside each name in `wile oscheck` —
+   these survive uncolorized today, and that is why those reports
+   are sound.
    Where color *is* the only carrier, that is a defect to fix with a word,
    not with a brighter color (see `wile compare` below).
 2. **Terminal only, by default, on the stream being written.** Color a
@@ -224,15 +229,16 @@ in another; a user cannot learn what yellow means from Wile today.
 
 ### The documented exceptions
 
-Two reports use color as a *scale*, not a verdict, and they are kept as
-designed — provided they are gated and their scales are stated in the
-task's help or output:
+One report uses color as a *scale*, not a verdict, and one as a
+binary found-or-missing; both are kept as designed — provided
+they are gated and their meanings are stated in the task's help
+or output:
 
-- `wile requirements` (`tasks/requirements.rb:27-36`): green for an exact
-  match, blue for newer than the floor, magenta for older than the floor,
-  red for missing. Four states, four colors, and the version comparison
-  (`9.4 > 9.1`) survives uncolorized. Blue-for-newer is information, not
-  praise: newer is not "better", it is just not the floor.
+- `wile oscheck` (`tasks/oscheck.rb:27-31, :42-44`): green for a
+  found command, red for a missing one (shown only with `--all`).
+  Two states, two colors, and the version printed beside each name
+  survives uncolorized. The old four-state scale — blue for newer
+  than a floor, magenta for older — is gone with the floors.
 - `wile compare` (`tasks/compare.rb:74-80`, and the comment at :25-27):
   green for identical, blue for a file expected to be customized, red for
   a template file that drifted. Red here is *not* failure — the task exits
@@ -255,35 +261,38 @@ the source. The legend may be a `--help` line, not a banner on every run.
 These are correct uses, wrong only in that they color unconditionally.
 Gate them; do not redesign them.
 
-- **Verdict words:** `OK` / `Fail` in `dictionary` (`:15-17`), `lexicon`
-  (`:14-16`), `gemcheck` (`:51,58`), and `CodeDataFunction.qc` (`:48`);
-  `up-to-date` / `verify updated changes` in `update` (`:30-33`);
-  `Time:` is *not* a verdict (see below) but the `OK` in `test` (`:16-17`)
+- **Verdict words:** `OK` / `Fail` in `dictionary` (`:17,19`), `lexicon`
+  (`:17,19`), `gemcheck` (`:92,102`), and `CodeDataFunction.qc` (`:33-34`);
+  `up-to-date` / `verify updated changes` in `update` (`:39,44`);
+  `Time:` is *not* a verdict (see below) but the `OK` in `test` (`:31,32`)
   is.
-- **Errors and missing things, in red:** `Run#handle_runtime_error` and
-  the last line of `handle_usage_error` (`run.rb:58,75`), the backtrace
-  in blue as context (`run.rb:81` — message red, trace blue is a useful
-  distinction, keep it); `Missing gem:` / `Missing command:`
-  (`autoloads/dependencies.rb:93,101`); `Cache` copy errors (`cache.rb:28`);
-  `No custom test/tc_*` (`tasks/tc.rb:21`); `File not found:`
-  (`tasks/content.rb:17`); broken `qc` edges (`code_data_function.rb:59,
-  71,84`); `wile order`'s moved names as a *check* failure (`order.rb:55`,
-  see the open question).
+- **Errors and missing things, in red:** `Run#handle_runtime_error`
+  (`run.rb:91-94`) and `handle_usage_error` (`run.rb:69-74`), the
+  backtrace in blue as context (`run.rb:96-103` — message red, trace
+  blue is a useful distinction, keep it); `Missing gem:` /
+  `Missing command:` (`autoloads/dependencies.rb:139,152`); `Cache`
+  copy errors (`cache.rb:28`); `No test/tc_*` / `No tests matched`
+  (`tasks/tc.rb:112-117`); `File not found:`
+  (`tasks/content.rb:29`); broken `qc` edges
+  (`code_data_function.rb:64,71`); `wile order`'s moved names as a
+  *check* failure (`order.rb:55`, see the open question).
 - **Pass / unchanged, in green:** `check_commands`'s `found:`
-  (`utilities.rb:54`), `verify_rbenv!` / `verify_ruby_min_version!` /
-  `verify_ruby_project_version!` confirmations (`utilities.rb:153,173,
-  206`), `Cache` copy success (`cache.rb:25`), identical files in
+  (`utilities.rb:45`), `verify_rbenv!` / `verify_ruby_min_version!` /
+  `verify_ruby_project_version!` confirmations (`utilities.rb:144,164,
+  197`), `Cache` copy success (`cache.rb:25`), identical files in
   `compare`, unchanged methods in `order` (`order.rb:51`).
-- **Headings and labels, in blue:** `review`'s `# Content` / `# Order` /
-  `# Reek` / `# Rubocop` (`review.rb:127,133,139,149`); `smell`'s
-  `## ... ##` headings (`smell.rb:64,89,95,104,121,128`); `list`'s task
-  names (`list.rb:40`); file names in `note` / `todo` listings
-  (`note.rb:21`, `todo.rb:35`); `content --dump`'s file heading
-  (`tasks/content.rb:30`); `test_helper.rb`'s `Reek ...` / `Rubocop ...` banners (`:150,155`) — banners for subprocesses whose own output is
-  already gated by those tools.
+- **Headings and labels, in blue:** `review`'s `# Content` /
+  `# Order` / `# Reek` / `# Rubocop`
+  (`review.rb:132,137,143,149`); `smell`'s `## ... ##` headings
+  (`tasks/smell.rb:76,91,101,110,119,124,129`); `list`'s task
+  names (`list.rb:72`); file names in `note` / `todo` listings
+  (`note.rb:24`, `todo.rb:37`); `content --dump`'s file heading
+  (`tasks/content.rb:38`); `test_helper.rb`'s `Reek ...` /
+  `Rubocop ...` banners (`:234,239`) — banners for subprocesses
+  whose own output is already gated by those tools.
 - **Prompts and notices, in yellow:** `Utilities#confirm?`
-  (`utilities.rb:95`) and `check_path_notice` (`:42`) are already yellow
-  and already right; `gemcheck`'s install prompt (`gemcheck.rb:55`) should
+  (`utilities.rb:86`) and `check_path_notice` (`:33`) are already yellow
+  and already right; `gemcheck`'s install prompt (`gemcheck.rb:99`) should
   join them (see below).
 - **The two scales above:** `requirements` and `compare`, and `content`'s
   syntax scale with its legend added.
@@ -294,7 +303,16 @@ Gate them; do not redesign them.
 
 ### Plain today, should be colorized (once gated)
 
-Update 2026-11-02 (verified at `5a1c812`): the review prompt and file header, the dictionary/lexicon prompts, the gems completion line, and the info/gemcheck headings in this section have landed (see P0-15). The items below without a `[Landed]` mark are the remaining ones: `wile tc`'s unlabelled lists, `wile help` / `wile list --list` plainness (the `--list` machine-parseable question still undecided), the `order dump` blue headings around JSON, and the missing release-task confirmations.
+Update 2026-11-02 (verified at `5a1c812`): the review prompt and
+file header, the dictionary/lexicon prompts, the gems completion
+line, and the info/gemcheck headings in this section have landed
+(see P0-15). Update 2026-11-16 (verified at `35eaf60`): `wile tc`'s
+headings, the fish and rbenv gray/red lines, and the `tc_encoding`
+gray lines have also landed. The items below without a `[Landed]`
+mark are the remaining ones: `wile help` / `wile list --list`
+plainness (the `--list` machine-parseable question still
+undecided), the `order dump` blue headings around JSON, and the
+missing release-task confirmations.
 
 Added 2026-10-30 at Carlos's prompting, after he asked whether plain
 outputs had been reviewed at all. The audit below is at the same
@@ -304,27 +322,27 @@ genuine gaps are prompts, headings, informational lines, and missing
 confirmations.
 
 - **Prompts that are plain while `Utilities#confirm?` is yellow. [Landed]**
-  `review`'s `Next(Enter) Quit(q) ...` prompt (`tasks/review.rb:114`)
+  `review`'s `Next(Enter) Quit(q) ...` prompt (`tasks/review.rb:123`)
   and the `Update dictionary(Yes/No)?:` / `Update lexicon(Yes/No)?:`
-  prompts (`tasks/dictionary.rb:31`, `tasks/lexicon.rb:30`) are plain
+  prompts (`tasks/dictionary.rb:34`, `tasks/lexicon.rb:34`) are plain
   `print`s. A prompt is a prompt: yellow, like `confirm?`
-  (`utilities.rb:95`) and like `gemcheck`'s prompt once it is fixed
+  (`utilities.rb:86`) and like `gemcheck`'s prompt once it is fixed
   above. `review` and these prompts run on a terminal by construction,
   so the gate changes nothing for them; the color is purely about
   consistency.
 - **The `review` screen's file header. [Landed]** `puts "#{@i + 1}. #{@file}"`
-  (`tasks/review.rb:99`) is plain, while every section heading below
+  (`tasks/review.rb:105`) is plain, while every section heading below
   it (`# Content`, `# Reek`, ...) is blue. The file header is the most
   important heading on that screen; it should be blue bold, like
-  `content --dump`'s filename (`tasks/content.rb:30`).
+  `content --dump`'s filename (`tasks/content.rb:38`).
 - **`wile info`'s headings, inverted. [Landed]** The section headings
   (`## Files`, `## Executables`, `## Runtime gems`, `## Description`,
-  `tasks/info.rb:29,39,57,64,71,78`) are plain text while the items
+  `tasks/info.rb:28,38,58,65,72,79`) are plain text while the items
   under them are colored — the reverse of the vocabulary. The fix is a
   swap, not an addition: headings blue (gated), items plain (see
   *Should not be colorized*). `gemcheck`'s report has the same shape
   in miniature: its header (`Gems missing in current found in other
-  versions:`, `tasks/gemcheck.rb:41`) is plain while its prompt and
+  versions:`, `tasks/gemcheck.rb:82`) is plain while its prompt and
   `OK` are colored; the header should be blue, the missing names
   themselves staying plain data.
 - **Informational lines, in gray.** Gray is the color for lines the
@@ -335,13 +353,17 @@ confirmations.
   (`autoloads/content.rb:49`). The plain lines that belong in
   that same class, and should gain gray (gated), are:
   `bootstrap_fish`'s `Your current login shell is ...` and
-  `Skipping default shell change.` (`bin/bootstrap_fish:48,51`) —
-  that script already colors success green, warnings yellow, and
-  errors red, so its informational lines are the visible gap;
+  `Skipping default shell change.` (`bin/bootstrap_fish:48,51`)
+  [Landed: both lines now gray] — that script already colors
+  success green, warnings yellow, and errors red, so its
+  informational lines are the visible gap;
   `bootstrap_ruby_rbenv`'s `Skipping ruby-build update.`
-  (`bin/bootstrap_ruby_rbenv:284`) and its explanatory heredocs;
-  `gemcheck`'s `Current Ruby version:` line (`tasks/gemcheck.rb:40`);
-  and `tc_encoding`'s non-ASCII lines (`cache/test/tc_encoding:37`) —
+  (`bin/bootstrap_ruby_rbenv:286`) [Landed: now gray] and its
+  explanatory heredocs (still plain);
+  `gemcheck`'s `Current Ruby version:` line
+  (`tasks/gemcheck.rb:80`) [Landed: now gray];
+  and `tc_encoding`'s non-ASCII lines
+  (`cache/test/tc_encoding:44`) [Landed: now gray] —
   those are informational reports, distinct from the invalid lines
   that already go red into the failure list. Gray must stay dim
   secondary matter, not become the default text color: if every
@@ -359,25 +381,26 @@ confirmations.
   machine-parseable output, it stays plain and the inconsistency is
   deliberate — that is a decision, not an oversight, and it should be
   recorded as one.
-- **`wile tc`'s two lists, unlabelled as well as uncolored.**
-  `tasks/tc.rb:30-31` prints the ordered list and the leftover list
-  back to back with no heading of either. Color alone would not fix
-  this; the lists need headings first (blue, gated), and only then
-  does it matter whether the lists themselves stay plain data.
+- **`wile tc`'s two lists, unlabelled as well as uncolored.
+  [Landed]** `tasks/tc.rb:102,104` now prints blue `# Project:` /
+  `# Wile:` headings in the default `display_tc_all` path; only
+  the `--raw` path (`:88-94`) stays plain. The lists themselves
+  stay plain data under the headings.
 - **Bootstrap errors and successes that are plain after the libraries
   load.** `bootstrap_ruby_gems`'s `Ruby gems setup complete ...` (`bin/bootstrap_ruby_gems:44`) is a success and should be green (Landed: it is green),
   like `bootstrap_system_commands`'s `System commands setup OK.`
   (`bin/bootstrap_system_commands:35`). In `bootstrap_ruby_rbenv`,
   several post-load warnings are plain `warn`s — `Aborted. You can
-  install it manually ...` (`:204,300,345`), `Error: Could not detect
-  a supported shell ...` (`:226`), `Aborted. Configure your shell
-  manually:` (`:243`), `Git pull failed, proceeding anyway...`
-  (`:282`) — where neighboring lines in the same script already use
-  `.red` (`:328`), `.yellow` (`:340`), and `Utilities#error!`
-  (`:367`). The `Error:` lines should be red; the `Aborted` lines
-  are outcomes, not errors, and should take the outcome color once
-  the decline vocabulary is settled (see the Sysexits `EX_NO`
-  discussion), not stay plain by default.
+  install it manually ...` (`:204,302,347`), `Error: Could not detect
+  a supported shell ...` (`:228`) [Landed: now red],
+  `Aborted. Configure your shell manually:` (`:245`),
+  `Git pull failed, proceeding anyway...` (`:284`) — where
+  neighboring lines in the same script already use `.red` (`:330`),
+  `.yellow` (`:342`), and `Utilities#error!` (`:369`). The `Error:`
+  lines should be red; the `Aborted` lines are outcomes, not
+  errors, and should take the outcome color once the decline
+  vocabulary is settled (see the Sysexits `EX_NO` discussion),
+  not stay plain by default.
 - **A warning in a test file that does not even load colorize.**
   `tc_version`'s `Consider using \`.version\` ...`
   (`cache/test/tc_version:23`) is a plain `warn` [Landed: colour via `test_helper.rb`, warning yellow]. As a warning it is yellow.
@@ -386,7 +409,7 @@ confirmations.
   (`tasks/mkdir.rb`, via `Cache#make`, which copies without the
   per-file green `copy2project` gives `cp`); `build`, `install`,
   and `publish` end with no verdict of their own — only the blue
-  command echoes from `system2` (`refinement.rb:55`) and the gem/git
+  command echoes from `system2` (`wile_refinements.rb:57`) and the gem/git
   tools' own output. Every check task ends with a green `OK`; the
   release tasks should end with an equivalent green confirmation
   (word green, version or package name plain, per principle 5).
@@ -424,16 +447,22 @@ outputs must stay plain, and their plainness is a finding, not a gap.
 ### Inappropriately colored (color present, meaning wrong)
 
 - **Warnings in cyan [Landed]** — `Readme`'s three warnings
-  (`autoloads/readme.rb:44,54,77`): "README does not have VERSION /
+  (`autoloads/readme.rb:47,56,132`): "README does not have VERSION /
   Copyright / an active console output" are warnings, and the vocabulary
-  says warnings are yellow. Cyan in Wile means "known/external" (`content`) or "refinement" (`test_helper.rb`), so a cyan warning teaches the wrong lesson twice: it understates a warning and overloads cyan. (Landed: the warnings are now yellow, `lib/wile/autoloads/readme.rb:44,54,77`.)
-- **Executables in red [Landed]** — `wile info` (`tasks/info.rb:66`): executables
-  are listed in red as if they were failures, beside files in blue
-  (`:59`). There is no failure here; executables should be blue like
-  files, or plain (see *Should not*). The same task's project, version,
-  and author in magenta (`:30-32`) and gem names in magenta with blue
-  versions (`:73,80`) are decoration without a scale: magenta is not
-  doing difference work there. Headings blue, items plain, is the vocabulary-consistent shape. (Landed: headings blue, items plain.)
+  says warnings are yellow. Cyan in Wile means "known/external"
+  (`content`) or "refinement" (`test_helper.rb`), so a cyan warning
+  teaches the wrong lesson twice: it understates a warning and
+  overloads cyan. (Landed: the warnings are now yellow,
+  `lib/wile/autoloads/readme.rb:47,56,132`.)
+- **Executables in red [Landed]** — `wile info`
+  (`tasks/info.rb:65`): executables are listed in red as if they
+  were failures, beside files in blue (`:58`). There is no failure
+  here; executables should be blue like files, or plain (see
+  *Should not*). The same task's project, version, and author in
+  magenta (`:28-30`) and gem names in magenta with blue versions
+  (`:72,79`) are decoration without a scale: magenta is not doing
+  difference work there. Headings blue, items plain, is the
+  vocabulary-consistent shape. (Landed: headings blue, items plain.)
 - **Visibility in failure colors [Landed]** — `TestModule::Coverage::COLOR` (`test/test_helper.rb` and `cache/test/test_helper.rb`, `TestModule::Coverage::COLOR`: all four visibilities `:yellow`): public methods are reported in
   red, protected in light_red, private in magenta, refinement in cyan.
   This is the worst collision in Wile: the most ordinary visibility
@@ -446,17 +475,25 @@ outputs must stay plain, and their plainness is a finding, not a gap.
   method name is printed `.black.bold`. On a dark terminal, which is
   Wile's home, black text is invisible; on a light terminal it is just
   uncolored text. Either way the color carries nothing. Plain bold is the fix. (Landed: bold only, no black.)
-- **Trace and diagnostics in magenta [Landed]** — `Dependencies`'s
-  `trying \`...\`` (`autoloads/dependencies.rb:114`) and
+- **Trace and diagnostics in magenta [Landed]** —
   `OrderOptimizer`'s `# Start:` / `# End:` debug lines
-  (`autoloads/order_optimizer.rb:28,31`): these are trace output, and
+  (`autoloads/order_optimizer.rb:27,30`): these are trace output, and
   trace is gray (`cache.rb:20` already does this right with
-  `light_black`). Magenta should be reserved for the difference scale. (Landed: both trace lines now gray.)
-- **A notice in blue [Landed]** — `GemUtils`'s "Ensure gemspec is up-to-date."
-  (`autoloads/gem_utils.rb:16`) is a notice; notices are yellow
-  (`utilities.rb:42`). Blue is for headings and labels. (Landed: the notice is now yellow.)
-- **A prompt in blue [Landed]** — `gemcheck`'s "Would you like to install them all?" (`gemcheck.rb:55`): prompts are yellow (`Utilities#confirm?`).
-  Two prompt colors means the user cannot learn that a prompt is coming by its color. (Landed: the prompt is now yellow, with a blue header.)
+  `light_black`). Magenta should be reserved for the difference scale.
+  (Landed: the trace lines now gray.) The `Dependencies` "trying"
+  line is gone, not gray: no `trying` line exists anywhere in
+  `lib/`, `bin/`, or `test/` — `os_which` probes the registry via
+  `CommandVersion#version` (`autoloads/dependencies.rb:144-152`)
+  and then guesses silently.
+- **A notice in blue [Landed]** — `GemUtils`'s "Ensure gemspec is
+  up-to-date." (`autoloads/gem_utils.rb:35`) is a notice; notices
+  are yellow (`utilities.rb:33`). Blue is for headings and labels.
+  (Landed: the notice is now yellow.)
+- **A prompt in blue [Landed]** — `gemcheck`'s "Would you like to
+  install them all?" (`gemcheck.rb:99`): prompts are yellow
+  (`Utilities#confirm?`). Two prompt colors means the user cannot
+  learn that a prompt is coming by its color. (Landed: the prompt
+  is now yellow, with a blue header.)
 
 ### Should not be colorized
 
@@ -507,7 +544,17 @@ outputs must stay plain, and their plainness is a finding, not a gap.
   `smell`'s `# Matching:` line (`smell.rb:38`) is a label for the
   query, not a heading — blue is harmless there, but it is also doing
   no work a plain line would not do.
-- **Subprocess output Wile does not gate.** `wile todo` shells to `colora` (`tasks/todo.rb:24`), which colours when piped (verified: `colora` on a file piped through `cat -v` still emits colour sequences); whether `colora`'s un-gated output is an intended documented exception or a remaining gap is unresolved. The former `colordiff` case is closed: `colordiff` was retired in `15dff42`, and `compare` (`tasks/compare.rb:86`), `dictionary` (`tasks/dictionary.rb:28`), and `lexicon` (`tasks/lexicon.rb:27`) now branch on `String.disable_colorization`, running plain `diff` when colour is off and `diff --color[=always]` when it is on.
+- **Subprocess output Wile does not gate.** `wile todo` shells to
+  `colora` (`tasks/todo.rb:26`), which colours when piped
+  (verified: `colora` on a file piped through `cat -v` still emits
+  colour sequences); whether `colora`'s un-gated output is an
+  intended documented exception or a remaining gap is unresolved.
+  The former `colordiff` case is closed: `colordiff` was retired
+  in `15dff42`, and `compare` (`tasks/compare.rb:86`),
+  `dictionary` (`tasks/dictionary.rb:28`), and `lexicon`
+  (`tasks/lexicon.rb:27`) now branch on
+  `String.disable_colorization`, running plain `diff` when colour
+  is off and `diff --color[=always]` when it is on.
 - **The man-page fallback.** `Run#man` (`run.rb:48-55`) prints
   `man/wile.md` plain when stdout is not a terminal. Keep it plain:
   a manual page is documentation, and documentation must never carry

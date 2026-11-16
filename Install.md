@@ -22,7 +22,7 @@ script runs, is still an open question — the sequence below is
 the documented rbenv-first path, not a settled ruling that it
 is the only path.
 
-Current as of wile `4389c2a` (2026-11-02), version `0.3.261102`.
+Current as of wile `35eaf60` (2026-11-15), version `0.5.261115`.
 The README's INSTALL block is the short form; this page is the
 long form: what each step does, why it is there, and what to do
 when it bites.
@@ -118,7 +118,7 @@ own `.ruby-version`, you get the global Ruby, and the `wile` gem
 is not installed there. Gems are installed per Ruby version, not
 shared across Rubies — after `wile install`, wile lives under
 something like
-`~/.rbenv/versions/4.0.7/lib/ruby/gems/4.0.0/gems/wile-0.3.261102/`,
+`~/.rbenv/versions/4.0.7/lib/ruby/gems/4.0.0/gems/wile-0.5.261115/`,
 where the `4.0.0` segment is Ruby 4.0's gem API directory, not a
 different Ruby version.
 
@@ -251,7 +251,7 @@ applies to `--help` too, by design.
 
 See [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]]. After its gates
 (project root: `.version`, `.ruby-version`, and `Gemfile` all
-present and non-empty; rbenv present and initialized; running
+present; rbenv present and initialized; running
 Ruby exactly matching `.ruby-version` under the rbenv root),
 one confirm prompt runs:
 
@@ -345,9 +345,9 @@ set with one `sudo apt-get update` and one targeted
 | `tmux` | optional | Only `.bin/pane` / `.bin/panes` presume it; nothing in Wile itself invokes it |
 | `ncal` | optional | Only the calendar pane in `.bin/pane` uses it |
 
-Presence-only, no version floors — probing against the
-requirements floors is deferred until the single-sourcing work
-(see [[Technical Debt|Technical-Debt]]). For the apt four,
+Presence-only, no version floors — `wile oscheck` probes the
+installed version and compares it against no floor. For the
+apt four,
 presence plus a current distro is a reasonable stand-in
 meanwhile; the one command whose version genuinely matters is
 `nvim`, and it is not here. No project-root guard: it installs
@@ -358,7 +358,7 @@ table above is the *what*; translating it to their package
 manager is theirs.
 
 The base system is assumed, not installed: `bash`, `cat`, `grep`, `man`, `sort`, and friends are what any sensible Linux already has. (`diff` used to sit in this list; since `15dff42` it is a required command of this phase, installed as `diffutils` if missing.) If one is genuinely missing,
-[[wile requirements|wile-requirements]] shows it and the
+[[wile oscheck|wile-oscheck]] shows it and the
 distro's base install is the fix, not this script.
 
 ### 6. `bootstrap_install_neovim` — the editor
@@ -500,7 +500,7 @@ for exactly this reason; if a manual fisher run seems hung,
 that is almost certainly why.
 
 Two name traps: the plugin repo is `carlosjhr64/pkg-goto`,
-not `carlosjhr64/goto` (that 404s), and `wile requirements`
+not `carlosjhr64/goto` (that 404s), and `wile oscheck`
 probes it under the same key, `carlosjhr64/pkg-goto`. Fisher itself has no versioning and no lockfile:
 `fish_plugins` records only slugs, and installing an
 already-installed plugin *is* Fisher's update path — it
@@ -525,28 +525,33 @@ common dirty-tree cause; `wile install` deletes its own `.gem`
 on success, so a leftover means a previous run failed
 mid-install — remove it or use `-f`.
 
-### `wile requirements` shows red rows — which ones matter?
+### `wile oscheck` shows missing rows — which ones matter?
 
-`wile requirements` is a pure report: it always exits 0, for
-now, and it iterates the whole `COMMAND_VERSION` registry,
-which serves every project Wile helps maintain, not just
-Wile's own requirements. So:
+`wile oscheck` is a probe-only report: by default it lists the
+commands it finds, green with their installed versions, and
+exits 0. With `--all` it also lists the missing ones, red with
+`-`, and exits 1 if any are missing. It reports installed
+versions only — there are no floors and no newer/older signal,
+so a row is either found or missing. It iterates the whole
+`data/command_version.tsv` probe list, which serves every
+project Wile helps maintain, not just Wile's own requirements.
+So:
 
-- Red on `diff`, `pandoc`, `fish`, `fisher`, `pkg-goto`,
+- Missing on `diff`, `pandoc`, `fish`, `fisher`, `pkg-goto`,
   `theme-local`, `nvim`, `tmux`, `ncal`, `rbenv`, `git` — act
   on it; those are the install story above.
-- Red on `GET`, `ripper-tags`, `stree`, `todo.sh`, `xdg-open`
+- Missing on `GET`, `ripper-tags`, `stree`, `todo.sh`, `xdg-open`
   — costs you nothing unless you personally use the tool; no
-  Wile code ever runs them. Do not chase registry rows green
+  Wile code ever runs them. Do not chase probe rows green
   for their own sake.
 - A command that exists but whose probe fails to parse a
   version reports missing (`-`) even though it is installed —
   check the probe before reinstalling anything.
-- Green from a bootstrap script is not identical to green
-  from `wile requirements`: the system-commands script checks
-  presence only, not version floors, so a present-but-old
-  `tmux` passes the script and shows magenta in requirements.
-  That split is deferred, not a contradiction.
+- Green from a bootstrap script is not identical to a row in
+  `wile oscheck`: the system-commands script checks presence
+  only, not versions, so a present-but-old `tmux` passes the
+  script while oscheck just reports the old version. That split
+  is deferred, not a contradiction.
 
 The one row whose workflow is still missing is `tmuxinator`:
 the gem itself now has a home — it is a runtime dependency of
@@ -588,9 +593,9 @@ A finished install, in order:
 1. All six bootstrap scripts exit 0 (the rbenv one may take
    two runs, with a shell restart between them — that still
    counts as the one phase).
-2. `wile requirements` shows the workflow rows green or blue
-   (newer is fine; magenta and red are the signals), with
-   registry-only rows understood as noise.
+2. `wile oscheck` shows the workflow rows found and green, with
+   probe-list-only rows understood as noise; `wile oscheck --all`
+   exits 1 while any row is missing.
 3. `fish`, then `goto wile`, then `wile install` succeed, and
    `wile --help` works from the clone.
 4. Outside the clone, `RBENV_VERSION=<.ruby-version> wile

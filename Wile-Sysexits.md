@@ -1,23 +1,36 @@
 # Wile sysexits: proposed exit-code definitions for Wile
 
-**Status: aspirational proposal** — written by Fluffy, 2026-10-22, for Carlos to
-adopt, amend, or reject. Nothing here describes current behaviour except where
-a row is marked *Keep*; today Wile uses 0, 1, 64, and 70 through the
-dispatcher, plus the classified bootstrap codes 66, 69, 71, and 78, the task code 65 (`qc` failure) and 69 (failed `gemcheck` install), plus bootstrap 65 (neovim checksum mismatch), and 78 inside
+**Status: adopted in part — settled 2026-11-03** — written by
+Fluffy, 2026-10-22, for Carlos to adopt, amend, or reject.
+Nothing here describes current behaviour except where a row is
+marked *Keep*; today Wile uses 0, 1, 64, and 70 through the
+dispatcher, plus the classified bootstrap codes 66, 69, 71, and 78,
+the task code 65 (`qc` failure) and 69 (failed `gemcheck` install),
+plus bootstrap 65 (neovim checksum mismatch), and 78 inside
 `help_parser`. **First pieces landed 2026-10-22:** `Wile::Sysexits`
 (upstream `f9377a3`) defines the constants table — `EX_OK`, `EX_FAIL`/`EX_NO`
 for 1, 64–78 — and the bootstrap scripts (upstream `2983a35` + follow-ups; six install scripts, plus the maintainer script `maint_generate_cons`, which also classifies its exits) now classify their exits by cause — 66, 69, 71, and 78
 alongside 0/1/64; see [[Technical Debt|Technical-Debt]]. The dispatcher
 conversion landed 2026-10-25 (`c695f10`): `Run#handle_error` maps
 `UsageError` → 64, `RuntimeError` → 1 (`EX_FAIL`), and any other
-`StandardError` → 70. What remains proposed is the full table — one
-exception class per adopted code — not the dispatcher mapping itself. **Update 2026-10-25:** Carlos answered the four open questions; his decisions are recorded in *Carlos's decisions* at the end, and the table examples they supersede have been corrected. Companion to *Exit Codes* (`Exit-Codes.md`, the exhaustive 0–255 reference), which surveys every definition set this
-proposal draws from.
+`StandardError` → 70. **Closure 2026-11-03:** the full table — one
+exception class per adopted code — was not adopted. `Run#handle_error`
+stays at `EX_USAGE` / `EX_FAIL` / `EX_SOFTWARE` (plus `EPIPE` → 0),
+and specific codes live outside it as direct exits. The table below
+stays as the vocabulary reference for those direct exits, not as a
+dispatcher mapping. **Update 2026-10-25:** Carlos answered the
+four open questions; his decisions are recorded in *Carlos's
+decisions* at the end, and the table examples they supersede have
+been corrected. Companion to *Exit Codes* (`Exit-Codes.md`, the
+exhaustive 0–255 reference), which surveys every definition set
+this proposal draws from.
 
 The decision already taken stands: Wile keeps BSD `sysexits.h`, because
-`help_parser` uses it. This proposal answers the next question — what would it
+`help_parser` uses it. This proposal asked the next question — what would it
 mean to use sysexits *fully*, as the whole of Wile's exit-code language,
-instead of the small slice the dispatcher uses today?
+instead of the small slice the dispatcher uses today? The settled answer
+(2026-11-03) is the small slice plus direct exits: the full table was
+not adopted.
 
 ## Design principles
 
@@ -50,7 +63,9 @@ instead of the small slice the dispatcher uses today?
    boundary converts exceptions to codes — `Wile::Run#handle_error` for the
    dispatcher, and each bootstrap script's own main. This is the existing
    architecture (`UsageError` → 64) extended, not replaced: one exception
-   class per code, named after the constant.
+   class per code, named after the constant — proposed, not adopted; the
+   settled form keeps three branches and puts specific codes in direct
+   exits (see *How the pieces fit*).
 5. **Never emit what isn't Wile's to say.** Wile never exits with 2, 3–63,
    79–123, 124–128, 129–192, or 193–255. Those ranges belong to others:
    2 is hopelessly ambiguous (usage in Unix, CRITICAL in Nagios, abnormal
@@ -71,7 +86,7 @@ instead of the small slice the dispatcher uses today?
 | Code | Constant | Wile meaning | Example triggers in Wile | Today |
 | ---: | :--- | :--- | :--- | :--- |
 | 0 | `EX_OK` | Success. Also: `--help` / `--version` requested and delivered; user quits an interactive task (`review`'s `q`); `compare` finds drift — drift is informational, exit stays 0 **by design**. | Every task completing; `help_parser`'s `HelpException` / `VersionException`. | Keep |
-| 1 | `EX_FAIL`, `EX_NO` | The task ran correctly; the outcome is failure (`EX_FAIL`) or *no* (`EX_NO`). Not an error. | `EX_FAIL`: tests fail (`wile test`); `content` reports red findings; `dictionary` / `lexicon` checks fail. `requirements` is *not* a gate: it is a pure report, always 0 (see Carlos's decisions, 1). `EX_NO`: user declines a bootstrap confirm prompt (a caller in the install sequence must not proceed as if the step succeeded, so decline is 1, never 0) — ratified, see Carlos's decisions, 2. | Keep, narrowed — today 1 also swallows most errors below |
+| 1 | `EX_FAIL`, `EX_NO` | The task ran correctly; the outcome is failure (`EX_FAIL`) or *no* (`EX_NO`). Not an error. | `EX_FAIL`: tests fail (`wile test`); `content` reports red findings; `dictionary` / `lexicon` checks fail. `oscheck` is *not* a gate: without `--all` it is a pure report, always 0 (see Carlos's decisions, 1). `EX_NO`: user declines a bootstrap confirm prompt (a caller in the install sequence must not proceed as if the step succeeded, so decline is 1, never 0) — ratified, see Carlos's decisions, 2. | Keep, narrowed — today 1 also swallows most errors below |
 | 64 | `EX_USAGE` | The command was used incorrectly: wrong arguments, bad flag, bad syntax. The caller should fix the invocation, not the project. | Unknown task name; any `Usage` validator failure; unknown arguments to a bootstrap script; `publish` given a malformed version string. | Keep (`UsageError`, `help_parser` agrees) |
 | 65 | `EX_DATAERR` | User-authored data exists but its contents are wrong. Fix the data. | A project data file that won't parse or fails validation (e.g. malformed entries for `order`). An invalid gemspec is *not* 65 — see Carlos's decisions, 4: it collapses to `EX_FAIL` via `gem build failed!` (a missing gemspec is still 66 in this proposal). | Landed for `qc` failure and the neovim checksum mismatch; other data-error cases still surface as 1 |
 | 66 | `EX_NOINPUT` | A required input file does not exist or is not readable. Supply the file, or run from the right place. | Bootstrap run outside a project root (the `ROOT_FILES` check: `.version`, `.ruby-version`, `Gemfile`) — landed in the bootstraps, which exit 66 there; missing gemspec (`GemUtils`: "missing gemspec!"); `content` / `order` / `cp` naming a file that doesn't exist; `compare` / `cp` match that finds no files. | Landed in bootstraps; task cases still surface as 1 via `RuntimeError` |
@@ -90,11 +105,14 @@ instead of the small slice the dispatcher uses today?
 
 ## How the pieces fit
 
-**The dispatcher.** `Run#handle_error` grows from three branches to a table:
-`UsageError` → 64, an outcome exception (or tasks exiting 1 directly, as
-`content`, `dictionary`, and `lexicon` already do) → 1, one new exception
-class per adopted sysexits code → its code, and the existing catch-all →
-70. Nothing else in Wile calls `exit` with a number it chose itself, and no
+**The dispatcher.** `Run#handle_error` stays at three branches (plus
+`EPIPE` → 0): `UsageError` → 64, `RuntimeError` → 1 (`EX_FAIL`), and
+any other `StandardError` → 70 (`EX_SOFTWARE`) — verified at wile
+`35eaf60` (`run.rb:77-103`). There is no exception-class table:
+tasks and bootstraps that need a specific code exit with it directly
+(see the table above), and tasks exiting 1 directly, as `content`,
+`dictionary`, and `lexicon` already do, stay outcome exits. Nothing
+else in Wile calls `exit` with a number it chose itself, and no
 task shells out and forwards a child's code (principle 6).
 
 **Check tasks are outcome tasks.** `test`, `content`, `dictionary`, `lexicon`
@@ -102,8 +120,9 @@ speak 0/1 only: 0 pass, 1 (`EX_FAIL`) fail — unless they
 cannot run at all, which is an error (66 for a missing file, 69 for a missing
 command, 70 for a bug). `compare` is the deliberate exception that proves the
 rule: drift is its *output*, not its failure, so it exits 0 — a decision
-already on record. `requirements` is a second such exception, for now:
-it is a pure report, always 0, like `compare` (see Carlos's decisions, 1).
+already on record. `oscheck` is a second such exception, for now:
+without `--all` it is a pure report, always 0, like `compare`
+(see Carlos's decisions, 1).
 `review`'s findings are presented interactively and the
 user decides; quitting is 0.
 
@@ -124,20 +143,26 @@ child of Wile dies by signal, Wile classifies it 70 and names the signal in
 the message — mirroring 128+n would make callers believe Wile itself was
 killed.
 
-## Migration path (if adopted)
+## Migration path (settled 2026-11-03)
 
 1. Add the exception classes and the `handle_error` table; unclassified errors
    still land on 70, so behaviour changes only where a raise is reclassified.
-   Zero-risk first step.
+   **Dropped:** no exception-class table; `handle_error` stays three
+   branches (plus `EPIPE` → 0).
 2. Reclassify the `raise`s in the autoloads (`Git`, `GemUtils`, `Info`,
    `Cache`) — this is where most of today's misleading 1s come from.
+   **Dropped:** same reason; specific codes exit directly where they
+   already do, not via reclassified raises.
 3. Make the outcome tasks' 1s explicit and intentional rather than incidental
-   `RuntimeError`s.
+   `RuntimeError`s. **Done in substance:** the check tasks exit 1
+   directly as outcomes, and the dispatcher maps `RuntimeError` → 1.
 4. Give the bootstrap scripts the classified-exit helper (done for the six install scripts and for `maint_generate_cons`) and renumber
-   their gates per the table above.
+   their gates per the table above. **Done.**
 5. Pin it down: `tc_` tests that run tasks as subprocesses and assert the
    codes, and a wiki page (this document, adopted) so the codes are public
-   API. Compatibility note for `History.txt`: anything checking zero vs.
+   API. **Done in part:** this page stands as the settled vocabulary
+   reference; the code-asserting test suite is not part of the recorded
+   closure. Compatibility note for `History.txt`: anything checking zero vs.
    non-zero is unaffected; anything checking specifically for 1 will now see
    the classified codes — which is the point of the change.
 

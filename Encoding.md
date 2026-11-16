@@ -9,9 +9,12 @@ entry point has to say UTF-8 out loud, before anything else runs.
 
 ## The line
 
-Every Wile executable and test runner carries, as its first
-statement after the shebang and the `# frozen_string_literal:
-true` magic comment, and before any `require`:
+Every Wile executable carries the line, as its first statement
+after the shebang and the `# frozen_string_literal: true` magic
+comment, and before any `require`. Test runners get it
+transitively: each runner begins with
+`require_relative 'test_helper'`, and `test/test_helper.rb`
+carries the line at line 3, before any other require:
 
 ```ruby
 Encoding.default_external = Encoding::UTF_8
@@ -90,7 +93,7 @@ because a library does not own its host process's encoding.
 
 ## Where the line lives
 
-As of Wile `5a1c812` (2 November 2026), verified by searching the tree:
+As of Wile `35eaf60` (16 November 2026), verified by searching the tree:
 
 - `bin/wile`, all six `bin/bootstrap_*` install scripts, and `bin/maint_generate_cons` (which also carries the line)
 - `cache/git/hooks/pre-commit` (line 4)

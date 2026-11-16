@@ -4,7 +4,7 @@ Phase 1 of the fresh-machine install story: a Ruby script
 (`bin/bootstrap_ruby_rbenv`) that guarantees the *project* Ruby via
 rbenv. It is interactive throughout: every step asks, every prompt
 defaults to No, and EOF/closed stdin declines cleanly instead of
-hanging. Current as of upstream `4389c2a` (2026-11-02), version `0.3.261102`.
+hanging. Current as of upstream `35eaf60` (2026-11-15), version `0.5.261115`.
 
 It is *not* a `wile` task — it can't be, since the project Ruby and
 its gems aren't guaranteed to exist yet. The script itself is Ruby,
@@ -34,9 +34,11 @@ and [[bootstrap_fish|Bootstrap-Fish]] (landed).
   See [[Exit Codes|Exit-Codes]].
 - **Flags only.** `-v`/`--version` prints `.version`; `-h`/`--help`
   prints usage. Any other argument prints `Error: Unknown argument(s): …`
-  plus usage and exits 64 (`EX_USAGE`, Wile's convention). A recognized
-  flag anywhere wins first (`--help --bogus` still exits 0) — known
-  residue, kept as-is.
+  plus usage and exits 64 (`EX_USAGE`, Wile's convention). From a
+  project root, a recognized flag anywhere wins first (`--help --bogus`
+  still exits 0) — known residue, kept as-is. Outside a project root
+  the root gate runs first, so `--help --bogus` there exits 66 like
+  any other invocation.
 
 ## The preamble: gems for the bootstrap Ruby
 
@@ -69,8 +71,8 @@ phases.
    steps below).
 2. **rbenv.** If not on PATH, it explains how Wile uses rbenv — the
    `.ruby-version` auto-switch, user-space gem installs without sudo,
-   `wile gemcheck` scanning `~/.rbenv/versions`, `wile requirements`
-   checking rbenv >= 1.3 — then offers to clone
+   `wile gemcheck` scanning `~/.rbenv/versions`, `wile oscheck`
+   reporting the installed rbenv version — then offers to clone
    `https://github.com/rbenv/rbenv.git` into `~/.rbenv` (skipped if
    `~/.rbenv/bin/rbenv` already exists but isn't on PATH). Your shell is
    detected from the parent process (`ps -p $PPID`), falling back to the

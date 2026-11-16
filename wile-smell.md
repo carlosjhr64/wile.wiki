@@ -28,11 +28,12 @@ Usage:
 `lib/` — recording each method's dependencies, dependants, and external
 references — then resolves cross-file references: an external call that
 matches a defined method links the two files' dependency/dependant lists
-(`add_undefined_methods`, `smell.rb:53-65`). Whatever external calls remain
-unresolved land in `undefined_methods` — unless they resolve to a known
-constant (`known_constant?`), and some never get that far: `CodeData`'s
-`add_external` already diverts stdlib calls elsewhere and drops Kernel
-calls, so not every unresolved call lands in Undefined.
+(`add_undefined_methods`, `lib/wile/autoloads/smell.rb:97`). Whatever
+external calls remain unresolved land in `undefined_methods` — unless
+they resolve to a known constant (`known_constant?`), and some never
+get that far: `CodeData`'s `add_external` already diverts stdlib calls
+elsewhere and drops Kernel calls, so not every unresolved call lands
+in Undefined.
 
 Each list is then printed under a blue heading (`display`, `smell.rb:42-48`):
 

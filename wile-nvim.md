@@ -8,8 +8,9 @@ Opens the project's standard files in nvim, optionally filtered by matchers.
 $ wile help nvim
 
 ## wile nvim ##
-nvim with the standard(matching) files:
-README.md, bin/*, lib/**.rb
+Opens project standard files in Neovim.
+Options:
+  --list # list files instead of launching Neovim
 Usage:
   wile nvim [<match>+] [--list] # spawn nvim with(matching) files
 ```
@@ -17,12 +18,12 @@ Usage:
 ## How it works
 
 `lib/wile/tasks/nvim.rb:17-27`. The file list comes from
-`NvimFiles#nvim_files` (`lib/wile/autoloads/nvim_files.rb:17-31`):
+`NvimFiles#nvim_files` (`lib/wile/autoloads/nvim_files.rb:14`):
 `README.md` first, then executable `bin/*` files, then `lib/**/*.rb` ranked
 by how the code requires itself — `lib/<project>.rb` first, then files in
 the order its `require_relative`/`autoload` lines pull them in
-(`nvim_ranks`, `nvim_files.rb:57-66`), then `lib/<project>/requires.rb`
-ordering (`more_ranks`, `nvim_files.rb:47-55`), then the rest sorted by depth.
+(`nvim_ranks`, `nvim_files.rb:42`), then `lib/<project>/requires.rb`
+ordering (`more_ranks`, `nvim_files.rb:35`), then the rest sorted by depth.
 That sequence is right, but the mechanism is depth-major, not pull order:
 both rank lists end with a depth sort (`sort_by! { it.count('/') }`), and
 `more` is appended after `ranks` — so pull order survives only within the

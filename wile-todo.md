@@ -20,13 +20,13 @@ Usage:
 `lib/wile/tasks/todo.rb:14-19`. With no arguments and a `TODO.md`
 present, it runs `colora --on='^#\sTODO' --off='^#' TODO.md` — the
 `--on`/`--off` highlighting is colora's doing, not wile's; wile just
-shells out to it (`do_todo`, `todo.rb:22-24`). Otherwise — no
+shells out to it (`do_todo`, `todo.rb:25-29`). Otherwise — no
 `TODO.md`, or matchers given — it walks `Project.rbfiles` (git-tracked
 files, filtered to `.rb` files or executable files with a Ruby
 shebang — including `cache/` template and `test/` files, excluding
 non-executable shebang-less scripts), reads each matching file in Ruby
 and greps the lines for `/#\s*TODO/` (`do_todo_files`,
-`todo.rb:27-35`), and prints the filename in blue with its TODO lines.
+`todo.rb:30-39`), and prints the filename in blue with its TODO lines.
 `features/fixtures/` is skipped unless a matcher is given.
 
 ## Examples

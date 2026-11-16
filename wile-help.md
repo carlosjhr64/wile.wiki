@@ -15,9 +15,9 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/help.rb:15-25`. With no arguments it shows help for `help`
+`lib/wile/tasks/help.rb:11-18`. With no arguments it shows help for `help`
 and `list`. Each task's help is scraped by `Help.scrape_help`
-(`lib/wile/help.rb:18-30`): it checks `.tasks/<task>.rb` first and falls
+(`lib/wile/help.rb:22-30`): it checks `.tasks/<task>.rb` first and falls
 back to `lib/wile/tasks/<task>.rb`, then yields every comment line from
 the first line starting `# #` down to the first non-comment line. The
 trigger is any `# #` comment, not specifically the
@@ -37,6 +37,7 @@ $ wile help order review
 
 - `wile <task> --help` shows the *global* help (HelpParser intercepts it).
   Task help only comes from `wile help <task>`.
-- Unmatched names are dropped silently: `tasks/help.rb` `.compact`s away
-  names that fuzzy-match nothing, and `UsageError` fires only if *all*
-  names fail to match. Names under 2 characters never match.
+- Unmatched names warn, they are not dropped silently: `tasks/help.rb`
+  prints `Missing task: <name>` in yellow for each name that
+  fuzzy-matches nothing, and `UsageError` fires only if *all* names
+  fail to match. Names under 2 characters never match.
