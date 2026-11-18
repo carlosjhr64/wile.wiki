@@ -994,9 +994,12 @@ later verifications.)
   (`wile.gemspec:164`).
 - **VM-only: fish stuck at 3.7.0.** Restoring fish 4.x on this VM is
   blocked by the egress proxy (403 for the PPA host; do not retry or
-  circumvent). Decision open with Carlos: allowlist the host, accept
-  3.7.0 here (only cost: `wile oscheck` reports 3.7.0, with no
-  floor to flag it), or another route. Ruby shims in `/usr/local/bin`
+  circumvent). Decision settled (Carlos, 2026-11-17): accept 3.7.0
+  here. Fluffy verified on this VM that Fisher 4.4.8, pkg-goto 2.1.1
+  and theme-local all work on fish 3.7.0 (`fisher list` / `--version`,
+  `goto --version`, `goto wile` landing in the wile dir with the
+  greeting printed). Fish is not a Wile requirement in any case: Wile
+  never uses it. Ruby shims in `/usr/local/bin`
   vanish on VM replacements — re-link:
   `for s in ~/.rbenv/shims/*; do ln -sf "$s" "/usr/local/bin/$(basename $s)"; done`.
   This is a VM environment note, not a Wile code debt.
