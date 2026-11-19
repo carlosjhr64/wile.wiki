@@ -519,7 +519,8 @@ decides what gets picked up; the standing labels say where an item stands:
   `!tmp/README.md` in both files (`12b4e86`); `git check-ignore`
   confirms `tmp/README.md` is no longer ignored while other
   `tmp/*` content still is.
-- **The tmuxinator configuration is missing.** `wile oscheck`
+- **The tmuxinator configuration is missing — Closed
+  (2026-11-19).** `wile oscheck`
   probes `tmuxinator` (`data/command_version.tsv:238`) — the gem
   that maintains tmux configurations — but no tmuxinator
   configuration exists anywhere in the repo or the `cache/` template.
@@ -562,10 +563,11 @@ decides what gets picked up; the standing labels say where an item stands:
   leg remains open, and the item is not closed.
   Settled 2026-11-17: lightly document tmuxinator (it has its
   own documentation) and provide a sample configuration
-  implementing `pane` and `panes`, in the wiki. The sample
-  candidate is the reference project in [[Workstation]]
-  (name: project, 11 panes zero..ten); the config leg closes
-  once Carlos confirms that sample serves.
+  implementing `pane` and `panes`, in the wiki. The sample is
+  the reference project in [[Workstation]] (name: project,
+  11 panes zero..ten) — Carlos already gave it, in the wiki —
+  instead of a config in the project git, which will not ship
+  one. Confirmed 2026-11-19; config leg closed, item closed.
 - **Gemspec propagation — landed (2026-10-22).** Upstream `381192b`
   added `colora`, `ostruct`, and `reek` to the Gemfile via the
   `# Also:` convention (see [[wile gemfile|wile-gemfile]]); Carlos's
