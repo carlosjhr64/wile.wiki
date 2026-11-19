@@ -16,11 +16,14 @@ the gemspec floors (`help_parser >= 0`, `colorize >= 2.6`). The
 rbenv script enforces no version gate, so a sub-3.3 bootstrap
 Ruby gets no warning from it; README's framing is "less than 4,
 just try it and see" (Carlos's own system Ruby is 3.1, below
-the floor). Whether a system Ruby is an acceptable *final*
-runtime, or only the bootstrap interpreter before the rbenv
-script runs, is still an open question — the sequence below is
-the documented rbenv-first path, not a settled ruling that it
-is the only path.
+the floor). Settled 2026-11-17: a gem runs on any Ruby of the
+correct version, so a system Ruby >= 4.0 can run the gem
+directly; rbenv is workflow (`.ruby-version` switching), not a
+requirement. The bootstrap installs Ruby via rbenv as the
+helped path; without it the user installs Ruby the hard way.
+The two rbenv gates in the bootstrap scripts stand as written
+until the scripts are next touched. The sequence below is the
+documented rbenv-first path.
 
 Current as of wile `35eaf60` (2026-11-15), version `0.5.261115`.
 The README's INSTALL block is the short form; this page is the

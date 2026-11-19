@@ -245,8 +245,13 @@ decides what gets picked up; the standing labels say where an item stands:
 
 ## CLI and usage surface
 
-- **L2.** The `--config=FILE` global option is advertised (see
-  [[Tasks]]) but never read anywhere.
+- **L2 — Closed (2026-11-17).** The `--config=FILE` global
+  option is advertised (see [[Tasks]]) but never read anywhere.
+  Settled 2026-11-17: keep as Reserved. It can't be dropped
+  because `options_dictionary.rb` defines it
+  (`options_dictionary.rb:58`, FILE, rubocop/reek/man); bare
+  `wile --config=X` is reported via `Run#dispatch_no_task`;
+  no task accepts it.
 - **L3 — Closed (`559164d`, 2026-11-05).** `COMPARE_USAGE` wording wrongly implies matchers are required,
   and `wile compare --trace` exits 64 because tasks whitelist their
   options. Possible TODO: fix the wording, and/or let global options
@@ -322,7 +327,7 @@ decides what gets picked up; the standing labels say where an item stands:
   template's `bin`/`lib`) remains a documentation topic,
   not part of this item.
 - **Git-backed file selection: untracked `.rb` files are invisible
-  — open design question.** Since `f3d1de4` (`0765741`, `d29252c`,
+  — Settled 2026-11-17.** Since `f3d1de4` (`0765741`, `d29252c`,
   `99da33b`, `c48ff82`), `Project.rbfiles`, `Project.find`,
   `Project.files`, and `Project.pfiles` all read `Git.files`, and
   the `ruby` task's `--git` flag and the `dependencies` /
@@ -334,8 +339,11 @@ decides what gets picked up; the standing labels say where an item stands:
   `wile ruby`). The standardization itself is intended — it
   replaced three different file-selection mechanisms with one —
   but the trade-off (a just-created file silently missing from
-  the project's own tooling) is a design question, not a settled
-  rule. `tc_encoding` deliberately goes the other way (`Find.find`,
+  the project's own tooling) is settled: the project is
+  completely defined by what's in git; anything else, like
+  `tmp`, is external — except `tmp/README.md`, tracked in git,
+  so part of the project. Keep git-only. `tc_encoding`
+  deliberately goes the other way (`Find.find`,
   so untracked files are also encoding-checked). From Fluffy's
   pull review of `ec65c81..f3d1de4` (2026-11-12).
 
@@ -552,6 +560,12 @@ decides what gets picked up; the standing labels say where an item stands:
   config lands. Note 2026-11-02: the install-home leg is
   superseded by the runtime dependency above; the config
   leg remains open, and the item is not closed.
+  Settled 2026-11-17: lightly document tmuxinator (it has its
+  own documentation) and provide a sample configuration
+  implementing `pane` and `panes`, in the wiki. The sample
+  candidate is the reference project in [[Workstation]]
+  (name: project, 11 panes zero..ten); the config leg closes
+  once Carlos confirms that sample serves.
 - **Gemspec propagation — landed (2026-10-22).** Upstream `381192b`
   added `colora`, `ostruct`, and `reek` to the Gemfile via the
   `# Also:` convention (see [[wile gemfile|wile-gemfile]]); Carlos's
@@ -803,8 +817,7 @@ later verifications.)
   the guard was dropped as unnecessary — the script operates on
   `$HOME`'s fish configuration, not the project tree — and the page
   now says so.
-- **Single-source the version floors — Deferred (Carlos,
-  2026-10-22), best done after a full code review.** Update
+- **Single-source the version floors — Closed (2026-11-17).** Update
   (2026-11-16, against `35eaf60`): the data half landed —
   `CommandVersion` now reads `data/command_version.tsv`
   (`command_version.rb:11-19`, `85a91d8`/`259122b`), probe-only
@@ -817,6 +830,14 @@ later verifications.)
   by `Gemspec#ruby_floor` (`gemspec.rb:135-149`) — not a live
   probe. `tc_version` still checks the running Ruby, not the
   floor (`test/tc_version:64`).
+  Settled 2026-11-17: bootstrap floors stay hardcoded
+  (`FISH_MIN_VERSION`, `RUBY_MIN_VERSION`,
+  `FISHER_MIN_VERSION`; fish 4.0 duplicated across both
+  scripts), no single-sourcing. The TSV is a probe-only
+  inventory of the most common Linux commands, no floor
+  column, no minimums; gemspec versions are as-tested,
+  informational only. Table-only rows stay; the merge task
+  loses its prune step. `wile oscheck --all` keeps exit 1.
   (The fisher 4.4-vs-4.4.8 disagreement that motivated this
   TODO was quick-fixed in `c6fc1bf`.) Carlos's distillation
   (2026-10-22): there are two candidate mechanisms and **no
@@ -1003,7 +1024,7 @@ later verifications.)
   vanish on VM replacements — re-link:
   `for s in ~/.rbenv/shims/*; do ln -sf "$s" "/usr/local/bin/$(basename $s)"; done`.
   This is a VM environment note, not a Wile code debt.
-- **Add a `wile` task to update neovim.** Today only
+- **Add a `wile` task to update neovim — Closed (2026-11-17).** Today only
   `bin/bootstrap_install_neovim` upgrades neovim (latest stable
   into `~/.local`, with the SHA256 digest check); `wile nvim`
   only opens matching files (or lists them with `--list`), and
@@ -1019,6 +1040,9 @@ later verifications.)
   (`.gemignore`), so a task that merely shelled out to the script
   would work in the clone but not for an installed `wile` user.
   From Carlos's local TODO list, 2026-10-26.
+  Settled 2026-11-17: it will not ship with Wile — it falls
+  out of its focused scope. It would make a nice custom task,
+  something the user writes themselves in `.tasks/`.
 - **Which bootstrap scripts are also upgrade scripts? — Answered
   2026-10-26, recorded from Carlos's local list.** Re-running is
   safe for all six install-phase scripts (the maintainer
