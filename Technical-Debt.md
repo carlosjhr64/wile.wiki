@@ -457,7 +457,7 @@ decides what gets picked up; the standing labels say where an item stands:
   wile_tc (8), wile_test (7), wile_todo (4). Scenarios now exist
   for many tasks that had
   none — but still none for `bump`, `dependencies`, `gemcheck`,
-  `smell`, `dictionary`, `lexicon`, `gemfile`, `build`,
+  `methods`, `dictionary`, `lexicon`, `gemfile`, `build`,
   `install`, `update`, `publish`, and others, and the
   JSON/digest/`stderr matches` steps remain unexercised.
   Some of the gaps below are now closed (`Dependencies`
@@ -465,7 +465,7 @@ decides what gets picked up; the standing labels say where an item stands:
   `tc_dependency_scrapes`), but nothing yet asserts, for
   example, that `bump` increments a version correctly, that
   `CodeData` reports the right dependencies for a fixture, or
-  that `Smell` classifies a known method correctly — so the
+  that `Methods` classifies a known method correctly — so the
   functional bugs from the original review (`File.sub!` wiping
   files on no-match, `wile publish` crashing because `pkg/`
   was never created, unescaped project-name interpolation)
@@ -479,7 +479,7 @@ decides what gets picked up; the standing labels say where an item stands:
   test demanding a dedicated `test/tc_*` file for every
   `lib/**/*.rb` — exists only in the template (`cache/test/`)
   and is deliberately excluded from Wile's own root via
-  `.wileignore`, precisely because Wile has 59 lib files (at `0a27f2d`) and no dedicated test per lib file. Possible TODO, two halves: unit tests for the remaining `lib/` files (the per-component suites above cover the tested ones; the rest still need `tc_*` naming to be auto-run by `wile test`, which finds `test/tc_\w+`, and sandbox fixtures, since most Wile classes are coupled to the current directory, git, and shell commands), and cucumber scenarios per task (`bump`, `dependencies`, `gemcheck`, `smell`, `dictionary`, `lexicon`, etc.) with stdout/exit assertions using the existing step definitions.
+  `.wileignore`, precisely because Wile has 59 lib files (at `0a27f2d`) and no dedicated test per lib file. Possible TODO, two halves: unit tests for the remaining `lib/` files (the per-component suites above cover the tested ones; the rest still need `tc_*` naming to be auto-run by `wile test`, which finds `test/tc_\w+`, and sandbox fixtures, since most Wile classes are coupled to the current directory, git, and shell commands), and cucumber scenarios per task (`bump`, `dependencies`, `gemcheck`, `methods`, `dictionary`, `lexicon`, etc.) with stdout/exit assertions using the existing step definitions.
   If per-lib unit tests ever landed, the `tc_lib_tests`
   exclusion could be revisited. From Carlos's local TODO list,
   2026-10-26.
@@ -491,6 +491,15 @@ decides what gets picked up; the standing labels say where an item stands:
   not close the item, does not cancel the unit-test half,
   and does not change the `tc_lib_tests` exclusion, which
   stays deliberate until per-lib tests ever land.
+  Update (2026-11-21, wile `05aa1c8`): the `smell` task is
+  renamed `methods`, and there is still no
+  `features/wile_methods.feature` — `tc_tasks_test` prints
+  `Missing: features/wile_methods.feature` without failing.
+  Future TODO, informational only: add cucumber scenarios
+  for `wile methods` (the seven lists, a match pattern,
+  `--name`). One wrinkle: the output moves whenever the
+  analyzer improves, so scenarios should use
+  includes-checks rather than an exact-output fixture.
 
 ## Release and template
 
