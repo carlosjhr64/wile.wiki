@@ -222,7 +222,7 @@ decides what gets picked up; the standing labels say where an item stands:
   block is scraped, and `Help.usage` falls back to `"wile #{task}"`
   when nothing was scraped.)
   Closure: `UsageError` hardened in `9c82a6f` (nil messages guarded, unformatted messages pass through untouched, bare `raise UsageError` in a rescue inherits the active message via `$ERROR_INFO`) and `Help` hardened in `1a7751d`/`cf5cd02` (`task_file` raises descriptive `ArgumentError` instead of raw ENOENT, `Help[]` returns `nil` on a missing block) and `56fac29` (`Help.usage` falls back to `"wile #{task}"` for headerless tasks, fixing the `wile list` crash). The residual path — a non-task key raising `ArgumentError` inside `UsageError.new` — is accepted by Carlos's ruling (2026-11-03, in chat): a non-task key is a programmer bug, and surfacing it as a Software error (exit 70) naming the bad key is correct behaviour, not masking to be fixed.
-- **`Responds#ok?` is false for unloaded stdlib namespaces — open.**
+- **`Responds#ok?` is false for unloaded stdlib namespaces — Closed by design (Carlos, 2026-11-21).**
   `Responds::METHOD_CALL` was widened to allow `::` chains (`e597408`),
   and loaded namespaces now resolve (`Gem::Version.new`,
   `File::Stat#size`, `Process::Status#exitstatus` all true), but
@@ -230,11 +230,11 @@ decides what gets picked up; the standing labels say where an item stands:
   still false: the pristine child process (`ruby -n -e SCRIPT` in
   `responds.rb`) never requires those libraries, so
   `Object.const_defined?("Net::HTTP")` is false there. The
-  `## Undefined ##` list in `wile smell` (16 entries at `0a27f2d`)
+  `## Undefined ##` list in `wile methods` (16 entries at `0a27f2d`)
   is dominated by such unloaded-stdlib calls (`FileUtils.*`,
   `Find.*`, `ERB.new`, `JSON.pretty_generate`, `Prism.parse_file`,
   `Shellwords.escape`, and the two `CodeDataFunction` reflection
-  calls, which are deferred with the parked smell work). The new
+  calls, which are deferred with the parked methods work). The new
   `test/tc_ut_responds` (3 tests / 10 assertions) covers only loaded
   namespaces, so the gap has no pin. Possible fix shapes: a require
   strategy for the child process, or treating an unresolvable
@@ -242,6 +242,16 @@ decides what gets picked up; the standing labels say where an item stands:
   design call. Carried as the only open Nit in Fluffy's pull
   reviews of `cda21f7..f69a562` (2026-11-09) through
   `f3d1de4..0a27f2d` (2026-11-13).
+  Closure (Carlos, 2026-11-21, in chat): accepted as the
+  lightweight nature of the tool, not foolproof — two
+  classes defining a method with the same name cannot be
+  told apart by a `*#name` call. The semantic stands:
+  `## Undefined ##` means 'not defined in this project';
+  stdlib calls are listed and marked ☰ as Standard Library,
+  including `each` behind the
+  `Wile::WileRefinements::Enumerable` refinement namespace,
+  which the pristine child process cannot see. `## Undefined ##`
+  is 16 at `05aa1c8`, all non-ducks, listed by design.
 
 ## CLI and usage surface
 
