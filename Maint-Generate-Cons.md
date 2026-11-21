@@ -152,7 +152,8 @@ Two qualifications belong in the record:
   reason to re-run `wile dictionary` and `wile lexicon`
   and accept the resulting `.dictionary`/`.lexicon`
   updates, as the landed range did (`.dictionary`
-  77 lines to 44; `.lexicon` gained the script's new
+  77 lines to 46 — 44 now, after later vocabulary updates;
+  `.lexicon` gained the script's new
   identifiers; `wile.gemspec` got a 2026-11-01 date
   and dropped the `diff: 3.8` requirement — since
   restored by `99f9e68`, which still lists it).

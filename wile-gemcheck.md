@@ -29,18 +29,21 @@ only the previous rbenv version plus the current one
 installed version. The inventory maps each gem name to its sorted,
 unique major versions (`collect_gems` / `gem_majors`,
 `gemcheck.rb:61-78`), and a gem counts as missing keyed by
-`[name, major]` (`gemcheck_missing`, `gemcheck.rb:115-126`) — so a
+`[name, major]` (`gemcheck_missing`, `gemcheck.rb:120-129`) — so a
 newer major counts as missing even when an older major is installed.
 The report (`gemcheck_report`, `gemcheck.rb:79-88`) lists each
 missing pair as `name (~> major): versions`.
 
-If anything is missing, it asks `Would you like to install them all? (Y/n)`.
-Answering `Y` (case-insensitive, `/^[Yy]/`) installs each missing gem
+If anything is missing, it asks `Would you like to install them all? [y/N]: `.
+Answering `Y`, `y`, `Yes`, or `yes` (`/^[Yy]([Ee][Ss])?$/`,
+`Utilities.confirm?`, `utilities.rb:76-82`) installs each missing gem
 with `gem install <name> -v "~> <major>"` (`gemcheck_install`,
-`gemcheck.rb:105-114`), skipping gems already installed at that
-requirement; anything else — including an EOF on stdin, which the
-nil-safe read handles — exits `EX_NO` (`1`). A failed install exits
-`EX_UNAVAILABLE` (`69`). If nothing is missing, it prints `OK` in
+`gemcheck.rb:108-117`), skipping gems already installed at that
+requirement; anything else — including declining the prompt
+(`raise('Aborted.')`, `gemcheck.rb:101`) and an EOF on stdin, which
+the nil-safe read handles — exits `EX_FAIL` (`1`), not `EX_NO`.
+A failed install exits
+`EX_OSERR` (`71`); `69` only when the `gem` command itself is missing. If nothing is missing, it prints `OK` in
 green.
 
 ## Examples

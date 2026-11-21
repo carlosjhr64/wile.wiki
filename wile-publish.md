@@ -10,50 +10,49 @@ git.
 $ wile help publish
 
 ## wile publish ##
+Verifies version, git state, gemspec freshness, and tests, then builds and
+pushes the gem to RubyGems, archives it to pkg/ and History.txt, and
+commits, tags, and pushes with --follow-tags.
 Usage:
   wile publish <version> # publish a new version
 ```
 
 ## How it works
 
-`lib/wile/tasks/publish.rb:14-21`, in order:
+`lib/wile/tasks/publish.rb:15-21`, in order:
 
-1. `verify_version!` (`publish.rb:26-29`): the argument must match
+1. `verify_version` (`publish.rb:40-43`): the argument must match
    `/^\d+\.\d+\.\d+$/` and equal the current project version
-   (`Info#verify_version!`, `lib/wile/autoloads/info.rb:35-37`); the version
+   (`Info#verify_version!`, `lib/wile/autoloads/info.rb:37-38`); the version
    must not already exist as a git tag (`Git.verify_unpublished!`,
-   `lib/wile/autoloads/git.rb:33-36`).
-2. `project_ready!` (`publish.rb:47-53`): git tree must be clean, no leftover
-   `.gem` — then `Test.test!` runs the
-   *entire* test suite. Any failure aborts the publish. Note the
-   gemspec-freshness check does *not* run here: `gmu.clean! &&
-   gmu.ready!` short-circuits because `clean!` returns `nil` on success,
-   so `ready!` (the 5-minute check) is never called in the publish flow,
-   and a stale gemspec will not make `project_ready!` refuse.
-3. `publish_and_archive!` (`publish.rb:39-44`): `gem build`, then
+   `lib/wile/autoloads/git.rb:34-37`).
+2. `verify_ready` (`publish.rb:51-56`): `Git.clean!`, `@gmu.clean!` (no
+   stray `.gem`), `@gmu.ready!` (the gemspec must have been touched
+   within the last 5 minutes, else refuse), then `Test.test!` runs the
+   *entire* test suite. Any failure aborts the publish.
+3. `publish_and_archive` (`publish.rb:45-49`): `gem build`, then
    `gem push <pkg>` to rubygems.org, then `Project.archive`
-   (`lib/wile/autoloads/project.rb:8-14`) moves the `.gem` into `pkg/` and
+   (`lib/wile/autoloads/project.rb:11-25`) moves the `.gem` into `pkg/` and
    appends a `History.txt` entry: `# <version> / <timestamp>` plus the
    `md5sum` of the archived gem.
-4. `commit_and_tag!` (`publish.rb:32-36`): `git commit -a -m <version>`,
-   `git tag <version>`, `git push`.
+4. `commit_and_tag` (`publish.rb:58-63`): stages `History.txt` only
+   (`Git.add!`), `git commit -a -m <version> --no-verify`, annotated
+   `git tag -a <version> -m <version>`, `git push --follow-tags` (no
+   remote/branch arguments).
 
 ## Examples
 
 ```console
 $ wile bump build
 $ wile update
-$ wile publish 0.0.261019
+$ wile publish 0.7.261121
 ```
 
 ## Gotchas
 
 - `publish` does not call `bump` or `update` — stamp the version first.
-  (A stale gemspec alone will not make `project_ready!` refuse; see
-  step 2 above.)
-- `Project.archive` renames the gem into `pkg/`. The template ships
-  `cache/pkg/README.md` (upstream `f63f3c2`), and `.gitignore` only
-  ignores `pkg/*.gem`, so fresh clones and `wile mkdir` projects have a
-  tracked `pkg/` and the rename no longer hits `Errno::ENOENT` after
-  the push.
-- `git push` pushes the current branch with no remote/branch arguments.
+- `Project.archive` renames the gem into `pkg/`, creating the
+  directory first (`FileUtils.mkdir_p('pkg')`, `project.rb:19`), so
+  the rename never hits `Errno::ENOENT`.
+- `git push --follow-tags` pushes the current branch with no
+  remote/branch arguments.

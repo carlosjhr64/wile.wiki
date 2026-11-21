@@ -16,7 +16,7 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/cp.rb:11-23`. The template file map comes from
+`lib/wile/tasks/cp.rb:18-29` (CP_USAGE `:10-14`). The template file map comes from
 `Cache#p2c_hash` (`lib/wile/autoloads/cache.rb:36`), which pairs each
 template file with its project path (`.erb` stripped, `project` renamed to
 the real project name, `git/` mapped to `.git/`) and honors `.wileignore`.
@@ -24,7 +24,7 @@ With a matcher argument, only project paths matching the regex are copied.
 
 `Cache#copy2project` (`cache.rb:18-30`): without `--force`, existing files
 are left alone; with `--force`, they are overwritten. `.erb` files are
-rendered with the project's info (`erb_result`, `lib/wile/autoloads/info.rb:22-24`);
+rendered with the project's info (`erb_result`, `lib/wile/autoloads/info.rb:18-20`);
 `git/hooks/pre-commit` is installed into `.git/hooks/pre-commit`.
 `--trace` prints skipped files in light black.
 

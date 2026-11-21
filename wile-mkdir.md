@@ -7,7 +7,7 @@ Scaffolds a new project from the `cache/` template.
 ```console
 $ wile help mkdir
 
-## wile mkdir ###
+## wile mkdir ##
 Usage:
   wile mkdir <dirname> # creates project dirname
 ```
@@ -43,16 +43,15 @@ $ cd mygem
 - Dirname is the project name. It must be a single word of letters,
   digits, underscores, and dashes, and the directory must not
   already exist.
-- The project's `.wileignore` (root: excluding `examples/` *and*
-  `test/tc_lib_tests`, the settled deliberate exclusion — only the
-  template's `cache/.wileignore` excludes `examples/` alone) is honored by
+- The project's `.wileignore` (root and template both excluding
+  `examples/` only) is honored by
   [[wile compare|wile-compare]], [[wile cp|wile-cp]], and [[wile tc|wile-tc]],
   but *not* by `mkdir` itself — `make` copies the whole cache tree, so
   `examples/` ships in new projects.
 - The scaffold includes `tmp/README.md` (template `cache/tmp/`,
   upstream `0268ffa`), so `tmp/` exists for `wile test`,
   [[wile dictionary|wile-dictionary]], and [[wile lexicon|wile-lexicon]]
-  on disk. But the project's `.gitignore` ignores `tmp` as a whole, so
-  the README is not tracked by a normal `git add` — force-add it
-  (`git add -f tmp/README.md`), as Wile itself does, if a clone of the
-  new project must keep `tmp/` too.
+  on disk. `tmp/README.md` is exempted from the `tmp/*` ignore
+  (`!tmp/README.md` in `.gitignore`), so a normal
+  `git add tmp/README.md` tracks it, and a clone of the
+  new project keeps `tmp/` too.

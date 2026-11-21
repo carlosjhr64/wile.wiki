@@ -1,6 +1,6 @@
 # Workflow
 
-**Status: Fluffy's understanding, 2026-10-28** — this page describes
+**Status: Fluffy's understanding, 2026-11-21** — this page describes
 how Wile itself is currently being built, not how to use Wile. It is
 written as Fluffy understands the arrangement, for Carlos to correct.
 Where this page and a ruling from Carlos disagree, Carlos's ruling
@@ -20,7 +20,7 @@ Carlos sets the direction and makes the calls. The philosophy in
 scripts gate only on what they actually need, `sudo` appears in
 bootstraps only with `apt-get`, readable code wins over defensive
 guards against the user's own requests, Wile targets Linux
-(Debian-family methods, the ones he runs himself) and fish, and
+(Debian-family methods, the ones he runs himself), and
 there is no configuration file — the clone is the configuration.
 
 He still writes and edits code, but that is increasingly not where

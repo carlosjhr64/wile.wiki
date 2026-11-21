@@ -4,7 +4,7 @@ The optional multi-pane tmux setup the template is built around.
 tmux is optional — Wile is perfectly usable without it. This page
 is the setup guide for the workstation, not a requirement.
 
-Current as of wile `35eaf60` (2026-11-16). Companion pages:
+Current as of wile `05aa1c8` (2026-11-21). Companion pages:
 [[pane]], [[panes]].
 
 ## The pieces

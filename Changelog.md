@@ -2,7 +2,7 @@
 
 What changed in Wile, in user-facing terms, newest first.
 
-Note: as of 2026-11-16 (re-verified: no git tags, empty
+Note: as of 2026-11-21 (re-verified: no git tags, empty
 `History.txt`, no GitHub releases listed), no version of Wile has
 been published or released yet. There are no GitHub releases and no
 RubyGems publication to record here, and no git tags in the

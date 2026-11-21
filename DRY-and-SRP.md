@@ -148,7 +148,7 @@ time was to *leave it*:
 
 That call did not stand: the helpers extraction (`fb6134d`) did
 extract it, and today there is a single definition —
-`Wile::Utilities#verify_linux!` (`lib/wile/utilities.rb:118`),
+`Wile::Utilities#verify_linux!` (`lib/wile/utilities.rb:103`),
 called from fish, neovim, and system-commands — and no bash
 bootstrap script remains. The example is kept here as the judgement
 call it was, not as the current shape of the code: the extraction

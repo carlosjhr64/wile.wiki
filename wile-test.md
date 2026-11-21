@@ -19,7 +19,7 @@ Usage:
 
 ## How it works
 
-`test` (`lib/wile/tasks/test.rb:20`) takes at most two positional
+`test` (`lib/wile/tasks/test.rb:22`) takes at most two positional
 arguments — a filematch and a methodmatch — with optional `--batch`,
 `--list`, and `--quiet` flags, and verifies the project root first.
 `Test.test!` (`lib/wile/autoloads/test.rb:87-94`) discovers every file
@@ -39,8 +39,8 @@ suite's output discarded), the `_slow` suites first (`SLOW_TESTS =
 /_slow$/`, `test.rb:10`), and failures are collected and raised
 together at the end as `failed: <file>` (or a newline-joined list).
 On success the task prints the elapsed time and `OK`
-(`tasks/test.rb:31-32`) — but a filter matching no files raises
-`No tests matched: <filematch>` (`test.rb:66-72`) before anything
+(`tasks/test.rb:34-35`) — but a filter matching no files raises
+`No tests matched: <filematch>` (`test.rb:66-74`) before anything
 runs, so `OK` by itself means at least one test ran.
 
 See [[Project Tests|Project-Tests]] for what each `tc_*` test checks.

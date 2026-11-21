@@ -1,8 +1,8 @@
 # wile review
 
 Interactive code review: walks the project's `lib/` files through `content`,
-`order`, `reek`, and `rubocop` in turn. Anchored to wile `0a27f2d`
-(version `0.4.261113`): selection uses `--only=CSV`, not `--check`
+`order`, `reek`, and `rubocop` in turn. Anchored to wile `05aa1c8`
+(version `0.7.261121`): selection uses `--only=CSV`, not `--check`
 (since `175da55`), and auto mode rides on `--all`, not `--only`
 (since `50d623b`) (see [[Options Dictionary|Options-Dictionary]]).
 
@@ -28,10 +28,10 @@ The optional argument is a file, a directory (its `.rb` files,
 recursively — `File.join(target, '**/*.rb')`, `review.rb:65-68`),
 or a filename matcher (a regex against the `lib/` list).
 
-`Review` (`review.rb:30-152`, run from `Review#run`, `review.rb:49-51`)
+`Review` (`review.rb:32-155`, run from `Review#run`, `review.rb:50-52`)
 loops: clears the screen, prints the file
 header, and runs each check in `@checks` (`content`, `order`, `reek`,
-`rubocop` by default, from `AVAILABLE_CHECKS`, `review.rb:34`).
+`rubocop` by default, from `AVAILABLE_CHECKS`, `review.rb:35`).
 `content` and `order` shell out to `wile` itself;
 `reek` and `rubocop` run with no `--config` at all in non-strict mode
 (`reek` with `--no-documentation`, `rubocop` on its defaults); with
@@ -56,7 +56,7 @@ exit 64 — `--check` is boolean check-only for `dictionary` /
 `lexicon`, and no longer a review flag at all. `--batch` is a live
 flag, but for the `test` task's parallel execution, not for review;
 review's non-interactive execution is `--all` (since `50d623b`,
-`review.rb:81`).
+`review.rb:82`).
 
 ## Examples
 
@@ -70,7 +70,10 @@ $ wile review order --strict
 ## Gotchas
 
 - This is interactive by design; script it with `--all`.
-- `order` runs twice per file (`bcmv` then `bprm` — `review.rb:136-140`),
+- `content` exiting 1 with no message is the stop signal, not a
+  failure: the bare `raise` (`content.rb:18`) prints nothing by
+  design, and review prints its own "Failed: content" line.
+- `order` runs twice per file (`bcmv` then `bprm` — `review.rb:137-141`),
   and `bprm` is the slow permutation search. Large files take a while.
 - The checks shell out to `wile`, `reek`, and `rubocop` on `PATH` — the
   installed ones, not necessarily the local tree.

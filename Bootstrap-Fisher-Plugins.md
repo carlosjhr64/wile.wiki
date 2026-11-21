@@ -5,7 +5,7 @@ plugins Wile's workflow runs on.
 
 **Status: landed** — upstream `6e608b8` (2026-10-21; the earlier
 `c8d2da1` commit contained only the README change — the script file
-itself was added in the follow-up). Current as of `35eaf60` (2026-11-15). This
+itself was added in the follow-up). Current as of `05aa1c8` (2026-11-21). This
 page began as the agreed design spec and now records the landed
 script and its review.
 
@@ -43,7 +43,7 @@ plugin manager both are installed with.
   Unknown arguments still exit 64. As family-wide, a recognized flag anywhere wins, so `--help --bogus` exits 0 — the known bootstrap-flags residue, kept as-is.
 - **Install Fisher** with the official one-liner, confirm-gated
   (it pipes a remote script into `source` — the prompt shows the
-  URL, default No):
+  repo URL, `github.com/jorgebucaran/fisher`, default No):
 
   ```fish
   curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher
@@ -106,7 +106,7 @@ Carlos's prompting:
   - `fish -c 'goto --version'` (TSV row 25)
 
   The script's own `FISHER_MIN_VERSION = '4.4'`
-  (`bin/bootstrap_fisher_plugins:26`) still stands as its
+  (`bin/bootstrap_fisher_plugins:29`) still stands as its
   hardcoded floor; oscheck does not re-check it.
 
   The expected end state of `~/.config/fish/fish_plugins`:
@@ -171,10 +171,12 @@ exits 1. See [[Exit Codes|Exit-Codes]].
   text aligned to `4.4`, and the `fisher_version` capture regex
   relaxed to major.minor, the floor's own granularity. Verified:
   fisher 4.4.0 is now accepted, 4.3.9 still prompts an upgrade.
-  The structural TODO remains open: **single-source the version
-  floors** so the scripts and the requirements table cannot
-  drift again — see [[Technical Debt|Technical-Debt]] for the
-  duplication map and the candidate mechanisms.
+  The structural TODO is closed 2026-11-17 by ruling (bootstrap floors
+  stay hardcoded): **single-source the version floors** was settled
+  against, so the scripts and the oscheck table
+  (`data/command_version.tsv`) are not single-sourced — see
+  [[Technical Debt|Technical-Debt]] for the duplication map and the
+  candidate mechanisms.
 - **No end verification for the plugins — closed, by design
   (Carlos, 2026-10-21).** Fisher has no standard version control
   for plugins, so there is no general verification layer to add:

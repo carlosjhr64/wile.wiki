@@ -30,8 +30,8 @@ reviewed by Fluffy the same day. The expanded Tier 3 section below
 is adopted policy, not a proposal. Unlike method naming, it needs
 no code harmonization: the current tree already conforms, at wile
 `fc7ab3c` (version `0.3.261103`) with 7 feature files, 14
-scenarios, and 94 steps; the tree has since grown to 23 files,
-103 scenarios, and 553 steps.
+scenarios, and 94 steps; the tree has since grown to 24 files,
+105 scenarios, and 645 steps.
 
 **Feature content adopted 2026-11-04** — written by Fluffy from
 the amended proposal by Carlos and Antigravity (2026-11-04),
@@ -61,7 +61,7 @@ compute from the filename alone.
 ### Tier 1: Template quality gates (`test/tc_<gate>`)
 
 Universal repository health checks shipped from `cache/test/` to every
-scaffolded project. These 15 filenames are a reserved vocabulary,
+scaffolded project. These 16 filenames are a reserved vocabulary,
 tracked via template parity (`wile compare`):
 
 - `test/tc_comments` — inline comment formatting and standards.
@@ -79,10 +79,11 @@ tracked via template parity (`wile compare`):
 - `test/tc_rubocop` — code style and syntax static analysis.
 - `test/tc_ruby_syntax` — abstract syntax tree and parser validation.
 - `test/tc_tags` — ctags / ripper-tags generator and check.
+- `test/tc_tasks_test` — missing cucumber task-feature warnings.
 - `test/tc_version` — authoritative `.version` synchronization check.
 - `test/tc_weird_filenames` — filename character set enforcement.
 
-Rule: domain unit tests must never reuse these 15 names. The `tc_ut_`
+Rule: domain unit tests must never reuse these 16 names. The `tc_ut_`
 infix is what keeps them apart — `tc_ut_version` is a unit test, not
 the `tc_version` gate.
 
@@ -147,6 +148,7 @@ features/<project>_<command_or_aspect>.feature
 Task features verify a subcommand defined in
 `lib/<project>/tasks/<task>.rb`:
 
+- `lib/wile/tasks/compare.rb` → `features/wile_compare.feature`
 - `lib/wile/tasks/content.rb` → seven
   `features/wile_content_sample*.feature` files (`sample`,
   `sample_calls`, `sample_constants`, `sample_methods`,
@@ -154,8 +156,16 @@ Task features verify a subcommand defined in
   tagged `@wile_content` and titled "Testing wile content task
   with sample_* fixture".
 - `lib/wile/tasks/help.rb` → `features/wile_help.feature`
+- `lib/wile/tasks/info.rb` → `features/wile_info.feature`
 - `lib/wile/tasks/list.rb` → `features/wile_list.feature`
+- `lib/wile/tasks/note.rb` → `features/wile_note.feature`
+- `lib/wile/tasks/nvim.rb` → `features/wile_nvim.feature`
 - `lib/wile/tasks/order.rb` → `features/wile_order.feature`
+- `lib/wile/tasks/oscheck.rb` → `features/wile_oscheck.feature`
+- `lib/wile/tasks/ruby.rb` → `features/wile_ruby.feature`
+- `lib/wile/tasks/tc.rb` → `features/wile_tc.feature`
+- `lib/wile/tasks/test.rb` → `features/wile_test.feature`
+- `lib/wile/tasks/todo.rb` → `features/wile_todo.feature`
 
 Downstream, the same formula gives `lib/acme_gem/tasks/build.rb`
 → `features/acme_gem_build.feature`. The prefix is what keeps
@@ -164,17 +174,18 @@ flag (`wile --help`), while `wile_help.feature` tests the
 subcommand task (`wile help`).
 
 Aspect features test a non-task CLI behaviour under the same
-prefix. The one such feature today is
+prefix. Two such features exist today:
 `features/wile_man.feature`: bare `wile` renders the man page, and
 there is no `man` task file — `wile man` itself answers "No tasks
-matched". Workflow features, for an integrated workflow across
+matched" (with the `list` usage block) — and `features/wile_options_dictionary.feature`, which
+tests the global flag dictionary with no task behind it. Workflow features, for an integrated workflow across
 multiple commands rather than a single task, are named by workflow
 concern, for example `features/wile_custom_tasks.feature` or
 `features/wile_release_workflow.feature` (neither exists yet).
 
 Scope, as with the other tiers: this convention defines what a
 feature file is called when authored. It does not claim every task
-has a feature — Wile has 27 tasks in `lib/wile/tasks/` and 21
+has a feature — Wile has 27 tasks in `lib/wile/tasks/` and 22
 domain features today — and adopting it does not close the open
 per-task Cucumber coverage debt.
 
@@ -246,7 +257,7 @@ Naming says what a feature file is called; this subsection says
 what goes inside it. It describes current behaviour at wile
 `fc7ab3c`: the tree then held 7 files, 14 scenarios, and 87 step
 lines, so adopting it required no file, template, or code change.
-The tree has since grown to 23 files, 103 scenarios, and 553
+The tree has since grown to 24 files, 105 scenarios, and 645
 step lines.
 
 Layout: tag on line 1 and `Feature:` on line 2, with no blank
@@ -504,15 +515,14 @@ carried to `test_exists?`.
   silently dropped, never printed — is unchanged by this convention.
 - **`tc_lib_tests`:** `cache/test/tc_lib_tests` expects
   `test/tc_ut_<s>`, where `<s>` is the same joined path the old
-  formula produced. It stays a template file: it is shipped in
-  `cache/test/` and excluded from Wile's own root suite via
-  `.wileignore`.
+  formula produced. It ships in both `cache/test/` and Wile's own
+  `test/` since `57c0c77`, and warns instead of failing.
 
 ## Scope
 
 Adopting the naming standardizes names for when unit tests land; it
 does not enforce per-lib coverage on Wile itself. `tc_lib_tests`
-remains template-only, Wile's own suite still excludes it, and the
+now ships in Wile's own suite too (fail-less since `57c0c77`), and the
 cucumber-first testing direction stands. The convention is about
 what a unit test is called, not about how many of them Wile must
 have.

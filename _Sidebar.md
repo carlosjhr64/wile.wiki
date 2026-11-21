@@ -25,7 +25,7 @@
   - [[wile publish|wile-publish]]
   - [[wile review|wile-review]]
   - [[wile ruby|wile-ruby]]
-  - [[wile smell|wile-smell]]
+  - [[wile methods|wile-methods]]
   - [[wile tc|wile-tc]]
   - [[wile test|wile-test]]
   - [[wile todo|wile-todo]]

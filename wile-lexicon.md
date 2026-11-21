@@ -17,9 +17,9 @@ Usage:
 `lib/wile/tasks/lexicon.rb:14-40`. Same shape as
 [[wile dictionary|wile-dictionary]]. It runs `test/tc_lexicon
 --verbose=silent`. On failure it shows a `diff` of `.lexicon` vs the
-generated `tmp/.lexicon` (`diff --color` on a tty, plain `diff`
-otherwise), and — unless `--check` — prompts
-`Update lexicon (Yes/No)?: `, copying `tmp/.lexicon` over `.lexicon`
+generated `tmp/.lexicon` (`diff --color` unless colorization is
+disabled, plain `diff` otherwise), and — unless `--check` — prompts
+`Update lexicon? [y/N]: `, copying `tmp/.lexicon` over `.lexicon`
 on confirmation. Prints `OK` on success, `Fail` and exit `1` otherwise.
 
 The test (`cache/test/tc_lexicon`) runs `ruby-parse` over `bin/*` and
@@ -38,14 +38,12 @@ $ wile lexicon --yes
 
 ## Gotchas
 
-- Like `dictionary`, the prompt accepts either case: an answer
-  starting with `Y` or `y` (`/^[Yy]/`, `lexicon.rb:35`). `--yes`
+- Like `dictionary`, the prompt (`Utilities.confirm?`,
+  `utilities.rb:76-82`) accepts `Y`, `y`, `Yes`, or `yes`
+  (`/^[Yy]([Ee][Ss])?$/`). `--yes`
   skips the prompt entirely.
-- The task's diff is plain native `diff` (`diff --color` on a tty): the old `colordiff` dependency is retired (`15dff42`), so there is no missing-colordiff failure mode any more. The `system` result is still ignored, and the test itself uses `diff` vs `diff --color=always` by the same colorization gate (`cache/test/tc_lexicon:23`).
-- Requires the `parser` gem (`ruby-parse`); the test file notes this in a
-  commented-out require. Forward note: under the decided Technical Debt
-  #21 semantics, that bare `# require 'parser'` comment
-  (`cache/test/tc_lexicon:9`) will count for nothing and will need
-  `# wile: require 'parser'` — the `ruby-parse` invocation via
-  `IO.popen` matches no system/spawn OS scrape, so the comment is its
-  only declaration.
+- The task's diff is plain native `diff` (`diff --color` unless
+  colorization is disabled): the old `colordiff` dependency is retired (`15dff42`), so there is no missing-colordiff failure mode any more. The `system` result is still ignored, and the test itself uses `diff` vs `diff --color=always` by the same colorization gate (`diff_output`, `test_helper.rb:41-44`).
+- Requires the `parser` gem (`ruby-parse`); `parser` / `ruby-parse`
+  are declared at `cache/test/tc_lexicon:6-7` (`# wile: require` and
+  `# wile: os`).

@@ -4,14 +4,14 @@ Phase 1 of the fresh-machine install story: a Ruby script
 (`bin/bootstrap_ruby_rbenv`) that guarantees the *project* Ruby via
 rbenv. It is interactive throughout: every step asks, every prompt
 defaults to No, and EOF/closed stdin declines cleanly instead of
-hanging. Current as of upstream `35eaf60` (2026-11-15), version `0.5.261115`.
+hanging. Current as of upstream `05aa1c8` (2026-11-21), version `0.7.261121`.
 
 It is *not* a `wile` task — it can't be, since the project Ruby and
 its gems aren't guaranteed to exist yet. The script itself is Ruby,
 so it runs on whatever Ruby you already have — the bootstrap Ruby.
 The policy floor for that bootstrap Ruby is 3.3: distinct from
 Wile's own `>= 4.0` project Ruby and from the gemspec floors
-(`help_parser >= 0`, `colorize >= 2.6`). The script itself enforces
+(`help_parser ~> 9.0`, `colorize ~> 1.1`). The script itself enforces
 no Ruby-version gate, so a sub-3.3 bootstrap Ruby gets no warning
 from it — README's framing is "less than 4, just try it and see"
 (Carlos's own system Ruby is 3.1, below the floor). The follow-on
@@ -65,14 +65,10 @@ phases.
    `autoconf`, `build-essential`, `git`, `patch`, `rustc`,
    `libffi-dev`, `libgmp-dev`, `libncurses-dev`, `libreadline-dev`,
    `libssl-dev`, `libyaml-dev`, `zlib1g-dev`. Without apt, it prints the
-   generic parts list and asks you to proceed on your word. Wording nit
-   (known): the prompt calls them all "packages required to compile
-   Ruby", but `git` is the script's own requirement (the clone/pull
-   steps below).
+   generic parts list and asks you to proceed on your word.
 2. **rbenv.** If not on PATH, it explains how Wile uses rbenv — the
    `.ruby-version` auto-switch, user-space gem installs without sudo,
-   `wile gemcheck` scanning `~/.rbenv/versions`, `wile oscheck`
-   reporting the installed rbenv version — then offers to clone
+   `wile gemcheck` scanning `~/.rbenv/versions` — then offers to clone
    `https://github.com/rbenv/rbenv.git` into `~/.rbenv` (skipped if
    `~/.rbenv/bin/rbenv` already exists but isn't on PATH). Your shell is
    detected from the parent process (`ps -p $PPID`), falling back to the

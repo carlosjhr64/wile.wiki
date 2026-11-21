@@ -10,7 +10,7 @@ drafted 2026-10-21 under the working name `bin/bootstrap_linux`
 (page: `Bootstrap-Linux.md`); Carlos renamed the script
 `bin/bootstrap_system_commands` on 2026-10-23 — the siblings are
 named for what they provision, and "system commands" is
-`wile requirements`' own vocabulary. The page was renamed and
+`wile oscheck`'s own vocabulary. The page was renamed and
 rewritten the same day to record the landed script and its
 review. The script takes the reserved slot in README's INSTALL
 block, between `./bin/bootstrap_fisher_plugins` and `./bin/bootstrap_install_neovim`.
@@ -87,7 +87,8 @@ earns a notice, not a failure.
   floors is gone with the floors: `wile oscheck` reports
   installed versions and compares them against no floor (see
   [[Technical Debt|Technical-Debt]], "Single-source the version
-  floors"). For the apt four, presence plus a current distro
+  floors" — now closed; floors stay hardcoded). For the apt four,
+  presence plus a current distro
   is a reasonable stand-in meanwhile; the one command whose
   version genuinely matters is `nvim`, and it is not here —
   see below.
@@ -126,9 +127,11 @@ no-utilities path the run exited from inside
 `verify_utilities!`, so the optional-only case ended `EX_OK`
 without printing the final success line — and addressed the
 same day (`a461e94`): `verify_utilities!` became the predicate
-`utilities_check?` with no buried exit, control returns to
-`initialize`, and the verdict line (now "System commands
-setup OK.") prints on every successful path. Verified across
+`utilities_check?` with no exit of its own — the only exit is the
+end-state classification in `verify_commands!`
+(`bin/bootstrap_system_commands:68-74`, exiting 69 on a required
+miss) — control returns to `initialize`, and the verdict line (now
+"System commands setup OK.") prints on every successful path. Verified across
 all paths; exit codes unchanged. The utilities warning itself
 is still worded "Error:", now followed by the explicit OK
 verdict on the paths that earn it.
@@ -153,7 +156,7 @@ there is no second install route.
 
 ## Out of scope, deliberately
 
-- **The base system.** The remaining requirements rows — `bash`, `cat`, `clear`, `egrep`, `grep`, `head`, `kill`, `ls`, `man`, `md5sum`, `sort`, `tput`, `tr`, `which` — are coreutils,
+- **The base system.** The remaining TSV rows — `bash`, `cat`, `clear`, `egrep`, `grep`, `head`, `kill`, `ls`, `man`, `md5sum`, `sort`, `tput`, `tr`, `which` — are coreutils,
   grep, diffutils, man-db, ncurses, and friends: what any
   sensible Linux already has. This phase assumes them, the same
   assumption [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] makes;
@@ -175,8 +178,9 @@ there is no second install route.
 
 Noted by Carlos, 2026-10-21: the `tmuxinator` gem was missed by
 the gems phase — and the miss was structural. Its only occurrence
-in the entire repo was the requirements probe itself
-(`command_version.rb:42`); it was in neither the `Gemfile` nor
+in the entire repo was the requirements probe itself (the
+in-code `COMMAND_VERSION` registry, since replaced by
+`data/command_version.tsv:238`); it was in neither the `Gemfile` nor
 `wile.gemspec`, so the bundle-driven
 [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] could never install it.
 That install leg was resolved 2026-11-02: tmuxinator is now a

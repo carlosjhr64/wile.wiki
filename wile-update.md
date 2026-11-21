@@ -22,7 +22,7 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/update.rb:27-33`. Requires a clean git tree unless `--force`. With no argument, updates README, gemspec, and manpage; `README`, `gemspec`, or `man` selects one (`UPDATE_USAGE`, `update.rb:17-18`). Afterwards it shows `git diff` of README and gemspec, plus `man/` when a `man/` directory exists (or `up-to-date` in green; in the diff case it also prints `verify updated changes` in red) so you can verify before committing (`do_update_report`, `update.rb:38`).
+`lib/wile/tasks/update.rb:27-33`. Requires a clean git tree unless `--force`. With no argument, updates README, gemspec, and manpage; `README`, `gemspec`, or `man` selects one (`UPDATE_USAGE`, `update.rb:17-18`). Afterwards it shows `git diff` of README and gemspec, plus `man/` when a `man/` directory exists (or `up-to-date` in green; in the diff case it also prints `verify updated changes` in red) so you can verify before committing (`do_update_report`, `update.rb:41`).
 
 **README update** — `Readme#update!` (`lib/wile/autoloads/readme.rb:36`)
 rewrites three things in place:
@@ -53,8 +53,10 @@ for runtime OS commands. The `required_ruby_version` comes from
 `Gemspec#ruby_floor` reads the file (`gemspec.rb:145-150`) and writes
 `'~> 4.0', '>= 4.0.0'` — see [[Ruby Gem Architecture|
 Ruby-Gem-Architecture]] for the floor rules.
-`Gemspec.new` defaults `verbose: false`, so dev
-gems and dev OS requirements are excluded from a default `wile update`.
+`Gemspec` emits only runtime gems and runtime OS requirements
+(`@rungems` / `@ros`); dev gems and dev OS requirements are never
+written. (`Dependencies` defaults `verbose: false`, which only
+silences missing-dependency warnings.)
 The generated gemspec also contains `s.licenses = ['MIT']`,
 summary/description from the README, and `s.require_paths = ['lib']`. The gemspec is built from git-tracked files (`Gemspec#files` uses `Git.files`, `gemspec.rb:27`).
 

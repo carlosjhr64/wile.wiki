@@ -17,8 +17,9 @@ Usage:
 `lib/wile/tasks/dictionary.rb:14-40`. It runs `test/tc_dictionary
 --verbose=silent`. If the test passes, prints `OK`. If it fails, it
 shows a `diff` of `.dictionary` vs the generated `tmp/.dictionary`
-(`diff --color` on a tty, plain `diff` otherwise), and — unless
-`--check` — prompts `Update dictionary (Yes/No)?: ` and copies
+(`diff --color` unless colorization is disabled, plain `diff`
+otherwise), and — unless
+`--check` — prompts `Update dictionary? [y/N]: ` and copies
 `tmp/.dictionary` over `.dictionary` on confirmation. Any other
 outcome prints `Fail` and exits `1`.
 
@@ -48,7 +49,8 @@ $ wile dictionary --yes
 
 ## Gotchas
 
-- The prompt accepts either case: an answer starting with `Y` or `y`
-  (`/^[Yy]/`, `dictionary.rb:35`). `--yes` skips the prompt entirely
+- The prompt (`Utilities.confirm?`, `utilities.rb:76-82`) accepts
+  `Y`, `y`, `Yes`, or `yes` (`/^[Yy]([Ee][Ss])?$/`) — nothing longer.
+  `--yes` skips the prompt entirely
   and copies `tmp/.dictionary` over `.dictionary` on a mismatch.
 - `--check` never prompts; it reports the diff and exits `1` on mismatch.

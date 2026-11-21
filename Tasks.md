@@ -20,9 +20,13 @@ in [[Custom Tasks|Custom-Tasks]].
   tasks may accept. Being on the global list does not mean a task
   accepts the flag: each task accepts only its own `Set` (see
   [[Options Dictionary|Options-Dictionary]]). The flags that went
-  live in task `Set`s are `--all` (gemcheck, review, oscheck),
-  `--format` (list), `--quiet` (test), and `--yes` (dictionary,
-  lexicon); `--config`, `--detailed`, `--output`, and `--simulate`
+  live in task `Set`s are `--all` (gemcheck, oscheck, review),
+  `--batch` (test), `--check` (dictionary, lexicon), `--dump`
+  (content), `--force` (build, cp, install, update), `--format`
+  (list), `--list` (nvim, test), `--name` (methods), `--only`
+  (review), `--quiet` (test), `--raw` (content, tc), `--strict`
+  (review), `--trace` (cp), and `--yes` (dictionary, lexicon);
+  `--config`, `--detailed`, `--output`, and `--simulate`
   moved to Reserved.
 - **Fuzzy matching** (`lib/wile/tasks.rb:15-19`): a task name matches by prefix,
   then suffix, then substring. Minimum 2 characters. Only a *unique*
@@ -45,7 +49,8 @@ in [[Custom Tasks|Custom-Tasks]].
   with a backtrace; it now exits `EX_OK` (`run.rb:79-81`, landed
   `9a4c76a`). `UsageError` construction masking the real error is
   fixed too (`usage.rb:8-14` guards nil help; `help.rb:13-21`
-  raises `ArgumentError`, no bare ENOENT; L9 closed `a7a3d83`).
+  raises `ArgumentError`, no bare ENOENT; L9 closed in the wiki
+  (`a7a3d83`, a wiki commit).
 
 ## Task index
 
@@ -73,7 +78,7 @@ in [[Custom Tasks|Custom-Tasks]].
 | [[wile publish|wile-publish]] | Build, push, archive, commit, tag. |
 | [[wile review|wile-review]] | Walk files through content/order/reek/rubocop. |
 | [[wile ruby|wile-ruby]] | List all Ruby files. |
-| [[wile smell|wile-smell]] | Classify methods (unused, undefined, ...). |
+| [[wile methods|wile-methods]] | Classify methods (unused, undefined, ...). |
 | [[wile tc|wile-tc]] | List the project's custom unit tests. |
 | [[wile test|wile-test]] | Run the test suite. |
 | [[wile todo|wile-todo]] | Show TODO items. |

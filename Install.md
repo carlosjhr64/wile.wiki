@@ -2,8 +2,11 @@
 
 Installing Wile is installing a *workflow*, not just a gem. Wile is
 not published to RubyGems, it runs only on Linux, and it assumes
-a project Ruby `>= 4.0`, fish `>= 4.0`, and a handful of system
-tools. The clone itself is the configuration — project structure,
+a project Ruby `>= 4.0` and a handful of system tools. The fish
+`>= 4.0` floor lives only in the bootstrap scripts
+(`FISH_MIN_VERSION`, `bin/bootstrap_fish:28`), which exit 69 below
+it — fish is not a Wile requirement, and fish 3.7.0 is accepted on
+this VM. The clone itself is the configuration — project structure,
 template conventions, and environment expectations are hardcoded
 into the Ruby source and the `cache/` template — so you clone it,
 provision the machine it expects, customize the clone if you want
@@ -12,7 +15,7 @@ to, and install it locally from that clone.
 Two Ruby numbers, kept apart: Wile's own project Ruby is `>= 4.0`,
 but the system Ruby you run the first bootstrap script with —
 the bootstrap Ruby — has a policy floor of 3.3, distinct from
-the gemspec floors (`help_parser >= 0`, `colorize >= 2.6`). The
+the gemspec floors (`help_parser ~> 9.0`, `colorize ~> 1.1`). The
 rbenv script enforces no version gate, so a sub-3.3 bootstrap
 Ruby gets no warning from it; README's framing is "less than 4,
 just try it and see" (Carlos's own system Ruby is 3.1, below
@@ -25,7 +28,7 @@ The two rbenv gates in the bootstrap scripts stand as written
 until the scripts are next touched. The sequence below is the
 documented rbenv-first path.
 
-Current as of wile `35eaf60` (2026-11-15), version `0.5.261115`.
+Current as of wile `05aa1c8` (2026-11-21), version `0.7.261121`.
 The README's INSTALL block is the short form; this page is the
 long form: what each step does, why it is there, and what to do
 when it bites.
@@ -121,7 +124,7 @@ own `.ruby-version`, you get the global Ruby, and the `wile` gem
 is not installed there. Gems are installed per Ruby version, not
 shared across Rubies — after `wile install`, wile lives under
 something like
-`~/.rbenv/versions/4.0.7/lib/ruby/gems/4.0.0/gems/wile-0.5.261115/`,
+`~/.rbenv/versions/4.0.7/lib/ruby/gems/4.0.0/gems/wile-0.7.261121/`,
 where the `4.0.0` segment is Ruby 4.0's gem API directory, not a
 different Ruby version.
 
@@ -368,9 +371,9 @@ distro's base install is the fix, not this script.
 
 See [[bootstrap_install_neovim|Bootstrap-Install-Neovim]].
 `nvim` is split out of the system-commands script by design: it
-is not an apt install, and apt cannot reach its floor anyway
-(Debian 12 ships neovim 0.7.2, Ubuntu 24.04 ships 0.9.5, against
-a `>= 0.12` floor). This script installs the **latest stable**
+is not an apt install, and apt cannot reach the latest stable
+anyway (Debian 12 ships neovim 0.7.2, Ubuntu 24.04 ships 0.9.5;
+the current latest-stable line is v0.12.6). This script installs the **latest stable**
 prebuilt release from the upstream Neovim GitHub releases into
 `~/.local` — no pinned version, no floor-with-upgrade policy
 this iteration — with no sudo anywhere (the family's rule is
@@ -556,14 +559,13 @@ So:
   script while oscheck just reports the old version. That split
   is deferred, not a contradiction.
 
-The one row whose workflow is still missing is `tmuxinator`:
-the gem itself now has a home — it is a runtime dependency of
-wile itself, so it arrives with the gem — but nothing invokes
-it because no tmuxinator configuration ships yet. The
-configuration question is still open (see
-[[Technical Debt|Technical-Debt]])
-— do not "fix" it by hand-installing the gem and expecting a
-workflow to appear.
+The one row whose workflow was missing, `tmuxinator`, is closed
+(wiki `652cb46`, 2026-11-19): the gem itself is a runtime dependency
+of wile (`tmuxinator '~> 3.4', '>= 3.4.2'`, Gemfile.lock 3.4.2), and
+the configuration is the wiki-only reference project in
+[[Workstation]] — a sample, not a config shipped in project git.
+Do not "fix" it by hand-installing the gem and expecting a workflow
+to appear; the sample is the workflow.
 
 ### `~/.local/bin` is not on PATH after the neovim phase
 

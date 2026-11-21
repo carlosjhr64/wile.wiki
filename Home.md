@@ -1,3 +1,5 @@
+# Wile
+
 Welcome to the wile wiki!
 
 <img src="fluffy.png" width="120" align="right" alt="Fluffy — a round, fluffy peach-coloured plush face with two glossy black eyes and a small smile">
@@ -39,7 +41,7 @@ remembering; the test suite is mostly the project checking itself.
 
 ### Releases are a ritual, not a decision
 
-Versions are dates: `0.MINOR.YYMMDD` (currently `0.5.261115`).
+Versions are dates: `0.MINOR.YYMMDD` (currently `0.7.261121`).
 `bump` stamps a new one (major/minor only when you mean it), `test`
 proves the tree, `build` packages it, `publish` pushes the gem, tags,
 and pushes git. No agonizing over what "deserves" a minor bump — the
@@ -48,8 +50,10 @@ date is the version, and the ritual is the same every time.
 ### The environment is part of the project
 
 `wile oscheck` reports the installed version of every command the
-workflow needs — it probes only, never judging against a floor; the
-only surviving floor is `ncal: 2019` in the gemspec. Dotfiles ship
+workflow needs — it probes only, never judging against a floor. The
+gemspec's 18 `s.requirements` rows (`ncal: 2019` among them) are
+versions as tested, not floors; the enforced floors live in the
+bootstrap scripts (fish `>= 4.0`, ruby `>= 4.0`, fisher `>= 4.4`). Dotfiles ship
 in the template. A project isn't just code; it's the
 machine the code expects — and the project provisions that machine: a
 chain of bootstrap scripts, one gated script per layer
@@ -66,7 +70,7 @@ Each script gates only on what it actually needs. The rbenv script
 assumes a sensible Linux because without one it cannot do its job at
 all — apt, dpkg, compiling Ruby. The gem and plugin scripts gate on
 nothing but the tools they run, because that is all they depend on.
-Wile as shipped runs only on Linux and assumes fish, but that should
+Wile as shipped runs only on Linux, but that should
 not forbid using a script "off label" where it happens to be useful —
 and someone who takes the time to change Wile should not have to
 fight checks that were never load-bearing.
@@ -74,7 +78,7 @@ fight checks that were never load-bearing.
 ### Code should be legible to its author in six months
 
 `content` shows every method with its line count. `order` suggests method
-ordering by dependency. `smell` finds the unused, the undefined, the isolated.
+ordering by dependency. `methods` finds the unused, the undefined, the isolated.
 `review` walks you through each file with content, order, reek, and rubocop
 in turn. Readability isn't a virtue you admire; it's a property you maintain.
 

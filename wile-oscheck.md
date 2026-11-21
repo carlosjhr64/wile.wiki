@@ -4,9 +4,11 @@ Checks that system commands known to Wile exist on the host, and
 reports each command's installed version. It probes only — it
 never compares against an expected version, because there are no
 floors in this task: the probe list is `data/command_version.tsv`,
-281 rows of command plus probe, with no floor column. The only
-version floor that survives anywhere in Wile is `ncal: 2019`, a
-gemspec requirement (`wile.gemspec:173`), not an oscheck floor.
+281 rows of command plus probe, with no floor column. The gemspec's
+18 `s.requirements` rows (`ncal: 2019` at `wile.gemspec:177` among
+them) are versions as tested, not floors; the only enforced floors
+are the hardcoded minima in the bootstrap scripts (fish `>= 4.0`,
+ruby `>= 4.0`, fisher `>= 4.4`).
 Read the scope right: the probe list serves every project Wile
 helps maintain, not just Wile itself — so a missing row is not
 automatically a Wile problem. The lists below say which rows
@@ -40,17 +42,17 @@ probe is one of three kinds:
   version from `~/.config/fish/fish_plugins`.
 
 A string probe that yields no version falls back to the man page.
-`CommandVersion#expected` (`command_version.rb:26-28`) returns
-the probed installed version — the name is a leftover; it is not
-a floor, and nothing in the task compares against one.
+`CommandVersion#expected!` (`command_version.rb:29-31`) returns the
+probed version or raises; it is test-only — the task itself reads
+`cmd_ver[cmd]`, which returns nil on probe failure.
 
 Each found command prints green with its version
-(`oscheck.rb:34-38`). Missing commands print nothing by
+(`command_found?`, `oscheck.rb:33-38`). Missing commands print nothing by
 default. With `--all` they print red with `-`, and the task
 exits 1 (`EX_FAIL`) if any are missing (`oscheck.rb:27-31`).
 Without `--all` the task always exits 0: it is a report, not a
 gate, unless you ask for the audit. See also the `OSCHECK`
-section of the man page (`man/wile.md:497-515`).
+section of the man page (`man/wile.md:535-556`).
 
 ## What each command is, and how to install it (Debian/Ubuntu)
 
@@ -86,7 +88,7 @@ these lists cover only the rows the install story cares about.
 - `colora` — Carlos's own gem
   ([carlosjhr64/colora](https://github.com/carlosjhr64/colora)):
   colorizes terminal output via Rouge's `Terminal256` formatter;
-  color-codes git diff. Used by `wile todo` (`todo.rb:26`) and
+  color-codes git diff. Used by `wile todo` (`todo.rb:30`) and
   `.bin/pane`. Install: `gem install colora`.
 - `pandoc` — document converter: generates `man/<project>.1` from
   `man/<project>.md`. Used by `wile update` (manpage target, when
@@ -106,15 +108,16 @@ these lists cover only the rows the install story cares about.
 - `git` — version control. Used by `build`, `publish`, `compare`,
   `update`, … Install: `sudo apt install git`.
 - `nvim` — Neovim editor. `wile nvim` exec's it with the matching
-  files (`nvim.rb:21`). Install via
+  files (`launch_nvim`, `nvim.rb:37-45`). Install via
   [[bootstrap_install_neovim|Bootstrap-Install-Neovim]] — apt's
   `neovim` is too old for the workflow; see that page.
-- `bash`, `cat`, `clear`, `diff`, `egrep`, `grep`, `head`, `ls`,
-  `md5sum`, `sort`, `tr`, `tput`, `which` — base system
+- `cat`, `clear`, `diff`, `grep`, `head`, `ls`,
+  `md5sum`, `sort`, `tput`, `which` — base system
   utilities. Used by various tasks and refinements. Present on
   any reasonable Linux install (`coreutils`, `diffutils`, `grep`,
   `ncurses-bin`, `debianutils`).
-- `man` — manual pages (probed by year, not version). Used for
+- `man` — manual pages (probed by `man --version`, reporting e.g.
+  2.12). Used for
   help-adjacent checks. Install: `sudo apt install man-db`.
 
 ### Invoked by generated projects, not by Wile itself
@@ -125,7 +128,7 @@ Wile's own tasks. Dropping them from the probe list would break test
 setup on fresh `wile mkdir` projects.
 
 - `cucumber` — BDD test runner. Used by
-  `cache/test/tc_cucumber_slow:12`; the template also ships
+  `cache/test/tc_cucumber_slow:11-16` (`test_cucumber`); the template also ships
   `cache/cucumber.yml` + `cache/features/`. Install:
   `gem install cucumber`.
 - `ruby-parse` — Ruby AST inspector. Used by
@@ -146,8 +149,9 @@ These appear only in the TSV probe list — no code under `lib/`, `bin/`,
 `.bin/`, or `cache/` ever runs them. That does *not* make them vestigial:
 the probe list serves every project Wile helps maintain, not just
 Wile's own requirements — `GET`, for instance, was added while Carlos
-was working on a project that uses it (its probe, `'GET -v 2>&1'`,
-redirects stderr because `GET` writes its version banner there).
+was working on a project that uses it (its probe is `GET -v`; the
+prober appends `2>&1` because `GET` writes its version banner to
+stderr).
 (`kill` is a base-system command, only `:man`-probed, never invoked.)
 
 - `GET` — HTTP client from `libwww-perl`. Install:
@@ -162,9 +166,13 @@ redirects stderr because `GET` writes its version banner there).
   `sudo apt install xdg-utils`.
 - `kill` — probed via its man page (`:man` probe). Base system
   (`procps`).
+- `bash`, `egrep`, `tr` — base-system commands no code under `lib/`,
+  `bin/`, `.bin/`, or `cache/` ever invokes (`bash` appears only as a
+  word in `SUPPORTED_SHELLS` and an instruction string in
+  `bin/bootstrap_ruby_rbenv`).
 
 **No longer in this list: `tmuxinator`** (probed at TSV:238, and a
-runtime dependency of wile itself, `wile.gemspec:163`, so it arrives
+runtime dependency of wile itself, `wile.gemspec:166`, so it arrives
 with the gem). An earlier version of this page listed it as
 a removal candidate; that was wrong. The gem has a job — it maintains
 tmux configurations, and Wile's workflow assumes a tmux session. The
@@ -185,8 +193,8 @@ $ wile oscheck --all
 - There are no expected versions. A row reports the installed
   version, whatever it is; oscheck never says newer or older.
   Floors live only where a script hardcodes one (fish `>= 4.0`,
-  `bin/bootstrap_fish:26`; fisher `>= 4.4`,
-  `bin/bootstrap_fisher_plugins:26`) or in the gemspec
+  `bin/bootstrap_fish:28`; fisher `>= 4.4`,
+  `bin/bootstrap_fisher_plugins:29`) or in the gemspec
   (`ncal: 2019`, `wile.gemspec:173`).
 - A command that exists but whose probe fails to parse a version reports
   missing with `-`, even though it's installed.

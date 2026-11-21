@@ -16,7 +16,7 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/info.rb:18-27`. It gathers three sources:
+`lib/wile/tasks/info.rb:13-21`. It gathers three sources:
 
 1. `Info.info` (`lib/wile/autoloads/info.rb`) — project name (directory
    basename), version (from `.version`, the authoritative source), username
@@ -27,9 +27,8 @@ Usage:
    of `README.md`. Prints `## Description`.
 3. `Gemspec` (`lib/wile/autoloads/gemspec.rb`) — the generated gemspec's file
    list, executables, runtime gems, and development gems, each under its own
-   heading. Note the scope: `tasks/info.rb` builds it with the default
-   `token: :git`, so these lists cover git-tracked files only — unlike
-   `wile gemfile` with no token, which scans all on-disk files.
+   heading. Note the scope: both `info` and `gemfile` build `Gemspec.new`
+   with no token; both scan git-tracked files only.
 
 ## Examples
 

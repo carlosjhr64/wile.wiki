@@ -17,16 +17,17 @@ Usage:
 ## How it works
 
 `lib/wile/tasks/dependencies.rb:15-23`. `Dependencies#dependencies`
-(`lib/wile/autoloads/dependencies.rb:22-30`) walks every Ruby file
-(`Project.rbfiles`, including shebang-ruby executables) and applies six
-scrape patterns (`DEPENDENCY_SCRAPES`, `dependencies.rb:57-64`): the
-`# wile: os` directive and backtick commands, `system`/`spawn` calls
-become OS dependencies; `# wile: require`, real `require` lines in
-non-comment code, and `autoload` lines become gem dependencies. Files
+(`lib/wile/autoloads/dependencies.rb:26-34`) walks every Ruby file
+(`Project.rbfiles`, including shebang-ruby executables) and applies four
+scrape patterns (`DEPENDENCY_SCRAPES`, `dependencies.rb:59-64`): the
+`# wile: os` directive becomes OS dependencies; `# wile: require`, real
+`require` lines in non-comment code, and `autoload` lines become gem
+dependencies. Backtick / `system` / `spawn` scrapes are gone — OS
+dependencies come only from `# wile: os` declarations. Files
 matched by `.gemignore` count as development dependencies; the rest are
 runtime. Each name is resolved: `gem which` for gems
-(`gem_which`, `dependencies.rb:112`), `which` plus a version probe for
-commands (`os_which`, `dependencies.rb:144`). Unresolvable names warn
+(`gem_which`, `dependencies.rb:106`), `which` plus a version probe for
+commands (`os_which`, `dependencies.rb:138`). Unresolvable names warn
 in red and report as "Missing".
 
 It always walks git-tracked files: `Project.rbfiles` is `Git.files`
@@ -56,9 +57,15 @@ $ wile dependencies
 - The scrape counts commented lines only through the special form:
   `wile dependencies` lists `reek`, `rubocop`, and `colora`, which
   in-tree occur as `# wile: require` comments (`review.rb`,
-  `.bin/pane`) — a real `require` counts, `# wile: require` counts,
+  `.bin/pane`, `test/test_helper.rb`, `test/tc_reek`,
+  `test/tc_rubocop`, `test/tc_cucumber_slow`, `test/tc_tags`,
+  `test/tc_lexicon`, `.irbrc`) — a real `require` counts, `# wile: require` counts,
   and a bare `# require` counts for nothing, since the #21 conversion
   landed (`19ab630` + `b60dd64`). See [[Technical Debt|Technical-Debt]]
   and [[wile gemfile|wile-gemfile]].
 - The scrape is regex-based, not AST-based; unusual formatting can miss or
   misclassify.
+- OS commands are surfaced by the Prism `OsScanner` in `tc_comments`
+  (`class OsScanner < Prism::Visitor`, visiting xstring and call
+  nodes): an undeclared shell-out prints a yellow `Unregistered os
+  command` alert — fail-less, like the rest of that check.

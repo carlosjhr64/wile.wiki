@@ -36,9 +36,8 @@ examples
 )
 ```
 
-Wile's own root `.wileignore` additionally excludes `test/tc_lib_tests`
-— which is why Wile's own suite lacks `tc_lib_tests` while template
-projects keep and run it (see below).
+Wile's own root `.wileignore` is identical — both exclude only
+`examples`, and Wile's own suite runs `tc_lib_tests` too (see below).
 
 Excluded files are invisible to `compare`, `cp`, and `tc` — but `mkdir`
 still copies them.
@@ -79,7 +78,7 @@ still copies them.
 - **`.gitignore`** — `TODO.*`, `*.swp`, `pkg/*.gem`, `tags`, `tmp/*`,
   `!tmp/README.md`, `.git-backup-*`, `.solargraph.yml`.
 - **`.wileignore`** — the template exclusion regex (see above); Wile's
-  own root `.wileignore` additionally excludes `test/tc_lib_tests`.
+  own root `.wileignore` is identical.
 - **`.rubocop.yml`** — `NewCops: enable`, line length 80. Enforced by
   `tc_rubocop`.
 - **`.rubocop-strict.yml`** — identical to `.rubocop.yml` today; used by
@@ -158,9 +157,8 @@ still copies them.
 The project test suite. Every `tc_*` file is an executable
 `test-unit` script run by `wile test` (`test_helper.rb` is
 required by them, not run; `cons.gz` is data). The template ships
-15 `tc_*` files; Wile's own `test/` has 14 of them (all but
-template-only `tc_lib_tests`) plus 16 custom unit tests,
-`test/tc_ut_*` — 30 `tc_*` files in all. See
+16 `tc_*` files; Wile's own `test/` has the same 16 plus 20
+`tc_ut_*` — 36 in all. See
 [[Project Tests|Project-Tests]] for details, and
 [[Test Naming Conventions|Test-Naming-Conventions]] for the
 `tc_ut_*` naming form.
@@ -171,6 +169,8 @@ template-only `tc_lib_tests`) plus 16 custom unit tests,
   pass `reek --config .reek.yml`.
 - **`test/tc_ruby_syntax`** — all git-tracked Ruby files pass `ruby -c`.
 - **`test/tc_tags`** — regenerates the `tags` file with `ripper-tags` over `lib/**/*.rb`, `bin/*`, `test/tc_*`, and `test/test_helper.rb`, and reports if it changed. It never fails on a change.
+- **`test/tc_tasks_test`** — warns (never fails) when a task in
+  `lib/wile/tasks/` has no matching `features/wile_<task>.feature`.
 - **`test/tc_version`** — `.version`, the first `bin/*`
   executable's `--version`, the gemspec, and the README all agree
   with `.version`, the authoritative version source; the README's
@@ -199,9 +199,8 @@ template-only `tc_lib_tests`) plus 16 custom unit tests,
   asserted.
 - **`test/tc_lib_tests`** — every `lib/**/*.rb` has a matching
   `test/tc_ut_*` file (see
-  [[Test Naming Conventions|Test-Naming-Conventions]]). (Excluded from
-  Wile's own suite via `.wileignore` semantics — Wile doesn't keep
-  this one.)
+  [[Test Naming Conventions|Test-Naming-Conventions]]). It warns,
+  never fails: a missing test prints `Missing: ...` in yellow.
 - **`test/tc_weird_filenames`** — every filename (pruning `./.git` and
   `./tmp`) is valid-encoded and matches
   `/\A[a-zA-Z0-9._][a-zA-Z0-9._-]*\z/`.
@@ -209,8 +208,7 @@ template-only `tc_lib_tests`) plus 16 custom unit tests,
 - **`test/cons.gz`** — gzipped word list backing the dictionary test.
 
 Wile's own `test/` and the template's `test/` now carry the same
-gate set except for `tc_lib_tests` (template-only, below): both
-ship `tc_tags`. The root-only files under `test/` are the 16 custom
+gate set: both ship `tc_tags` and `tc_lib_tests`. The root-only files under `test/` are the 20 custom
 unit tests, `test/tc_ut_*`; there is no `test/local/sample.rb` —
 the `sample.rb` fixture lives in `features/fixtures/`.
 

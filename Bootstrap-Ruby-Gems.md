@@ -4,7 +4,7 @@ Phase 2 of the fresh-machine install story: satisfy the project's gems.
 
 **Status: landed** — upstream `a1b6e6c` (2026-10-21), preceded by
 `3e7ed65` "Bundle update", the lockfile refresh the script itself
-would produce. Current as of `35eaf60` (2026-11-15). It is a Ruby
+would produce. Current as of `05aa1c8` (2026-11-21). It is a Ruby
 script, confirm-gated, and the README's INSTALL block no longer
 carries a `# TODO` marker on its line.
 
@@ -102,7 +102,7 @@ under `bundle exec`.
   `-rbundler/setup -rhelp_parser` as a child, and any failure exits
   **69** (`EX_UNAVAILABLE`) instead of printing "setup complete".
   The nit is fixed in `c514e4b`: the child call now passes
-  `err: File::NULL` (`bin/bootstrap_ruby_gems:48`), so the failure
+  `err: File::NULL` (`bin/bootstrap_ruby_gems:49`), so the failure
   path no longer prints Bundler's `GemNotFound` backtrace to stderr.
 - **`.version` is read but not guarded — closed in `3591e3f`.**
   `--version` does `File.read('.version')`, but `.version` was

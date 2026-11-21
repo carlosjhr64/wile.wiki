@@ -132,8 +132,7 @@ honest — the README is executable.
 
 ## tc_lib_tests
 
-Requires every `lib/**/*.rb` to have a corresponding `test/tc_ut_*` unit test (see [[Test Naming Conventions|Test-Naming-Conventions]]). The name drops `lib/` and the first path segment, then joins the rest with `_` and prefixes `test/tc_ut_`: `lib/wile.rb` → `test/tc_ut_wile`, `lib/wile/tasks/compare.rb` → `test/tc_ut_tasks_compare`, `lib/a/b.rb` → `test/tc_ut_b`. Missing files are listed in red and fail the test. Wile itself does not keep this file (it's the one template test
-Wile excludes); Wile's own custom unit tests, `test/tc_ut_*`, are
+Requires every `lib/**/*.rb` to have a corresponding `test/tc_ut_*` unit test (see [[Test Naming Conventions|Test-Naming-Conventions]]). The name drops `lib/` and the first path segment, then joins the rest with `_` and prefixes `test/tc_ut_`: `lib/wile.rb` → `test/tc_ut_wile`, `lib/wile/tasks/compare.rb` → `test/tc_ut_tasks_compare`, `lib/a/b.rb` → `test/tc_ut_b`. Missing files are printed in yellow and never fail the test. Wile itself keeps this file since `57c0c77`; Wile's own custom unit tests, `test/tc_ut_*`, are
 listed by `wile tc`.
 
 ## tc_encoding

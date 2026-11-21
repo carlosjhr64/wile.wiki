@@ -66,7 +66,7 @@ deny-list behind it, all verified at `2fe7379`:
    only the options in its own `Set`. A flag that parses globally but is
    not in the task's `Set` is a usage error. Verified: `wile list --quiet`
    prints the `list` task's help block as a `UsageError` and exits 64,
-   because `list`'s `Set` is only `['list']` — even though `--quiet` is
+   because `list`'s `Set` is only `['format']` — even though `--quiet` is
    in `bin/wile`. When a task opts in to a Reserved flag, that flag
    joins that task's allow-list. So `wile --help` lists the global
    allow-list, and `wile help <task>` lists what
@@ -182,7 +182,7 @@ Only fourteen long names are actually accepted by any task today
 | `force` | `build`, `install`, `update`, `cp` | Bypass the clean-git gate / overwrite |
 | `format` | `list` | Output format (`list --format=dictionary`, `--format=name`) |
 | `list` | `list`, `nvim` | Print the list instead of doing the thing |
-| `name` | `smell` | Filter by list name (`--name=undefined`) |
+| `name` | `methods` | Filter by list name (`--name=undefined`) |
 | `only` | `review` | Select only specified items (`--only=CSV`, see below) |
 | `quiet` | `test` | Fault-only output (`test --quiet`) |
 | `raw` | `content`, `tc` | Simple, unformatted output |
@@ -279,8 +279,8 @@ pick shorts by analogy to a single tool:
 | `-t` | **list** in `tar`; **todo** in `reek`; **tags** in `cucumber`; **times** in `rsync`; **separator** in `sort`; **sort-by-time** in `ls`; **type** in `df` | `--trace` | No consensus at all. Trace is a Wile-specific diagnostic flag, and `-t` is its short by Wile's choice, not by tradition. Do not read anything universal into it. |
 | `-d` | **debug** in `man`, `rubocop`; **dry-run** in `cucumber`; **directory** in `ls`; **dump** in Wile | `--dump` | Wile-specific again. Cucumber's `-d` = dry-run is the live trap for a Wile user who also runs features: in Wile, `-d` dumps internal structure or data, it does not preview anything. |
 | `-s` | **silent** in `sed`/`grep` families; **stdin** in `rubocop`; **single-line** in `reek`; **summarize** in `du`; **strict** in Wile | `--strict` | Wile-specific. No outside tool surveyed uses `-s` for strict. |
-| `-q` | **quiet** in `grep`, `head`, `tail`, `rsync`, `chmod`, `cucumber`, `wget`; **silent** as its synonym in `sed`, `grep`, `head`, `tail` | `--quiet` (Reserved) | The *strongest* short consensus in the survey. GNU's table adds the rule that every `--quiet` should accept `--silent` as a synonym — an open question for Wile (see below), not a proposal yet, because `help_parser` would need two keys for one meaning. |
-| `-y` | **yes** in `apt-get` (`-y` / `--yes`, `--assume-yes`) and the package-manager family; **side-by-side** in `diff`; **fuzzy** in `rsync` | `--yes` (Reserved) | Matches the confirmation family, which is exactly Wile's use (answer the `dictionary` / `lexicon` / `gemcheck` prompts). The `diff -y` collision is irrelevant in Wile, which has no side-by-side mode — but it is why `-y` must never be reused for one. |
+| `-q` | **quiet** in `grep`, `head`, `tail`, `rsync`, `chmod`, `cucumber`, `wget`; **silent** as its synonym in `sed`, `grep`, `head`, `tail` | `--quiet` | The *strongest* short consensus in the survey. GNU's table adds the rule that every `--quiet` should accept `--silent` as a synonym — an open question for Wile (see below), not a proposal yet, because `help_parser` would need two keys for one meaning. |
+| `-y` | **yes** in `apt-get` (`-y` / `--yes`, `--assume-yes`) and the package-manager family; **side-by-side** in `diff`; **fuzzy** in `rsync` | `--yes` | Matches the confirmation family, which is exactly Wile's use (answer the `dictionary` / `lexicon` / `gemcheck` prompts). The `diff -y` collision is irrelevant in Wile, which has no side-by-side mode — but it is why `-y` must never be reused for one. |
 | `-n` | **dry-run** in `rsync`, `git add`; **line-number** in `grep`; **numeric-sort** in `sort`; **no-clobber** in `mv`; **no-dereference** in `ln` | *(free)* | Free in Wile, and deliberately left free: `-n` is the natural short for a dry-run flag in the rsync/git family, but it is also line-number and no-clobber elsewhere. At `ff6dbf1` Wile's dry-run spelling became `--simulate`, long-only, and `-n` was not promoted (see *Adopted at ff6dbf1*), to avoid those collisions. |
 | `-o` | **output** in `sort`, `curl`, `cucumber`, `wget` (`-O` for document); **owner** in `rsync`; **long-without-group** in `ls` | *(free; rejected for Wile)* | The output family is the dominant `-o` meaning, and GNU recommends `-o` / `--output` — but in `help_parser`, short options are strictly boolean (`parsea.rb`: every character after a single `-` becomes an independent boolean flag, so `-o file` sets `o: true` and treats `file` as positional). A valued flag therefore cannot take a short in Wile. The proposal's `-o --output=FILE` was rejected at `ff6dbf1`; `--output` stays long-only. |
 | `-i` | **interactive** in `cp`, `mv`, `rm`, `ln`, `git add`; **include** in `curl`; **ignore-case** in `grep`/`diff` | *(free)* | Not proposed. Wile already prompts by default where it prompts at all, so an explicit `--interactive` would currently mean nothing; see *Deliberately not added*. |
@@ -335,7 +335,7 @@ recording because a future author might try to shorten them:
    with a space. This is `help_parser`'s syntax (`parsea.rb`: a long
    argument containing `=` splits into key and value; without `=`
    it is boolean `true` and the next word is a positional argument).
-   Verified: `wile smell --name undefined` fails usage ("Please match
+   Verified: `wile methods --name undefined` fails usage ("Please match
    usage"), while `--name=undefined` is the form the task expects.
    GNU tools accept both `--opt value` and `--opt=value`; Wile
    accepts only the second, and that divergence must be documented
@@ -422,7 +422,7 @@ correction now landed (see below):
 - `-l --list` — List items. `list` (the `+ task: comment`
   lines) and `nvim` (print files instead of spawning the editor).
   One meaning, loosely: "print the list instead of doing the thing".
-- `--name=WORD` — Filter or match by name. `smell` only
+- `--name=WORD` — Filter or match by name. `methods` only
   (`--name=list-name`, filtering the undefined/unused/independent/
   isolate/shared/reused lists). Long-only, because `-n` is dry-run,
   line-number, and no-clobber elsewhere (see the table).
@@ -863,8 +863,8 @@ decisions, so the page no longer asks what has been answered:
    the type is the comma-separated pattern, parsed by
    `HelpParser.csv(:only)`), review's `Set` is now
    `['strict', 'only']`, and `review --check` is a `UsageError`;
-   the `--batch` half has not landed, and review's auto mode
-   still rides on `--only`. **Landed in substance 2026-11-12
+   the `--batch` half had not landed at that point, and review's
+   auto mode still rode on `--only`. **Landed in substance 2026-11-12
    at wile `f3d1de4`:** `--batch` is a live flag, accepted by
    the `test` task; review's auto mode moved to `--all` at
    `50d623b`, so `--only` now only selects and review's `Set`

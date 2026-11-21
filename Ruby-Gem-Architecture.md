@@ -215,7 +215,7 @@ living template, or its own rules require something else.
 - **The version is not SemVer.** `wile bump` stamps the third
   segment with the date, `YYMMDD`, giving versions like
   `0.2.261026` (example; Wile's current version at this writing
-  is `0.5.261115`). Major and minor still move, but the third
+  is `0.7.261121`). Major and minor still move, but the third
   segment is a build date, not a patch counter.
 - **The toolchain is a runtime dependency.** The gemspec has
   ten runtime dependencies and zero development dependencies,
@@ -415,4 +415,4 @@ features load on demand, and tasks load only when commanded.
 Nothing in the goal architecture changes that budget; it names
 where each kind of file belongs in it.
 
-Current as of Wile `0.5.261115` (`35eaf60`), 2026-11-16.
+Current as of Wile `0.7.261121` (`05aa1c8`), 2026-11-21.

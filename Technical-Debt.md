@@ -158,7 +158,7 @@ decides what gets picked up; the standing labels say where an item stands:
 - **M6 — Closed (`f36a9e3`, 2026-11-03).** `String#namex`
   builds a Regexp from the unescaped method name —
   `lib/wile/wile_refinements.rb:99-112`. `"#[]".namex` raises
-  `RegexpError: empty char-class`, crashing `order`/`smell`/`content`
+  `RegexpError: empty char-class`, crashing `order`/`methods`/`content`
   on `[]`; an unescaped `.` can match wrong lines. Possible fix:
   `Regexp.escape(nme)`.
   Bracket part Closed (`db82f0f`, 2026-11-03): `#[]` now maps to
@@ -342,7 +342,7 @@ decides what gets picked up; the standing labels say where an item stands:
   `Project.files`, and `Project.pfiles` all read `Git.files`, and
   the `ruby` task's `--git` flag and the `dependencies` /
   `gemfile` `git` token are gone: `wile ruby`, `wile dependencies`,
-  `wile gemfile`, `wile gemspec`, `wile smell`, and `wile nvim`
+  `wile gemfile`, `wile gemspec`, `wile methods`, and `wile nvim`
   all see only git-tracked files. A new `.rb` file is invisible
   to every one of those tasks until it is `git add`ed (verified
   live: an untracked `lib/untracked_probe.rb` does not appear in
@@ -377,13 +377,13 @@ decides what gets picked up; the standing labels say where an item stands:
   Closed: `OrderSwap` is gone (removed in `3ea2085`/`cb60986`);
   `optimize` (`order_optimizer.rb:24-31`) now dispatches with
   `method(@sort).call`, and no runtime include remains.
-- **Review `wile smell` for usefulness — needs beta testing.**
-  `smell` (`lib/wile/tasks/smell.rb`, `lib/wile/autoloads/smell.rb`)
+- **Review `wile methods` for usefulness — needs beta testing.**
+  `methods` (`lib/wile/tasks/methods.rb`, `lib/wile/autoloads/methods.rb`)
   is a standalone exploration tool, not in the review pipeline
-  (`wile review` runs content, order, reek, rubocop, not smell)
+  (`wile review` runs content, order, reek, rubocop, not methods)
   and no test gates on it, and it analyzes only `lib/` (not
-  `bin/`, `test/`, or `features/`). Runs against Wile itself at `0a27f2d`
-  (2026-11-13): **Unused** is 157 methods, mostly false positives
+  `bin/`, `test/`, or `features/`). Runs against Wile itself at `05aa1c8`
+  (2026-11-21): **Unused** is 117 methods, mostly false positives
   — every `Tasks#` method, `GemUtils#` methods, and
   `CodeData` callbacks are called via dynamic dispatch (`Run`
   task dispatch, `method(key).call(md)`, `send(check)`) that
@@ -397,7 +397,7 @@ decides what gets picked up; the standing labels say where an item stands:
   unused false positives; **Shared** is the most plausible list
   (`initialize` methods, `Git.*`, `Project.rbfiles`,
   `CodeStats.method_stats`); **Reused** is just common method
-  names in multiple unrelated classes (`files`, `find`, `generate`, `dependencies`, `clean?`/`clean!`), which is not a smell by itself. There are now seven lists: **Implicit** (default constructors, added `54b2b45`) joined the six, and **Independent** (methods with no dependencies) is not assessed above; the keep/fix/drop question covers it too. (Counts as run 2026-10-26 were Unused 100+, Undefined 22; updated 2026-11-13.) It also inherits the `CodeContent` chain
+  names in multiple unrelated classes (`files`, `find`, `generate`, `dependencies`, `clean?`/`clean!`), which is not a smell by itself. There are now seven lists: **Implicit** (default constructors, added `54b2b45`) joined the six, and **Independent** (methods with no dependencies) is not assessed above; the keep/fix/drop question covers it too. (Counts as run 2026-10-26 were Unused 100+, Undefined 22; updated 2026-11-21 — Unused 117, Undefined 16.) It also inherits the `CodeContent` chain
   limit (`tc_long_chains`): chains beyond a bare send or
   `Const.method` collapse, so dependencies are lost and
   unused/independent/isolate misclassify. Open question,
@@ -439,12 +439,12 @@ decides what gets picked up; the standing labels say where an item stands:
   (`err: File::NULL`), so a broken file surfaces only as a lexicon
   diff.
 - **Write the unit tests and cucumber tests — per-lib unit tests
-  and per-task cucumber scenarios still incomplete.** The 30 `tc_*`
-  files in `test/` (149 tests, 543 assertions at `0a27f2d`) are no
+  and per-task cucumber scenarios still incomplete.** The 36 `tc_*`
+  files in `test/` (189 tests, 679 assertions at `05aa1c8`) are no
   longer all project-wide and thematic: the Nov 6–13 pulls added
   per-component unit suites (`tc_ut_git`, `tc_ut_info`,
   `tc_ut_project`, `tc_ut_cache`, `tc_ut_dependencies`,
-  `tc_ut_gemspec_slow`, `tc_ut_responds`, `tc_ut_smell_slow`,
+  `tc_ut_gemspec_slow`, `tc_ut_responds`, `tc_ut_methods_slow`,
   `tc_ut_usage`, `tc_ut_command_version`, `tc_ut_readme`,
   `tc_ut_gem_utils`, `tc_ut_tasks_slow`) that assert Wile class
   behavior directly, and the
@@ -458,8 +458,8 @@ decides what gets picked up; the standing labels say where an item stands:
   `tc_ruby_syntax`, `tc_tags` (0 assertions),
   `tc_version` (version consistency),
   `tc_weird_filenames`, `tc_cucumber_slow` (runs the cucumber
-  suite and flunks if rotten). Cucumber is 23 features, 103
-  scenarios / 633 steps total (at `35eaf60`): help (3), version
+  suite and flunks if rotten). Cucumber is 24 features, 105
+  scenarios / 645 steps total (at `05aa1c8`): help (3), version
   (2), compare (4), content_sample (7) plus six content_sample
   splits (3 each), wile_help (2), wile_info (3), wile_list (7),
   wile_man (1), wile_note (4), wile_nvim (5), wile_oscheck (4),
@@ -487,11 +487,11 @@ decides what gets picked up; the standing labels say where an item stands:
   corresponding `test_<method>`, but no `tc_*` file calls it
   and it only prints, never flunks; and `tc_lib_tests` — the
   test demanding a dedicated `test/tc_*` file for every
-  `lib/**/*.rb` — exists only in the template (`cache/test/`)
-  and is deliberately excluded from Wile's own root via
-  `.wileignore`, precisely because Wile has 59 lib files (at `0a27f2d`) and no dedicated test per lib file. Possible TODO, two halves: unit tests for the remaining `lib/` files (the per-component suites above cover the tested ones; the rest still need `tc_*` naming to be auto-run by `wile test`, which finds `test/tc_\w+`, and sandbox fixtures, since most Wile classes are coupled to the current directory, git, and shell commands), and cucumber scenarios per task (`bump`, `dependencies`, `gemcheck`, `methods`, `dictionary`, `lexicon`, etc.) with stdout/exit assertions using the existing step definitions.
-  If per-lib unit tests ever landed, the `tc_lib_tests`
-  exclusion could be revisited. From Carlos's local TODO list,
+  `lib/**/*.rb` — now ships in Wile's own `test/` too
+  (`905de8b` removed the `.wileignore` exclusion; fail-less
+  since `57c0c77`), so Wile's 61 lib files (at `05aa1c8`) with
+  no dedicated test per lib file only print warnings. Possible TODO, two halves: unit tests for the remaining `lib/` files (the per-component suites above cover the tested ones; the rest still need `tc_*` naming to be auto-run by `wile test`, which finds `test/tc_\w+`, and sandbox fixtures, since most Wile classes are coupled to the current directory, git, and shell commands), and cucumber scenarios per task (`bump`, `dependencies`, `gemcheck`, `methods`, `dictionary`, `lexicon`, etc.) with stdout/exit assertions using the existing step definitions.
+  From Carlos's local TODO list,
   2026-10-26.
   Direction (Carlos, 2026-11-01): testing will rely heavily
   on cucumber. The per-lib unit-test half of this item is
@@ -499,8 +499,8 @@ decides what gets picked up; the standing labels say where an item stands:
   cucumber scenarios per task are the
   testing work to resume after that. This direction does
   not close the item, does not cancel the unit-test half,
-  and does not change the `tc_lib_tests` exclusion, which
-  stays deliberate until per-lib tests ever land.
+  and does not change `tc_lib_tests`, which now ships in
+  Wile's own suite (fail-less) until per-lib tests ever land.
   Update (2026-11-21, wile `05aa1c8`): the `smell` task is
   renamed `methods`, and there is still no
   `features/wile_methods.feature` — `tc_tasks_test` prints
@@ -522,10 +522,12 @@ decides what gets picked up; the standing labels say where an item stands:
   `35eaf60`; the stamping mechanism, not the date, is the closed
   point). See
   [[wile bump|wile-bump]].
-- **L6.** Template drift: `cache/test/tc_lib_tests` exists in the
-  template but not in Wile's own `test/`, excluded via `.wileignore`
-  (`test/tc_lib_tests`). Deliberate today; listed so the divergence is
-  a known choice, not an accident. See [[Template Files|Template-Files]].
+- **L6 — Closed (2026-11-16, `905de8b` / `57c0c77`).** Template drift:
+  `cache/test/tc_lib_tests` used to exist in the template but not in
+  Wile's own `test/`, excluded via `.wileignore`
+  (`test/tc_lib_tests`). The exclusion is gone — both `.wileignore`
+  files now exclude only `examples` — and the file ships in Wile's
+  own `test/` too, fail-less. See [[Template Files|Template-Files]].
 - **`tmp/` `.gitignore` caveat — Closed (2026-11-02, `12b4e86`).** Both `.gitignore` files (repo root and
   `cache/.gitignore`) ignore `tmp` as a whole. `tmp/README.md` itself
   is force-added upstream (`0268ffa`), so it does survive
@@ -552,7 +554,7 @@ decides what gets picked up; the standing labels say where an item stands:
   Noted by Carlos 2026-10-21. This also corrects an earlier review
   classification: `tmuxinator` is **not** a vestigial requirements row;
   the check has a purpose, and the missing config is the debt. See
-  [[wile requirements|wile-oscheck]]. Update 2026-11-02:
+  [[wile oscheck|wile-oscheck]]. Update 2026-11-02:
   the companion install gap is closed in code — tmuxinator is
   now a runtime dependency in the `Gemfile` and `wile.gemspec`
   (`e31ffa1`, `~> 3.4, >= 3.4.2`), so it arrives with the gem,
@@ -727,10 +729,13 @@ later verifications.)
 - **Sysexits across `wile` itself — Closed (2026-11-03, landed
   `c695f10`, completed `26a2942`).** `Run#handle_error` now
   uses `EX_USAGE`/`EX_FAIL`/`EX_SOFTWARE` only; the more specific
-  codes live outside it, as direct exits — `EX_DATAERR` for QC
-  failure (`lib/wile/autoloads/code_data_function.rb:47`) and
-  `EX_UNAVAILABLE` for a failed gem install
-  (`lib/wile/tasks/gemcheck.rb:65`). Carlos
+  codes travel as a prefix on the raised message, translated by
+  `Sysexits.code` in `run.rb:91-95` — `EX_DATAERR` for QC failure
+  (QC raises `'DATAERR: Quality check failed.'`,
+  `lib/wile/autoloads/code_data_function.rb:32`) and `EX_OSERR` (71,
+  not 69) for a failed gem install
+  (`lib/wile/tasks/gemcheck.rb:110-115`; 69 only when the `gem`
+  command itself is missing). Carlos
   answered the open questions the same day (wiki
   `Wile-Sysexits.md`, `13a1361`): `requirements` stays a pure
   report, always 0, for now; decline = `EX_NO` ratified;
@@ -741,8 +746,9 @@ later verifications.)
   [[Wile Sysexits|Wile-Sysexits]].
   Closure (2026-11-03, verified against wile `db82f0f`): no numeric
   exit literals remain in `lib/` — `Run#handle_error` uses
-  `EX_USAGE`/`EX_FAIL`/`EX_SOFTWARE`, with the direct
-  `EX_DATAERR`/`EX_UNAVAILABLE` sites above, and `26a2942` closed
+  `EX_USAGE`/`EX_FAIL`/`EX_SOFTWARE`, with the specific codes
+  travelling as raise-prefixes (the `DATAERR:` / gemcheck sites
+  above), and `26a2942` closed
   the last gap by rescuing `ScriptError` to `EX_SOFTWARE` (70)
   instead of an uncaught exit 1, a mapping Carlos settled the
   same day. The accepted residues above stay as accepted, not
@@ -845,7 +851,7 @@ later verifications.)
   with 281 entries, and the in-code `COMMAND_VERSION` constant
   is gone (0 references). The floors half is still open: the
   bootstrap scripts hardcode their own floors (fish ≥ 4.0 in
-  `bin/bootstrap_fish:26` and `bin/bootstrap_fisher_plugins:24`,
+  `bin/bootstrap_fish:28` and `bin/bootstrap_fisher_plugins:27`,
   ruby ≥ 4.0 and fisher ≥ 4.4 in `bin/bootstrap_fisher_plugins`),
   and the Ruby floor is now a file, `.ruby-version-floor`, read
   by `Gemspec#ruby_floor` (`gemspec.rb:135-149`) — not a live
@@ -906,6 +912,10 @@ later verifications.)
   '~> '`, malformed. Live at `35eaf60`; `.ruby-version-floor` is
   otherwise mentioned only in `Ruby-Gem-Architecture.md:219-232`.
   Candidate, not closed or confirmed: no fix is proposed here.
+  Re-verified 2026-11-21 at `05aa1c8`: still occurring — emptying
+  the file and running `wile update gemspec` writes
+  `s.required_ruby_version = '~> '`, and `test_ruby_version_floor`
+  (`test/tc_version:79`) fails on the empty string.
 - **Extract the bootstrap scripts' common helpers into a shared
   module — Closed (2026-10-26).** Landed as `lib/wile/utilities.rb`
   (`Wile::Utilities`, autoloaded from `lib/wile.rb`) in upstream
@@ -949,7 +959,7 @@ later verifications.)
   said, because gems does not load `colorize`: at `f559a30`
   gems loads it via `lib/wile.rb`'s `require 'colorize'`, and
   `Wile::Utilities#error!` warns red for every script. A
-  shared helper either drops the colour or requires it. Out of scope: bash `bootstrap_ruby_rbenv`, which
+  shared helper either drops the colour or requires it. Out of scope: `bootstrap_ruby_rbenv`, which
   cannot share Ruby methods, and the non-identical gates —
   `verify_rbenv!` (fish checks only the executable path, gems
   also checks PATH) and `verify_ruby_version!` (exact
@@ -1009,19 +1019,20 @@ later verifications.)
   colora/ostruct/reek propagation, and a `.gemignore` entry keeping
   the bootstrap scripts out of the built gem). Verified the same
   day: `gem build` succeeds and the gem carries `cache/Gemfile`.
-- **The probe registry vs. `wile requirements` — Noted, deferred
-  (Carlos, 2026-10-22).** `COMMAND_VERSION` is not just Wile's
+- **The probe registry vs. `wile oscheck` — Noted, deferred
+  (Carlos, 2026-10-22).** The probe registry
+  (`data/command_version.tsv`, 281 rows) is not just Wile's
   requirements list: its own doc calls it a version-probe registry
   ("This module knows how to get the version of a command"), and it
   serves every project Wile helps maintain — Carlos added `GET`
-  (probe `'GET -v 2>&1'`, `command_version.rb:20`) while working on
+  (probe `GET -v`, `data/command_version.tsv:2`) while working on
   a project that uses it. So registry membership ≠ Wile requirement,
-  and `wile requirements` iterating the *whole* registry is a
+  and `wile oscheck` iterating the *whole* registry is a
   semantic drift accumulated as Wile evolved across many projects.
   No registry/requirements-split design work for now. The related
   proposal stands separately: add an install hint to each entry and
   show it for missing/red rows, so the report tells a fresh user
-  what to do. See [[wile requirements|wile-oscheck]].
+  what to do. See [[wile oscheck|wile-oscheck]].
 - **The `agy` row is scrape-only — Closed (2026-11-06, `b8f8d63`).**
   Since `63a9757` the gemspec declares an `agy: 1.4` requirement,
   scraped from `.bin/pane`'s `system('agy -c')` — but there is no
@@ -1033,7 +1044,7 @@ later verifications.)
   `data/command_version.tsv:5` reads `agy agy --version` (row
   added `b8f8d63`, carried into the TSV by the migration), so
   `wile oscheck` probes it, and the gemspec now says `agy: 1.5`
-  (`wile.gemspec:164`).
+  (`wile.gemspec:167`).
 - **VM-only: fish stuck at 3.7.0.** Restoring fish 4.x on this VM is
   blocked by the egress proxy (403 for the PPA host; do not retry or
   circumvent). Decision settled (Carlos, 2026-11-17): accept 3.7.0
