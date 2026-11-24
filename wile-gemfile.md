@@ -69,6 +69,14 @@ $ wile gemfile
 
 ## Gotchas
 
+- Run `wile` standalone, not under `bundle exec`. Bundler's
+  environment changes what `gem which` resolves: default gems
+  (`erb`, `json`, `prism`) resolve into `gems/<name>-<version>/`
+  paths and get counted as gem dependencies, so a `bundle exec
+  wile gemfile` dump lists three runtime gems the project never
+  requires. The standalone dump is the correct one; the
+  `bundle exec` variance is out of scope by design (closed
+  2026-11-24).
 - It always scans git-tracked files (`Project.rbfiles` over `Git.files`):
   an untracked `.rb` file is invisible until it is `git add`ed.
 - Versions are not pinned — names only. The real dependency data lives in

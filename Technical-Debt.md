@@ -906,16 +906,21 @@ later verifications.)
   script echoes the `rbenv >= 1.3` floor — both additional drift
   channels under any option.
 - **Empty `.ruby-version-floor` yields a malformed requirement —
-  candidate item (Nov 15 pull report's one Nit).** An empty floor
-  file reads as floor `""`, and `Gemspec#ruby_requirement`
-  (`gemspec.rb:135-149`) then writes `s.required_ruby_version =
+  Closed (2026-11-24).** `ruby_floor` (`gemspec.rb:56-63`) now
+  validates the file against `RUBY_FLOOR` (`gemspec.rb:8`) and raises
+  `DATAERR: Invalid .ruby-version-floor: ...` on an empty or malformed
+  value, pinned by `test_ruby_floor_invalid`
+  (`test/tc_ut_gemspec_slow:76`). The file's presence shows intent,
+  so it errors rather than proceeding with an unintended version
+  (Carlos, 2026-11-24). An empty floor
+  file read as floor `""`, and `Gemspec#ruby_requirement`
+  (`gemspec.rb:135-149`) then wrote `s.required_ruby_version =
   '~> '`, malformed. Live at `35eaf60`; `.ruby-version-floor` is
   otherwise mentioned only in `Ruby-Gem-Architecture.md:219-232`.
-  Candidate, not closed or confirmed: no fix is proposed here.
-  Re-verified 2026-11-21 at `05aa1c8`: still occurring — emptying
-  the file and running `wile update gemspec` writes
+  Re-verified 2026-11-21 at `05aa1c8`: still occurring then —
+  emptying the file and running `wile update gemspec` wrote
   `s.required_ruby_version = '~> '`, and `test_ruby_version_floor`
-  (`test/tc_version:79`) fails on the empty string.
+  (`test/tc_version:79`) failed on the empty string.
 - **Extract the bootstrap scripts' common helpers into a shared
   module — Closed (2026-10-26).** Landed as `lib/wile/utilities.rb`
   (`Wile::Utilities`, autoloaded from `lib/wile.rb`) in upstream

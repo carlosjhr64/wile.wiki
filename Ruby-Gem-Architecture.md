@@ -244,7 +244,10 @@ living template, or its own rules require something else.
   (`cache/.ruby-version-floor`). Unlike a hand edit to
   the generated gemspec, the file survives `wile update
   gemspec`, because regeneration reads it. Keep the file
-  non-empty: an empty file yields the malformed `'~> '`.
+  well-formed: an empty or malformed file raises `DATAERR: Invalid
+  .ruby-version-floor: ...` instead of writing a requirement — the
+  file's presence shows intent, so it errors rather than proceeding
+  with an unintended version (Carlos, 2026-11-24).
   To test the floor, develop on the Ruby in
   `.ruby-version`, then run the suite under the floor
   Ruby — with the floor at `4.0.0`, for example:
