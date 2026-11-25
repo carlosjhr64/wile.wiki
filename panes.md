@@ -4,7 +4,7 @@ The broadcast half of the template's tmux workstation: `panes` sends
 one command to many tmux panes at once. Like [[pane]], it is a Ruby
 script shipped in the template's `.bin/` (and in Wile's own `.bin/`;
 the two copies are identical), on the path via the per-project
-`.config/fish`.
+`.config.fish`.
 
 ## Usage
 
@@ -17,7 +17,7 @@ $ panes [-h | --help]
 - `<cmd>` — a single argument, so quote multi-word commands:
   `panes 'git pull'`. Any flag prints HELP before anything is
   sent — exiting 0 only for `-h` or `--help` alone, and 64
-  for any other flag (wile `e5d8fb9`). If the arguments are purely numeric pane
+  for any other flag. If the arguments are purely numeric pane
   indices, the command defaults to `pane <i>` for each target pane
   — that is, refresh every pane's [[pane]] dashboard with its own
   number.
@@ -30,8 +30,9 @@ $ panes [-h | --help]
 `panes` asks tmux once for every pane's number and current
 command (`tmux list-panes -F '#P #{pane_current_command}'`),
 keeps the idle fish panes, and sends to each target among them
-via direct `system('tmux', 'send-keys', '-t', ":.<i>", <cmd>,
-'Enter')` — no shell wrapping.
+via direct `system('tmux', 'send-keys', '-t', ":.<i>", <action>,
+'Enter')` — no shell wrapping — where `<action>` is `pane <i>`,
+or `pane <i> <cmd>` when a command was given.
 
 The fish check is the safety property. A pane busy running an editor
 or a test suite never has keystrokes typed into it; only panes
@@ -51,11 +52,8 @@ them at once.
 `panes` addresses panes in the *current* window only (`":.<i>"`),
 and — like [[pane]] — it presumes the 11-pane session layout;
 no session ships in the template (see [[Workstation]] for the
-reference project). Quoted multi-word arguments used to lose
-their quotes in a broadcast — fish stripped them before
-[[pane]] re-joined the arguments. Fixed in wile `1e6734d`:
-`panes` now `Shellwords.escape`s the command when it builds
-the action, so `pane` receives it as a single argument and the
-inner quotes survive to the shell that runs it (verified live
-in a detached session: `panes "grep 'foo bar' file" 1` ran
-`grep` with pattern `foo bar` on `file`).
+reference project). Multi-word commands are `Shellwords.escape`d
+when the action is built, so `pane` receives the command as a
+single argument and the inner quotes survive to the shell that
+runs it: `panes "grep 'foo bar' file" 1` runs `grep` with pattern
+`foo bar` on `file`.
