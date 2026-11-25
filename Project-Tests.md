@@ -22,17 +22,18 @@ the `tc_ut_*` form.
 
 ## tc_rubocop
 
-`rubocop --format quiet --config .rubocop.yml` over every git-tracked Ruby file (excluding `cache/`, plus extensionless ruby-shebang executables). Fails the suite on any
-offense. This is why Wile projects stay rubocop-clean: the test fails
-otherwise.
+`rubocop --format quiet --config .rubocop.yml` over every git-tracked
+Ruby file (excluding `cache/`, plus extensionless ruby-shebang
+executables). Fails the suite on any offense. This is why Wile
+projects stay rubocop-clean: the test fails otherwise.
 
 ## tc_reek
 
 `reek --no-progress --config .reek.yml` over every git-tracked `.rb`
-file (excluding `cache/`). The `.rb`-only scope is deliberate: reek 6.6.0 recognizes only `.rb`
-files (a hardcoded extension check — no shebang detection, no config
-option), so extensionless scripts are silently skipped. See
-[[Technical Debt|Technical-Debt]].
+file (excluding `cache/`). The `.rb`-only scope is deliberate: reek
+6.6.0 recognizes only `.rb` files (a hardcoded extension check — no
+shebang detection, no config option), so extensionless scripts are
+silently skipped. See [[Technical Debt|Technical-Debt]].
 
 ## tc_ruby_syntax
 
@@ -46,7 +47,8 @@ fall back to the first `\d+\.\d+\.\d+` found in `lib/*.rb`, warning
 that `.version` should be the authoritative source):
 
 - the first version string in `lib/*.rb` equals it
-- the first `bin/*` executable's `--version` prints it (if a bin executable exists)
+- the first `bin/*` executable's `--version` prints it (if a bin
+  executable exists)
 - the gemspec's first version string equals it
 - the README's first version string equals it, *and* the README's
   `Ruby version:` line matches the running Ruby's major.minor
@@ -59,13 +61,15 @@ writes the version everywhere, `tc_version` proves it.
 ## tc_dictionary
 
 Spelling hygiene for prose and identifiers. Extracts every word from
-`README.md`, `bin/*`, and `lib/**/*.rb` (split camelCase → scan for letter tokens → strip escape prefixes → lowercase → dedupe), then flags words with any 3-letter
-chunk missing from the compressed word list `test/cons.gz` — a word is
-known only when every trigram is present. (Words shorter than 3 letters
-are assumed good.) The survivors are written to `tmp/.dictionary` and
-diffed against `.dictionary`. Any difference fails. `wile dictionary` shows the diff and offers to accept the
-new words. Regenerating the underlying `test/cons.gz`
-is documented in
+`README.md`, `bin/*`, and `lib/**/*.rb` (split camelCase → scan for
+letter tokens → strip escape prefixes → lowercase → dedupe), then
+flags words with any 3-letter chunk missing from the compressed word
+list `test/cons.gz` — a word is known only when every trigram is
+present. (Words shorter than 3 letters are assumed good.) The
+survivors are written to `tmp/.dictionary` and diffed against
+`.dictionary`. Any difference fails. `wile dictionary` shows the diff
+and offers to accept the new words. Regenerating the underlying
+`test/cons.gz` is documented in
 [[maint_generate_cons|Maint-Generate-Cons]].
 
 ## tc_lexicon
@@ -128,7 +132,16 @@ honest — the README is executable.
 
 ## tc_lib_tests
 
-Requires every `lib/**/*.rb` to have a corresponding `test/tc_ut_*` unit test (see [[Test Naming Conventions|Test-Naming-Conventions]]). The name drops `lib/`, drops any `autoloads` segment, and drops the first remaining segment when there is more than one, then joins the rest with `_` and prefixes `test/tc_ut_`: `lib/wile.rb` → `test/tc_ut_wile`, `lib/wile/autoloads/readme.rb` → `test/tc_ut_readme`, `lib/a/b.rb` → `test/tc_ut_b`. Files under `lib/*/tasks/` are not checked. Missing files are printed in yellow and never fail the test. Wile's own custom unit tests, `test/tc_ut_*`, are listed by `wile tc`.
+Requires every `lib/**/*.rb` to have a corresponding `test/tc_ut_*`
+unit test (see [[Test Naming Conventions|Test-Naming-Conventions]]).
+The name drops `lib/`, drops any `autoloads` segment, and drops the
+first remaining segment when there is more than one, then joins the
+rest with `_` and prefixes `test/tc_ut_`: `lib/wile.rb` →
+`test/tc_ut_wile`, `lib/wile/autoloads/readme.rb` →
+`test/tc_ut_readme`, `lib/a/b.rb` → `test/tc_ut_b`. Files under
+`lib/*/tasks/` are not checked. Missing files are printed in yellow
+and never fail the test. Wile's own custom unit tests, `test/tc_ut_*`,
+are listed by `wile tc`.
 
 ## tc_encoding
 
@@ -142,13 +155,18 @@ reported at all under `features/fixtures/` and `man/`.
 
 ## tc_weird_filenames
 
-Checks every file and directory basename in the tree (pruning `./.git` and `./tmp`) is valid-encoded and matches `/\A[a-zA-Z0-9._][a-zA-Z0-9._-]*\z/` — no
-spaces, no leading dash, no characters outside letters, digits, dot,
-underscore, and hyphen.
+Checks every file and directory basename in the tree (pruning `./.git`
+and `./tmp`) is valid-encoded and matches
+`/\A[a-zA-Z0-9._][a-zA-Z0-9._-]*\z/` — no spaces, no leading dash, no
+characters outside letters, digits, dot, underscore, and hyphen.
 
 ## tc_tags
 
-Shipped in the template (`cache/test/tc_tags`, identical to `test/tc_tags`) as well as in Wile's own suite. Regenerates the `tags` file with `ripper-tags` over `lib/**/*.rb`, `bin/*`, `test/tc_*`, and `test/test_helper.rb`, and reports if it changed. It never fails on a change; it just keeps the tags file current.
+Shipped in the template (`cache/test/tc_tags`, identical to
+`test/tc_tags`) as well as in Wile's own suite. Regenerates the `tags`
+file with `ripper-tags` over `lib/**/*.rb`, `bin/*`, `test/tc_*`, and
+`test/test_helper.rb`, and reports if it changed. It never fails on a
+change; it just keeps the tags file current.
 
 ## test_helper.rb
 
