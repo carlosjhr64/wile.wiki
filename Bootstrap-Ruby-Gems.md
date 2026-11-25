@@ -10,22 +10,24 @@ Everything after this phase is Ruby that assumes the gems are present:
 `lib/wile.rb`) before anything else can happen,
 and so does [[bootstrap_fish|Bootstrap-Fish]].
 [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] guarantees the Ruby itself
-but installs none of the project's gems — and `wile install` can't fill
-the gap later, because it installs with `gem install --local`, which
-fetches nothing. This phase is the one that downloads.
+but installs only `help_parser` and `colorize` (what the bootstrap
+scripts themselves need), not the rest of the project's gems — and
+`wile install` can't fill the gap later, because it installs with
+`gem install --local`, which fetches nothing. This phase is the one
+that downloads.
 
 ## Gates (up front, in this order)
 
-1. **Project root.** `.version`, `.ruby-version`, and `Gemfile` must
-   all exist, else it exits **66** (`EX_NOINPUT`)
-   with "run this from a Wile project's root directory." (HelpParser
-   runs at load, *before* this gate, so `--help` outside a project
+1. **Arguments.** `-h`/`--help` prints usage, `-v`/`--version` prints
+   `Wile::VERSION`; anything else unknown exits **64**. A recognized
+   flag anywhere wins first, so `--help --bogus` exits 0. (HelpParser
+   runs at load, *before* the root gate, so `--help` outside a project
    root exits 0 — unlike the rbenv script, whose root gate runs
    first and makes `--help` outside a project root exit 66 by
    design.)
-2. **Arguments.** `-h`/`--help` prints usage, `-v`/`--version` prints
-   `.version`; anything else unknown exits **64**. A recognized flag
-   anywhere wins first, so `--help --bogus` exits 0.
+2. **Project root.** `.version`, `.ruby-version`, and `Gemfile` must
+   all exist, else it exits **66** (`EX_NOINPUT`)
+   with "run this from a Wile project's root directory."
 3. **`verify_rbenv!`.** `~/.rbenv/bin/rbenv` must be executable *and*
    `rbenv` must resolve in `PATH`; otherwise it exits **69**
    (`EX_UNAVAILABLE`) with run-`./bin/bootstrap_ruby_rbenv`-first and
@@ -37,8 +39,7 @@ fetches nothing. This phase is the one that downloads.
    the same version fails this probe, as it should: gems are cached
    per rbenv version, `~/.rbenv/versions/<ver>/…`, and a run under the
    wrong Ruby builds a cache nothing will ever use). A mismatch exits
-   **78** (`EX_CONFIG`), naming expected vs. found, in the
-   established shape.
+   **78** (`EX_CONFIG`), naming expected vs. found.
 
 No Linux gate — deliberately. This script never leaves Ruby-land:
 `gem` and `bundle` behave the same on any OS with an rbenv Ruby.
