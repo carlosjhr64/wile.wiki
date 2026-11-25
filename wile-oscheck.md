@@ -55,9 +55,10 @@ for the audit. See also the `OSCHECK` section of the man page.
 The list mixes three things: commands Wile itself invokes,
 commands invoked only by the test files Wile generates into new
 projects, and commands that are just part of the workstation
-inventory (checked, but no Wile code ever runs them). The lists below say which is which, so you know what a
-missing `-` really costs you. The full probe list is the TSV;
-these lists cover only the rows the install story cares about.
+inventory (checked, but no Wile code ever runs them). The lists
+below say which is which, so you know what a missing `-` really
+costs you. The full probe list is the TSV; these lists cover only
+the rows the install story cares about.
 
 ### Invoked by Wile
 
