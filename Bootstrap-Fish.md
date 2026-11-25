@@ -8,7 +8,8 @@ Steps that change the system ask first. See [[Install]] for the sequence.
 It is *not* a `wile` task. It is written in Ruby, which is why it runs
 third: [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] guarantees the Ruby,
 and [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] guarantees the gems —
-this script loads `help_parser` through `lib/wile.rb`'s autoload, so it cannot even start until both earlier phases have run.
+this script loads `help_parser` through `lib/wile.rb`'s autoload, so
+it cannot even start until both earlier phases have run.
 
 ## Gates (up front, in this order)
 
