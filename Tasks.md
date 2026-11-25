@@ -54,8 +54,8 @@ in [[Custom Tasks|Custom-Tasks]].
 | [[wile content|wile-content]] | Show a file's methods and names. |
 | [[wile cp|wile-cp]] | Copy template files into the project. |
 | [[wile dependencies|wile-dependencies]] | List Ruby and system dependencies. |
-| [[wile dictionary|wile-dictionary]] | Check and update the spelling dictionary. |
-| [[wile gemcheck|wile-gemcheck]] | Find gems missing under the current rbenv Ruby. |
+| [[wile dictionary|wile-dictionary]] | Check and update the dictionary. |
+| [[wile gemcheck|wile-gemcheck]] | Find gems missing under the rbenv Ruby. |
 | [[wile gemfile|wile-gemfile]] | Print a Gemfile from scraped dependencies. |
 | [[wile help|wile-help]] | Show a task's help. |
 | [[wile info|wile-info]] | Show project info. |
