@@ -1,8 +1,8 @@
 # goto
 
 Directory jumping, with the project's environment applied on
-arrival. `goto` is not one program but a pair of Carlos's Fisher
-plugins, designed to work together:
+arrival. `goto` is not one program but a pair of Fisher plugins,
+designed to work together:
 
 - **`carlosjhr64/pkg-goto`** provides the `goto` command — a fuzzy
   directory finder and `cd`.
@@ -84,9 +84,9 @@ Fish's greeting fires at shell startup, not on directory change,
 and nothing hooks plain `cd`. Moving with `cd` lands you in the
 directory *without* its environment; moving with `goto` lands you
 with it. The workflow therefore treats `goto` — not `cd` — as the
-way into a project (the README's install flow reads `cd wile` for
-everyone else; in Carlos's environment that step is a `goto wile`,
-see [[Tasks]]).
+way into a project. The README's bootstrap sequence still reads
+`cd wile`, because fish isn't installed yet at that point — `goto`
+doesn't exist — and switches to `goto wile` once it is.
 
 ## Install and requirements
 
@@ -100,9 +100,8 @@ $ fisher install carlosjhr64/theme-local
 
 Mind the names: the repo is **pkg-goto** (`carlosjhr64/goto`
 404s). `wile oscheck` probes them as `carlosjhr64/pkg-goto`
-(`fish -c 'goto --version'`, `data/command_version.tsv:25`) and
-`carlosjhr64/theme-local` (a `:fish_plugin` presence probe,
-`data/command_version.tsv:26` — theme-local reports no version
+(`fish -c 'goto --version'`) and `carlosjhr64/theme-local` (a
+`:fish_plugin` presence probe — theme-local reports no version
 anywhere, so the probe returns `0` when the plugin is listed).
-There are no version floors any more — `oscheck` reports the
-installed version only. See [[wile oscheck|wile-oscheck]].
+There are no version floors; `oscheck` reports the installed
+version only. See [[wile oscheck|wile-oscheck]].
