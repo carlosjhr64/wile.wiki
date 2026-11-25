@@ -13,6 +13,11 @@ it cannot even start until both earlier phases have run.
 
 ## Gates (up front, in this order)
 
+- **Flags only.** `-h`/`--help` and `-v`/`--version` (provided by
+  `help_parser`, as in the other Ruby tooling); anything else exits
+  64. A recognized flag anywhere wins, so `--help --bogus` exits 0.
+  HelpParser runs at load, before the gates below, and with no
+  project-root gate, `--help` works from anywhere.
 - **Linux-only.** `verify_linux!`: `uname -s != Linux` exits 69
   (`EX_UNAVAILABLE`), naming the detected OS.
 - **rbenv present.** `verify_rbenv!`: `~/.rbenv/bin/rbenv` must be
@@ -23,10 +28,6 @@ it cannot even start until both earlier phases have run.
   Without it, the script would write an rbenv init line into fish's
   config for an rbenv that isn't there, and every interactive fish
   startup would error.
-- **Flags only.** `-h`/`--help` and `-v`/`--version` (provided by
-  `help_parser`, as in the other Ruby tooling); anything else exits
-  64. A recognized flag anywhere wins, so `--help --bogus` exits 0;
-  with no project-root gate, `--help` works from anywhere.
 
 ## Exit codes
 
@@ -34,9 +35,10 @@ Exit codes are classified by cause: 64 usage, 69 unavailable
 prerequisite (not Linux, rbenv missing, fish still missing or too
 old after the apt attempt), 71 a command failed (`apt-get update`
 or `install`, `chsh`). Declining the rbenv-config prompt exits 2
-(`EX_NO`). The other two prompts only skip on a decline — the apt
-install attempt, and making fish the default shell — and the script
-carries on. See [[Exit Codes|Exit-Codes]] and
+(`EX_NO`). The other two prompts only skip on a decline: declining
+the apt install attempt falls through to the manual-instructions
+exit (69), while declining to make fish the default shell lets the
+script finish (0). See [[Exit Codes|Exit-Codes]] and
 [[Wile Sysexits|Wile-Sysexits]].
 
 ## What it does
