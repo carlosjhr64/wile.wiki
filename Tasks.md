@@ -29,13 +29,13 @@ User-defined tasks are documented in [[Custom Tasks|Custom-Tasks]].
   lexicon).
 - **Unambiguous substring matching** (`lib/wile/tasks.rb`): a task name
   matches by prefix, then suffix, then substring. Minimum 2 characters.
-  Only a *unique* match counts: `wile upd` → `update`, but `wile c` matches nothing
-  and raises `UsageError` (exit `64`, with a list-help fragment in
-  the message). Bare `wile` with no options shows the man page
-  (`man/wile.1` via `man -l` on a tty, else the `man/wile.md` text);
-  bare `wile` with options shows the Options Dictionary instead.
-  `wile <task> --help` shows the global help; task
-  help comes from `wile help <task>`.
+  Only a *unique* match counts: `wile upd` → `update`, but `wile c`
+  matches nothing and raises `UsageError` (exit `64`, with a
+  list-help fragment in the message). Bare `wile` with no options
+  shows the man page (`man/wile.1` via `man -l` on a tty, else the
+  `man/wile.md` text); bare `wile` with options shows the Options
+  Dictionary instead. `wile <task> --help` shows the global help;
+  task help comes from `wile help <task>`.
 - **Argument validation**: each task declares a `Usage` contract
   (`lib/wile/usage.rb`). Bad args raise `UsageError`.
 - **Exit codes** (`lib/wile/run.rb`, `handle_error`): `64` bad usage,
