@@ -119,7 +119,7 @@ subdirectory a custom task is not found at all: `wile example` from
 behaviour, not a failure to locate the project root — outside its
 context, the `example` task does not exist. Note the asymmetry with
 built-ins: built-in project tasks are found anywhere but carry the
-`Utilities.verify_project_root!` guard, so from a subdirectory they
+`Utilities.project_root?` guard, so from a subdirectory they
 fail clearly (exit `66`, naming the missing root files), while a
 custom task simply is not there. Global tasks (`help`, `list`,
 `mkdir`, `oscheck`, `gemcheck`, `content`, `order`) are unguarded
