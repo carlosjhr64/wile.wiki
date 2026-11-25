@@ -18,10 +18,9 @@ With a number, that pane. Without one, it asks tmux which
 pane it is running in (`tmux display-message -p '#P'`). A command
 argument runs that command under a blue `# <cmd>:` header instead
 of the preset, and any flag prints HELP — exiting 0 only for
-`-h` or `--help` alone, and 64 for any other flag (wile
-`e5d8fb9`). A flag prints HELP and exits before anything is
-cleared; otherwise it clears the screen first, then fills the
-pane:
+`-h` or `--help` alone, and 64 for any other flag. A flag prints HELP
+and exits before anything is cleared; otherwise it clears the screen
+first, then fills the pane:
 
 | Pane | Display |
 |---|---|
@@ -52,16 +51,14 @@ hand.
 ## Dependencies
 
 `pane` requires the `colorize` gem, and its `# wile: require`
-lines (`cache/.bin/pane:42-43`) register `colora` and `rubocop`
-as dependencies — the "magic comments" the Gemfile/gemspec
-generators scrape, since the script shells out to those commands
-without requiring their libraries (see
+lines register `colora` and `rubocop` as dependencies — the "magic
+comments" the Gemfile/gemspec generators scrape, since the script
+shells out to those commands without requiring their libraries (see
 [[wile gemfile|wile-gemfile]]). Everything else it runs is the
 project's own tooling: `git`, `wile`, `ncal`, and `agy`, plus
 `clear` (every run) and `tmux` (to learn its own pane number
 when no argument is given). The gemspec carries the scraped
-`agy: 1.5` requirement, and `wile oscheck` probes it from
-`data/command_version.tsv:5` — see
+`agy: 1.5` requirement, and `wile oscheck` probes it — see
 [[Technical Debt|Technical-Debt]].
 
 ## The session it presumes
@@ -72,7 +69,5 @@ around (see [[Home]]: "The environment is part of the project").
 Nothing in the repo or the template *creates* that session: no
 tmuxinator configuration ships in the template. The session is
 defined by the user's own tmuxinator project — see [[Workstation]]
-for Carlos's reference project — and `pane`/`panes` are the consumer
-side that ships. The tmuxinator gem itself now arrives as a
-runtime dependency of wile; the missing-configuration question
-is still open in [[Technical Debt|Technical-Debt]].
+for the reference project — and `pane`/`panes` are the consumer
+side that ships. The tmuxinator gem is a runtime dependency of wile.
