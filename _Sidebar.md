@@ -65,6 +65,7 @@
     - [[Exit Codes|Exit-Codes]]
     - [[GitHub Releases|GitHub-Releases]]
     - [[Markdown (GitHub)|Markdown-GitHub]]
+    - [[Options in Other Tools|Options-in-Other-Tools]]
     - [[Ruby Gem Architecture|Ruby-Gem-Architecture]]
     - [[Semantic Versions|Semantic-Versions]]
 - Maintenance
