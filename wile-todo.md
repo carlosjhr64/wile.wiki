@@ -17,17 +17,16 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/todo.rb:17-24`. With no arguments and a `TODO.md`
-present, it runs `colora --on='^#\sTODO' --off='^#' TODO.md` — the
-`--on`/`--off` highlighting is colora's doing, not wile's; wile just
-shells out to it (`do_todo`, `todo.rb:29-31`). Otherwise — no
-`TODO.md`, or matchers given — it walks `Project.rbfiles` (git-tracked
-files, filtered to `.rb` files or executable files with a Ruby
-shebang — including `cache/` template and `test/` files, excluding
-non-executable shebang-less scripts), reads each matching file in Ruby
-and greps the lines for `/#\s*TODO/` (`do_todo_files`,
-`todo.rb:34-44`), and prints the filename in blue with its TODO lines.
-`features/fixtures/` is skipped unless a matcher is given.
+With no arguments and a `TODO.md` present, it runs
+`colora --on='^#\sTODO' --off='^#' TODO.md` — the `--on`/`--off`
+highlighting is colora's doing, not wile's; wile just shells out
+to it. Otherwise — no `TODO.md`, or matchers given — it walks
+`Project.rbfiles` (git-tracked files, filtered to `.rb` files or
+executable files with a Ruby shebang — including `cache/` template
+and `test/` files, excluding non-executable shebang-less scripts),
+reads each file and greps its lines for `/#\s*TODO/`, and prints
+the filename in blue with its TODO lines. `features/fixtures/` is
+skipped unless a matcher is given.
 
 ## Examples
 
