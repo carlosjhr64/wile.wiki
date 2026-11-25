@@ -34,27 +34,32 @@ with `compare`/`cp`.
 
 Version strings agree across `.version`, `lib/`, `README`, and the gemspec —
 because `bump` writes them all and `tc_version` checks them all. Rubocop is
-clean because `tc_rubocop` fails otherwise. The dictionary and lexicon are
+clean because `tc_rubocop` fails otherwise. The project's spell-check
+dictionary (`.dictionary`) and code-identifier lexicon (`.lexicon`) are
 current because their tests fail otherwise. The README's HELP section matches
 `--help` output because `update` regenerates it. Nothing here relies on
 remembering; the test suite is mostly the project checking itself.
 
 ### Releases are a ritual, not a decision
 
-Versions are dates: `0.MINOR.YYMMDD` (currently `0.7.261121`).
-`bump` stamps a new one (major/minor only when you mean it), `test`
-proves the tree, `build` packages it, `publish` pushes the gem, tags,
-and pushes git. No agonizing over what "deserves" a minor bump — the
+Versions are dates: `0.MINOR.YYMMDD` (e.g. `0.8.261124`).
+`bump` stamps a new one — a date-stamped build by default, a new
+minor or major only when you mean it — and `publish` proves the
+tree, packages the gem, pushes it, tags, and pushes git. Daily
+build bumps are working-tree stamps, not releases; not every bump
+is published. No agonizing over what "deserves" a minor bump — the
 date is the version, and the ritual is the same every time.
 
 ### The environment is part of the project
 
-`wile oscheck` reports the installed version of every command the
-workflow needs — it probes only, never judging against a floor. The
-gemspec's 18 `s.requirements` rows (`ncal: 2019` among them) are
-versions as tested, not floors; the enforced floors live in the
-bootstrap scripts (fish `>= 4.0`, ruby `>= 4.0`, fisher `>= 4.4`). Dotfiles ship
-in the template. A project isn't just code; it's the
+`wile oscheck` reports the installed version of each command in the
+catalog (`data/command_version.tsv`) — it probes only, never judging
+against a floor. The catalog covers the workflow and workstation
+tools alike (`ncal` and `agy` among them). The gemspec's
+`s.requirements` rows (`ncal: 2019` among them) are an informational
+snapshot of versions as tested, not floors; the enforced floors live
+in the bootstrap scripts (fish `>= 4.0`, ruby `>= 4.0`, fisher `>= 4.4`).
+Dotfiles ship in the template. A project isn't just code; it's the
 machine the code expects — and the project provisions that machine: a
 chain of bootstrap scripts, one gated script per layer
 ([[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] for the Ruby,
@@ -63,14 +68,18 @@ chain of bootstrap scripts, one gated script per layer
 [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]] for the plugins,
 [[bootstrap_system_commands|Bootstrap-System-Commands]] for the system tools,
 [[bootstrap_install_neovim|Bootstrap-Install-Neovim]] for the editor),
-so a fresh machine is built the same way the template builds a fresh project. (A `bin/maint_*` script, `maint_generate_cons`, is a maintainer tool for Wile itself, not an install phase — see its page.) *(This is the most personal opinion here — the shape of it is
-universal, the contents are mine.)*
+so a fresh machine is built the same way the template builds a fresh
+project. (A `bin/maint_*` script,
+[[maint_generate_cons|Maint-Generate-Cons]], is a maintainer tool for
+Wile itself, not an install phase — see its page.) *(This is the most
+personal opinion here — the shape of it is universal, the contents
+are Carlos's.)*
 
 Each script gates only on what it actually needs. The rbenv script
 assumes a sensible Linux because without one it cannot do its job at
 all — apt, dpkg, compiling Ruby. The gem and plugin scripts gate on
 nothing but the tools they run, because that is all they depend on.
-Wile as shipped runs only on Linux, but that should
+The Debian/Ubuntu bootstrap scripts assume Linux, but that should
 not forbid using a script "off label" where it happens to be useful —
 and someone who takes the time to change Wile should not have to
 fight checks that were never load-bearing.
@@ -100,7 +109,8 @@ or edit and install locally.
 
 ### Unix citizenship
 
-Small tasks, composable with pipes. Fuzzy task matching (`wile upd` finds
-`update`) because humans mistype. Exit codes from `sysexits(3)`: 64 for
+Small tasks, composable with pipes. Task names match by unambiguous
+substring (`wile upd` finds `update`, `wile lex` finds `lexicon`),
+so short abbreviations work. Exit codes from `sysexits(3)`: 64 for
 "you used me wrong," 70 for "I broke." Color when there's a TTY. It should
 feel like it belongs next to `git` and `grep`, not like an app.
