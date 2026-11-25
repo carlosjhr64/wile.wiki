@@ -18,16 +18,14 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/install.rb:16-24`. Same guards (`verify_install`,
-`install.rb:28-32`) as [[wile build|wile-build]] —
-clean git tree, no leftover `.gem`, and a fresh gemspec
-(`GemUtils#ready!`) — all three run only without `--force`: with
-`--force` the whole verify chain is skipped, including `ready!`.
-Then it builds the gem, runs
+Same guards (`verify`) as [[wile build|wile-build]] — clean git tree, no
+leftover `.gem`, and a fresh gemspec (`GemUtils#ready!`) — all three run
+only without `--force`: with `--force` the whole verify chain is skipped,
+including `ready!`. Then it builds the gem, runs
 `gem uninstall <project> --version <version> --executables` if that exact
-version is installed (`GemUtils#installed?`, `lib/wile/autoloads/gem_utils.rb:72-74`),
-installs the freshly built gem with `gem install --no-document --local`,
-and deletes the `.gem` package (`rm_pkg`).
+version is installed (`GemUtils#installed?`), installs the freshly built
+gem with `gem install --no-document --local`, and deletes the `.gem`
+package (`rm_pkg`).
 
 ## Examples
 
