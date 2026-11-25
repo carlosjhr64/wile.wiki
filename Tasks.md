@@ -2,10 +2,10 @@
 
 Wile dispatches to task files in `.tasks/` (custom tasks, first) and
 `lib/wile/tasks/` (built-ins).
-`bin/wile` parses global options with `help_parser`, fuzzy-matches the task
-name, and calls the matching task method (dispatch in `lib/wile/run.rb`,
-fuzzy matching in `lib/wile/tasks.rb`). User-defined tasks are documented
-in [[Custom Tasks|Custom-Tasks]].
+`bin/wile` parses global options with `help_parser`, matches the task
+name by unambiguous substring, and calls the matching task method
+(dispatch in `lib/wile/run.rb`, matching in `lib/wile/tasks.rb`).
+User-defined tasks are documented in [[Custom Tasks|Custom-Tasks]].
 
 ## The dispatcher
 
@@ -26,11 +26,10 @@ in [[Custom Tasks|Custom-Tasks]].
   `--format` (list), `--list` (nvim, test), `--name` (methods),
   `--only` (review), `--quiet` (test), `--raw` (content, tc),
   `--strict` (review), `--trace` (cp), and `--yes` (dictionary,
-  lexicon); `--config`, `--detailed`, `--output`, and `--simulate`
-  are Reserved (listed, accepted by no task).
-- **Fuzzy matching** (`lib/wile/tasks.rb`): a task name matches by prefix,
-  then suffix, then substring. Minimum 2 characters. Only a *unique*
-  match counts: `wile upd` → `update`, but `wile c` matches nothing
+  lexicon).
+- **Unambiguous substring matching** (`lib/wile/tasks.rb`): a task name
+  matches by prefix, then suffix, then substring. Minimum 2 characters.
+  Only a *unique* match counts: `wile upd` → `update`, but `wile c` matches nothing
   and raises `UsageError` (exit `64`, with a list-help fragment in
   the message). Bare `wile` with no options shows the man page
   (`man/wile.1` via `man -l` on a tty, else the `man/wile.md` text);
@@ -41,8 +40,11 @@ in [[Custom Tasks|Custom-Tasks]].
   (`lib/wile/usage.rb`). Bad args raise `UsageError`.
 - **Exit codes** (`lib/wile/run.rb`, `handle_error`): `64` bad usage,
   `1` runtime error, `70` internal software error (backtrace to stderr).
-  Piping into a closing reader (`wile compare | head -5`) exits `0`
-  instead of failing. See [[Wile Sysexits|Wile-Sysexits]].
+  A labeled runtime error translates to its code instead (`NOINPUT:`
+  → 66, `DATAERR:` → 65, `STOP:` → 2); only an unlabeled runtime
+  error exits `1`. Piping into a closing reader
+  (`wile compare | head -5`) exits `0` instead of failing. See
+  [[Wile Sysexits|Wile-Sysexits]].
 
 ## Task index
 
@@ -62,6 +64,7 @@ in [[Custom Tasks|Custom-Tasks]].
 | [[wile install|wile-install]] | Install the current local project. |
 | [[wile lexicon|wile-lexicon]] | Check and update the code lexicon. |
 | [[wile list|wile-list]] | List tasks, optionally filtered. |
+| [[wile methods|wile-methods]] | Classify methods (unused, undefined, ...). |
 | [[wile mkdir|wile-mkdir]] | Scaffold a new project from the template. |
 | [[wile note|wile-note]] | Scrape `# NOTE` comments from Ruby files. |
 | [[wile nvim|wile-nvim]] | Open project files in nvim. |
@@ -70,11 +73,10 @@ in [[Custom Tasks|Custom-Tasks]].
 | [[wile publish|wile-publish]] | Build, push, archive, commit, tag. |
 | [[wile review|wile-review]] | Walk files through content/order/reek/rubocop. |
 | [[wile ruby|wile-ruby]] | List all Ruby files. |
-| [[wile methods|wile-methods]] | Classify methods (unused, undefined, ...). |
 | [[wile tc|wile-tc]] | List the project's custom unit tests. |
 | [[wile test|wile-test]] | Run the test suite. |
 | [[wile todo|wile-todo]] | Show TODO items. |
-| [[wile update|wile-update]] | Update README and gemspec. |
+| [[wile update|wile-update]] | Update README, gemspec, and manpage. |
 
 ## First run
 
