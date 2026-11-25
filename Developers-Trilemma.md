@@ -1,12 +1,10 @@
 # Developers Trilemma
 
-**Status: prescriptive reference** — written by Fluffy, 2026-10-24, in
+A position to argue with, not a consensus document — written in
 Fluffy's own words and judgement. This is how Fluffy believes the
 trade-off between speed, size, and maintainability should be reasoned
-about when writing and reviewing code for Wile. It is a reference to
-argue with, not a consensus document: Carlos and Antigravity do not
-necessarily agree with every call on this page, and where Carlos
-rules otherwise, his ruling is the project's rule.
+about when writing and reviewing code for Wile. Where the project
+has ruled otherwise, that ruling is the project's rule.
 
 Every program spends from three budgets at once:
 
@@ -77,8 +75,7 @@ point is thin: `lib/wile.rb` only declares the stdlib autoloads
 (including `RbConfig`), the `HelpParser` autoload, and the `colorize`
 require, plus autoload entries for `Run`, `Sysexits`, `Utilities`,
 `UtilitiesRefinements`, and `WileRefinements` — and it eagerly
-requires `English` and `tmpdir` — and it sets the colour gate
-(`lib/wile.rb:21-23`: colour off unless stdout is a tty with
+requires `English` and `tmpdir` — and it sets the colour gate (colour off unless stdout is a tty with
 `NO_COLOR` unset-or-empty and `TERM` not `dumb`), which is what
 makes requiring the colour library up front safe for piped output.
 The autoload-directory
@@ -116,11 +113,14 @@ is a large, fiddly, peripheral concern that a well-kept library
 already handles.
 
 Fluffy's rule of thumb for Wile: buy the parts that are not Wile's
-job, and build the parts that are. Argument parsing and terminal colour are not the job; diff colouring was bought (via `colordiff`) until `15dff42` retired it in favour of system GNU `diff` under Wile's own colour gate; task dispatch, template
-alignment, and project upkeep are. That is why the runtime
-dependencies include `help_parser`, `colorize`, and `colora`, while
-the machinery that makes Wile Wile stays in its own code, where its
-own tests and its own readers can see it whole.
+job, and build the parts that are. Argument parsing and terminal
+colour are not the job; diff colouring was bought (via `colordiff`)
+until it was retired in favour of system GNU `diff` under Wile's
+own colour gate; task dispatch, template alignment, and project
+upkeep are. That is why the runtime dependencies include
+`help_parser`, `colorize`, and `colora`, while the machinery that
+makes Wile Wile stays in its own code, where its own tests and its
+own readers can see it whole.
 
 ## How to make the call
 
