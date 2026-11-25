@@ -9,7 +9,7 @@ plugins Wile's workflow runs on. See [[Install]] for the sequence.
 needs the plugin layer on top of it: `carlosjhr64/pkg-goto` provides
 `goto` (the directory jumper that triggers `fish_greeting`), and
 `carlosjhr64/theme-local` provides that greeting — the hook that
-sources each project's `.config/fish` on arrival. Fisher is the
+sources each project's `.config.fish` on arrival. Fisher is the
 plugin manager both are installed with.
 
 ## Gates (up front, in this order)
@@ -37,9 +37,10 @@ No Linux gate — deliberately. Everything this script runs is
 fish-level work that behaves the same anywhere fish runs, so there
 is no `verify_linux!` — gates mirror a script's actual
 dependencies, not family uniformity. (The scripts that *do* gate
-on Linux are the ones doing apt/dpkg/chsh work:
-[[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] and
-[[bootstrap_fish|Bootstrap-Fish]].)
+on Linux are [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]],
+[[bootstrap_fish|Bootstrap-Fish]],
+[[bootstrap_system_commands|Bootstrap-System-Commands]], and
+[[bootstrap_install_neovim|Bootstrap-Install-Neovim]].)
 
 No project-root guard either. The script operates on `$HOME`'s fish
 configuration, not the project tree, so it works from anywhere.
@@ -68,6 +69,8 @@ failed (a `fish -c` command). Declining a confirm prompt exits 2
 
    After installing, it re-verifies Fisher's version — a Fisher
    still below 4.4 exits 69 with the manual-installation pointer.
+   The `curl | source && …` chain keeps a failed download from
+   masquerading as a successful install.
 2. **Installs the plugins**, one `fisher install` each, in this order,
    after one confirm:
 
@@ -79,9 +82,7 @@ failed (a `fish -c` command). Declining a confirm prompt exits 2
    Unconditionally — installing an already-installed plugin *is*
    Fisher's update path (see below), so re-running the script brings
    both plugins to latest. Any command failing aborts with the step
-   named — no success line after a failure. The `curl | source && …`
-   chain keeps a failed download from masquerading as a successful
-   install.
+   named — no success line after a failure.
 3. On success it prints `Fisher plugins setup complete.`
 
 Every `fish -c` call runs with stdin from `/dev/null`: `fisher
