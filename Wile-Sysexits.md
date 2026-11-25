@@ -22,7 +22,7 @@ Tests fail, a check is red, a `gem push` fails, a gemspec is invalid
 (`gem build failed!`).
 
 **2 — stopped.** The run did not proceed. The user declined
-(`EX_NO`: a bootstrap confirm prompt, a `gemcheck` prompt), or the
+(`EX_NO`: a bootstrap confirm prompt), or the
 run was blocked (`EX_STOP`: `wile content` with unresolved calls,
 which names them on stderr). Like `reek`, which exits 2 when it finds
 smells: a stop, not a failure of something that ran. A calling script
@@ -57,7 +57,7 @@ must not proceed as if the step had completed.
 | ---: | :--- | :--- | :--- |
 | 0 | `EX_OK` | Success. | Every task completing; `--help` / `--version` delivered; quitting an interactive task; `compare` finding drift, by design; a closed output pipe. |
 | 1 | `EX_FAIL` | The task ran and failed, or an error was raised. | Tests fail (`wile test`); `dictionary` / `lexicon` checks fail; `oscheck --all` with a command missing; `gem push` fails — the gem CLI's own error is already on the terminal; an invalid gemspec (`gem build failed!`); any unclassified raised error. |
-| 2 | `EX_NO`, `EX_STOP` | The run did not proceed: the user declined (`EX_NO`), or the run was blocked (`EX_STOP`). | `EX_NO`: the user declines a bootstrap confirm prompt or a `gemcheck` prompt. `EX_STOP`: `wile content` with unresolved calls, named on stderr. |
+| 2 | `EX_NO`, `EX_STOP` | The run did not proceed: the user declined (`EX_NO`), or the run was blocked (`EX_STOP`). | `EX_NO`: the user declines a bootstrap confirm prompt. `EX_STOP`: `wile content` with unresolved calls, named on stderr. A `gemcheck` decline still exits 1: it raises plain `'Aborted.'` with no prefix. |
 | 64 | `EX_USAGE` | The command was used incorrectly: wrong arguments, bad flag, bad syntax. The caller should fix the invocation, not the project. | Unknown task name; any `Usage` validator failure; unknown arguments to a bootstrap script; `publish` given a malformed version string. |
 | 65 | `EX_DATAERR` | User-authored data exists but its contents are wrong. Fix the data. | A `qc` failure; an invalid `.ruby-version-floor`; a neovim checksum mismatch. An invalid gemspec is *not* 65 — it exits 1 (see 1). |
 | 66 | `EX_NOINPUT` | A required input file does not exist or is not readable. Supply the file, or run from the right place. | A guarded task run outside a project root (`NOINPUT: Missing root files: ...`); a bootstrap run outside a project root; `content` / `order` / `cp` naming a file that doesn't exist; a `compare` / `cp` match that finds no files. A missing gemspec is *not* 66: `GemUtils#ready!` raises `'missing gemspec!'` with no prefix, so it exits 1. |
