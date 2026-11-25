@@ -4,8 +4,7 @@ The optional multi-pane tmux setup the template is built around.
 tmux is optional — Wile is perfectly usable without it. This page
 is the setup guide for the workstation, not a requirement.
 
-Current as of wile `05aa1c8` (2026-11-21). Companion pages:
-[[pane]], [[panes]].
+Companion pages: [[pane]], [[panes]].
 
 ## The pieces
 
@@ -15,19 +14,17 @@ Current as of wile `05aa1c8` (2026-11-21). Companion pages:
   it is not installed by the gem.
 - **tmuxinator** — builds the session from a project file.
   Declared as a runtime gem dependency (3.4.2), so it arrives with
-  the gem; its `tmuxinator start <project>` command creates the session. It shells out to
-  tmux — it does not install tmux. Carlos's ruling, 2026-11-02:
-  this does not break the install — tmuxinator is always
-  available in RubyGems, and arriving with the gem makes it a
-  nice-to-have ready for whenever the user decides to use tmux,
-  rather than a dependency only tmux users should pay for.
+  the gem; its `tmuxinator start <project>` command creates the
+  session. It shells out to tmux — it does not install tmux.
+  Arriving with the gem makes it a nice-to-have ready for whenever
+  the user decides to use tmux, rather than a dependency only
+  tmux users should pay for.
 - **`.bin/panes` and `.bin/pane`** — the consumer side, shipped in
   the template (`.bin/`, root and `cache/` copies identical), on
   PATH in a project via the per-project fish config. `panes`
   broadcasts; `pane` fills one pane.
 - **Nothing in the repo or the template creates the session.** The
-  reference project below is Carlos's personal config, not a
-  shipped file.
+  reference project below is a sample, not a shipped file.
 
 ## Starting it
 
@@ -42,9 +39,9 @@ Focus lands on pane 5 (`startup_pane: 5`), the work pane.
 
 ## The reference layout
 
-Carlos's large-display arrangement: 479×124 cells overall. The
-yml's pane names (`zero`..`ten`) are positional — index 0..10 in
-order. Their roles come from [[pane]]'s presets:
+The reference arrangement is large-display: 479×124 cells
+overall. The yml's pane names (`zero`..`ten`) are positional —
+index 0..10 in order. Their roles come from [[pane]]'s presets:
 
 - 0 Git diff (colora), 1 Git status, 2 Lexicon check,
   3 Dictionary check, 4 RuboCop, 5 work (blank by design),
@@ -101,7 +98,7 @@ nothing: it is left empty because that is where you work.
 ## Broadcasting
 
 `panes [<cmd>] [<pane>+]`; any flag shows HELP, exiting 0 only
-for `-h`/`--help` alone and 64 otherwise (wile `e5d8fb9`). No arguments:
+for `-h`/`--help` alone and 64 otherwise. No arguments:
 every idle pane in the current window. Numeric-only arguments:
 refresh those panes' dashboards (`pane <idx>`). With a command:
 `panes <cmd> <pane>+` runs `pane <idx> <cmd>` in each target — a
@@ -112,14 +109,11 @@ running an editor, a test suite, or `panes` itself is skipped
 silently — so the pane you broadcast from never broadcasts to
 itself. Panes are addressed in the current window only.
 
-Quoting, fixed in wile `1e6734d`: quoted multi-word arguments
-used to lose their quotes in a broadcast — fish stripped them
-before `pane` re-joined the arguments, so `panes "grep 'foo bar'
-file" 1` ran `grep foo bar file`. `panes` now
-`Shellwords.escape`s the command when it builds the action, so
-`pane` receives it as a single argument and the inner quotes
-survive to the shell that runs it (verified live in a detached
-session on this VM).
+Multi-word commands are `Shellwords.escape`d when the action is
+built, so `pane` receives the command as a single argument and
+the inner quotes survive to the shell that runs it: `panes
+"grep 'foo bar' file" 1` runs `grep` with pattern `foo bar` on
+`file`.
 
 ## Adapting to smaller displays
 
