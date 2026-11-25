@@ -1,11 +1,10 @@
 # DRY and SRP
 
-**Status: prescriptive reference** — written by Fluffy, 2026-10-23, in
-Fluffy's own words and judgement. This is how Fluffy believes these two
-principles should be applied when writing and reviewing code for Wile.
-It is a reference to argue with, not a consensus document: Carlos and
-Antigravity do not necessarily agree with every call on this page, and
-where Carlos rules otherwise, his ruling is the project's rule.
+A position to argue with, not a consensus document — written in
+Fluffy's own words and judgement. This is how Fluffy believes these
+two principles should be applied when writing and reviewing code for
+Wile. Where the project has ruled otherwise, that ruling is the
+project's rule.
 
 Two principles govern most arguments about where code should live:
 
@@ -73,9 +72,12 @@ The test, again, is a change:
 
 Wile's bootstrap scripts are SRP at the scale of whole programs: one
 script per layer of the environment — Ruby, gems, shell, plugins,
-system commands, neovim (see [[Tasks]]) (A `bin/maint_*` file, `maint_generate_cons`, is a maintainer script that generates trigram data, not an environment layer, so it is not a seventh layer here.) — each gating only on what its own
-layer needs, each changing only when that layer changes. Nothing else
-in the script's layer is its business, and no other layer is either.
+system commands, neovim (see [[Install]]) — each gating only on what
+its own layer needs, each changing only when that layer changes.
+Nothing else in the script's layer is its business, and no other
+layer is either. (A `bin/maint_*` file, `maint_generate_cons`, is a
+maintainer script that generates trigram data, not an environment
+layer, so it is not a seventh layer here.)
 
 Prescriptions:
 
@@ -146,14 +148,14 @@ time was to *leave it*:
   policy has changed zero times, and if it ever did, three identical,
   easily found copies is a cheap fix.
 
-That call did not stand: the helpers extraction (`fb6134d`) did
-extract it, and today there is a single definition —
-`Wile::Utilities#verify_linux!` (`lib/wile/utilities.rb:103`),
-called from fish, neovim, and system-commands — and no bash
-bootstrap script remains. The example is kept here as the judgement
-call it was, not as the current shape of the code: the extraction
-that this section argued against is exactly what happened, once the
-shared module existed for other reasons too.
+That call did not stand: the helpers extraction did extract it, and
+today there is a single definition —
+`Wile::Utilities#verify_linux!`, called from fish, neovim, and
+system-commands — and no bash bootstrap script remains. The example
+is kept here as the judgement call it was, not as the current shape
+of the code: the extraction that this section argued against is
+exactly what happened, once the shared module existed for other
+reasons too.
 
 That is the shape of most real DRY/SRP decisions: both principles
 point somewhere, the costs are concrete and small on both sides, and
