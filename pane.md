@@ -3,7 +3,7 @@
 The per-pane dashboard of the template's tmux workstation. `pane` is a
 Ruby script shipped in the template's `.bin/` (and in Wile's own
 `.bin/`; the two copies are identical), on the path in every project
-via the per-project `.config/fish` (`fish_user_paths bin .bin`). It is
+via the per-project `.config.fish` (`fish_user_paths bin .bin`). It is
 normally launched for every pane at once by [[panes]].
 
 ## Usage
@@ -58,8 +58,7 @@ shells out to those commands without requiring their libraries (see
 project's own tooling: `git`, `wile`, `ncal`, and `agy`, plus
 `clear` (every run) and `tmux` (to learn its own pane number
 when no argument is given). The gemspec carries the scraped
-`agy: 1.5` requirement, and `wile oscheck` probes it — see
-[[Technical Debt|Technical-Debt]].
+`agy: 1.5` requirement, and [[wile oscheck|wile-oscheck]] probes it.
 
 ## The session it presumes
 
