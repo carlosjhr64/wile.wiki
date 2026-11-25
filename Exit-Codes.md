@@ -1,15 +1,15 @@
 # Exit codes 0 to 255: every definition found, by source
 
-An exhaustive listing of process exit codes, compiled from the definition sets
-surveyed in the Wile exit-code review (October 2026). It began as a listing of
-BSD `sysexits.h` alone - the definitions `help_parser` uses, and that Wile keeps -
-and was expanded with the additional semantics that review turned up: the C
-library, the de facto Unix 0/1/2 convention, Bash and POSIX shell reservations,
-signal reporting, the LSB init-script and service-status codes, systemd, several
-Unix tools, and the Ruby ecosystem (Ruby itself, help_parser, Wile, Bundler, Thor,
-RuboCop, Reek, Cucumber).
+An exhaustive listing of process exit codes, from the definition sets
+Wile's exit-code survey covered: BSD `sysexits.h` alone — the
+definitions `help_parser` uses, and that Wile keeps — plus the C
+library, the de facto Unix 0/1/2 convention, Bash and POSIX shell
+reservations, signal reporting, the LSB init-script and
+service-status codes, systemd, several Unix tools, and the Ruby
+ecosystem (Ruby itself, help_parser, Wile, Bundler, Thor, RuboCop,
+Reek, Cucumber).
 
-For the proposed definitions Wile itself would adopt from this survey, see
+For the codes Wile itself uses, see
 [[Wile Sysexits|Wile-Sysexits]].
 
 How to read the table:
@@ -38,8 +38,8 @@ Patterns and ranges that are not per-code definitions:
   shell-reserved codes. Exiting with an errno is an anti-pattern.
 - Bundler's registry runs 4-43 but leaves 30 unassigned; its row is blank.
 - Reek's success and failure codes are user-configurable; the defaults are
-  shown. (Quirk found in the review: Reek 6.6.0 prints an error for a
-  nonexistent source file but exits 0.)
+  shown. (Quirk: Reek 6.6.0 prints an error for a nonexistent source
+  file but exits 0.)
 
 | Code | Name | Meaning | Source |
 | ---: | :--- | :--- | :--- |
@@ -52,6 +52,7 @@ Patterns and ranges that are not per-code definitions:
 | 0 |  | Normal termination: end of script, exit, or exit(true). | Ruby (MRI) |
 | 0 |  | --help or --version requested (HelpException / VersionException). | help_parser |
 | 0 |  | Errno::EPIPE: the output pipe was closed early (e.g. piping to head); treated as success. | Thor |
+| 0 |  | Errno::EPIPE: the output pipe was closed early (e.g. piping to head); treated as success. | Wile |
 | 0 |  | No offenses found at or above the fail level. | RuboCop |
 | 0 | DEFAULT_SUCCESS_EXIT_CODE | No smells found (default; configurable via --success-exit-code). | Reek |
 | 1 | EXIT_FAILURE | Generic failure or unspecified error. | C library (stdlib.h) |
@@ -62,7 +63,7 @@ Patterns and ranges that are not per-code definitions:
 | 1 | WARNING | The check was performed, but the service is above a warning threshold or not working properly. | Nagios plugins |
 | 1 |  | No lines were selected (no match). | GNU grep |
 | 1 |  | Differences found. | GNU diff |
-| 1 |  | Uncaught exception of any class, abort, or exit(false); also a bad ruby command-line option (all verified on Ruby 4.0.7). | Ruby (MRI) |
+| 1 |  | Uncaught exception of any class, abort, or exit(false); also a bad ruby command-line option. | Ruby (MRI) |
 | 1 |  | Generic HelpParserException. | help_parser |
 | 1 |  | RuntimeError from a task: a regular, user-facing failure. | Wile |
 | 1 |  | Fallback in Bundler::FriendlyErrors: any error that is not a BundlerError exits 1. | Bundler |
@@ -79,7 +80,8 @@ Patterns and ranges that are not per-code definitions:
 | 2 |  | Trouble (an error occurred). | GNU diff |
 | 2 |  | Abnormal termination: invalid configuration, invalid CLI options, or an internal error. | RuboCop |
 | 2 | DEFAULT_FAILURE_EXIT_CODE | Smells found (default; configurable via --failure-exit-code). | Reek |
-| 2 |  | Invalid command-line option (measured on Cucumber 11). | Cucumber |
+| 2 |  | Stopped, did not proceed: a declined prompt (`EX_NO`) or a stop requested of the caller (`EX_STOP`). | Wile |
+| 2 |  | Invalid command-line option. | Cucumber |
 | 3 |  | Unimplemented feature (e.g. reload). | LSB init scripts |
 | 3 |  | Program is not running. | LSB service status |
 | 3 | EXIT_NOTIMPLEMENTED | Unimplemented feature. | systemd (systemd.exec) |
@@ -158,18 +160,18 @@ Patterns and ranges that are not per-code definitions:
 | 64 | EX_USAGE | UsageError: the command was used incorrectly. | help_parser |
 | 64 |  | UsageError: no task matched, or the task was invoked incorrectly. | Wile |
 | 65 | EX_DATAERR | The input data was incorrect in some way; use for user data, not system files. | BSD sysexits.h |
-| 65 | EX_DATAERR | `qc` failure (`wile order`'s dependency/dependant checks) reaches 65 via a `DATAERR:`-prefixed raise (`lib/wile/autoloads/code_data_function.rb:32`), and the neovim checksum mismatch via `error!(EX_DATAERR, ...)` (`bin/bootstrap_install_neovim:134`). | Wile |
+| 65 | EX_DATAERR | A `DATAERR:`-labeled failure: `wile order qc` failing, or a neovim checksum mismatch. | Wile |
 | 66 | EX_NOINPUT | An input file (not a system file) did not exist or was not readable. | BSD sysexits.h |
-| 66 | EX_NOINPUT | Bootstrap root gates: a missing project file exits 66 (`lib/wile/utilities.rb:154-160`; the `bootstrap_ruby_rbenv` preamble root check). | Wile |
+| 66 | EX_NOINPUT | Missing project files: the task root guard and the bootstrap root gate both exit here. | Wile |
 | 67 | EX_NOUSER | The user or addressee specified did not exist. | BSD sysexits.h |
 | 68 | EX_NOHOST | The host specified did not exist. | BSD sysexits.h |
 | 69 | EX_UNAVAILABLE | A service is unavailable, or a needed support program or file does not exist. | BSD sysexits.h |
-| 69 | EX_UNAVAILABLE | Bootstrap prerequisite gates (a required command, gem, or service missing or too old) and a failed `wile gemcheck` install when the `gem` command itself is missing (`lib/wile/tasks/gemcheck.rb:110-115`); a failed install exits 71. | Wile |
+| 69 | EX_UNAVAILABLE | A missing prerequisite: a required command, gem, or service missing or too old; also a failed `wile gemcheck` install when the `gem` command itself is missing. A failed install exits 71. | Wile |
 | 70 | EX_SOFTWARE | An internal software error; limit to non-operating-system errors where possible. | BSD sysexits.h |
 | 70 | EX_SOFTWARE | SoftwareError / NoMatch: an internal error that should not happen. | help_parser |
 | 70 |  | Any other StandardError: treated as an internal software error. | Wile |
 | 71 | EX_OSERR | An operating system error, e.g. cannot fork or cannot create a pipe. | BSD sysexits.h |
-| 71 | EX_OSERR | Bootstrap child-command failures (apt, `git clone`, `rbenv install`, `gem`/`bundle`, `fish -c`, `chsh`) via `Wile::Utilities#error!` (`lib/wile/utilities.rb:85-88`; e.g. the fish `-c` failure call at `:224`). | Wile |
+| 71 | EX_OSERR | Bootstrap child-command failures: apt, `git clone`, `rbenv install`, `gem`/`bundle`, `fish -c`, `chsh`. | Wile |
 | 72 | EX_OSFILE | A system file does not exist, cannot be opened, or has some sort of error. | BSD sysexits.h |
 | 73 | EX_CANTCREAT | A user-specified output file cannot be created. | BSD sysexits.h |
 | 74 | EX_IOERR | An error occurred while doing I/O on some file. | BSD sysexits.h |
@@ -178,7 +180,7 @@ Patterns and ranges that are not per-code definitions:
 | 77 | EX_NOPERM | Permission denied: insufficient permission to perform the operation. | BSD sysexits.h |
 | 78 | EX_CONFIG | Something was found in an unconfigured or misconfigured state. (Also EX__MAX, the maximum listed value.) | BSD sysexits.h |
 | 78 | EX_CONFIG | HelpError: the help text (the program's configuration of help_parser) is defective. | help_parser |
-| 78 | EX_CONFIG | Bootstrap wrong-state endings, e.g. rbenv configured but the shell not yet restarted (`bin/bootstrap_ruby_rbenv:232,255,339`). | Wile |
+| 78 | EX_CONFIG | Bootstrap wrong-state endings: the rbenv script exits here when the shell is unsupported, when the shell must be restarted for the rbenv configuration to take effect, or when the rbenv shims are not initialized. | Wile |
 | 79 |  |  |  |
 | 80 |  |  |  |
 | 81 |  |  |  |
