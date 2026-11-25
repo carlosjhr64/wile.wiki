@@ -15,12 +15,11 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/ruby.rb:16-24`. `Project.rbfiles`
-(`lib/wile/autoloads/project.rb:43-45`) selects `.rb` files plus executable
-files with a ruby shebang (`bang_ruby?`, `project.rb:47-55` — reads the first
-80 bytes and requires `ruby` after `#!`). It always walks git-tracked files (`Git.files`): an untracked
-`.rb` file is invisible until it is `git add`ed. Output
-is sorted, one path per line.
+`Project.rbfiles` selects `.rb` files plus executable files with a
+ruby shebang (`bang_ruby?` — reads the first 80 bytes and requires
+`ruby` after `#!`). It always walks git-tracked files (`Git.files`):
+an untracked `.rb` file is invisible until it is `git add`ed. Output
+is sorted, one path per line. Matchers filter the list by filename.
 
 ## Examples
 
