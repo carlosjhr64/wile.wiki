@@ -79,7 +79,7 @@ are executable scripts, not `*_test.rb` files.
 End-to-end command execution and user-facing CLI behaviour lives
 in `features/`, run via Cucumber through `test/tc_cucumber_slow`.
 `.feature` files live flat directly in `features/`; the only
-subdirectories are `step_definitions/` and `support/`.
+subdirectories are `step_definitions/`, `support/`, and `fixtures/`.
 
 #### Tier 3A: Template baseline features
 
@@ -191,16 +191,16 @@ split:
   and `fileutils`, and sets `RUBYLIB`, tracked via template parity
   from `cache/features/support/`. Unlike `command_steps.rb`, it is
   expected to differ from its twin (`wile compare` shows Δ): it
-  carries the project's own additions — a `# wile: os \`git\``
+  carries the project's own additions — a ``# wile: os `git` ``
   directive and a `Before('@local')` hook that runs local-only
   scenarios only for the project's own git user.
 
 #### Feature content: layout, lifecycle, and assertions
 
 Naming says what a feature file is called; this subsection says
-what goes inside it. The tree today holds 39 files, 162 scenarios,
-and 954 steps as cucumber counts them (Background runs once per
-scenario).
+what goes inside it. Cucumber counts each scenario's Background
+steps once per scenario, so its step total exceeds the number of
+step lines in the files.
 
 Layout: tag on line 1 and `Feature:` on line 2, with no blank
 line between them; Background and Scenario headers at 2 spaces;
