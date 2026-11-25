@@ -75,9 +75,10 @@ point is thin: `lib/wile.rb` only declares the stdlib autoloads
 (including `RbConfig`), the `HelpParser` autoload, and the `colorize`
 require, plus autoload entries for `Run`, `Sysexits`, `Utilities`,
 `UtilitiesRefinements`, and `WileRefinements` — and it eagerly
-requires `English` and `tmpdir` — and it sets the colour gate (colour off unless stdout is a tty with
-`NO_COLOR` unset-or-empty and `TERM` not `dumb`), which is what
-makes requiring the colour library up front safe for piped output.
+requires `English` and `tmpdir` — and it sets the colour gate
+(colour off unless stdout is a tty with `NO_COLOR` unset-or-empty
+and `TERM` not `dumb`), which is what makes requiring the colour
+library up front safe for piped output.
 The autoload-directory
 scanning lives in `Wile.autoloads` (`lib/wile/run.rb`), called from
 `Run`'s initialize — and each task's file is still required only when
