@@ -54,16 +54,16 @@ for the audit. See also the `OSCHECK` section of the man page.
 
 The list mixes three things: commands Wile itself invokes,
 commands invoked only by the test files Wile generates into new
-projects, and commands that are just part of Carlos's
-workstation inventory (checked, but no Wile code ever runs
-them). The lists below say which is which, so you know what a
+projects, and commands that are just part of the workstation
+inventory (checked, but no Wile code ever runs them). The lists below say which is which, so you know what a
 missing `-` really costs you. The full probe list is the TSV;
 these lists cover only the rows the install story cares about.
 
 ### Invoked by Wile
 
-- `fish` — the shell. Wile assumes fish, not bash. Used by the
-  whole environment system below. Install: Ubuntu
+- `fish` — the shell for the optional fish workflow. Wile never uses
+  fish itself, but the environment system below runs on it: jumping
+  to a project applies its env. Install: Ubuntu
   `ppa:fish-shell/release-4`; Debian the `deb.griffo.io`
   `bookworm`/`trixie` suite. Distro archives carry old 3.x builds.
 - `jorgebucaran/fisher` — fish plugin manager. Installs the two
@@ -75,15 +75,14 @@ these lists cover only the rows the install story cares about.
   environment system: jumping to a project applies its env.
   Install: `fisher install carlosjhr64/pkg-goto`.
 - `carlosjhr64/theme-local` — provides `fish_greeting`: sources
-  `./.config/fish` on arrival if present. Applies per-project env
+  `./.config.fish` on arrival if present. Applies per-project env
   (`fish_user_paths bin .bin`, `RUBYLIB lib`, …). Install:
   `fisher install carlosjhr64/theme-local`.
 - `tmux` — terminal multiplexer. Wile assumes the 11-pane layout
   defined in `.bin/pane`. Used by `.bin/pane`. Install:
   `sudo apt install tmux`.
-- `colora` — Carlos's own gem
-  ([carlosjhr64/colora](https://github.com/carlosjhr64/colora)):
-  colorizes terminal output via Rouge's `Terminal256` formatter;
+- `colora` ([carlosjhr64/colora](https://github.com/carlosjhr64/colora))
+  — colorizes terminal output via Rouge's `Terminal256` formatter;
   color-codes git diff. Used by `wile todo` and `.bin/pane`.
   Install: `gem install colora`.
 - `pandoc` — document converter: generates `man/<project>.1` from
@@ -144,10 +143,9 @@ A missing `-` here costs you nothing unless you personally use the tool.
 These appear only in the TSV probe list — no code under `lib/`, `bin/`,
 `.bin/`, or `cache/` ever runs them. That does *not* make them vestigial:
 the probe list serves every project Wile helps maintain, not just
-Wile's own requirements — `GET`, for instance, was added while Carlos
-was working on a project that uses it (its probe is `GET -v`; the
-prober appends `2>&1` because `GET` writes its version banner to
-stderr).
+Wile's own requirements — `GET`, for instance, was added for a
+project that uses it (its probe is `GET -v`; the prober appends
+`2>&1` because `GET` writes its version banner to stderr).
 (`kill` is a base-system command, only `:man`-probed, never invoked.)
 
 - `GET` — HTTP client from `libwww-perl`. Install:
@@ -166,11 +164,9 @@ stderr).
   `bin/bootstrap_ruby_rbenv`).
 
 **`tmuxinator`** is a runtime dependency of Wile itself, so it
-arrives with the gem. The real gap runs the other way: no
-tmuxinator configuration ships in the repo or the `cache/`
-template, while `.bin/pane` and `.bin/panes` presume an existing
-11-pane session that nothing in the project creates. See
-[[Technical Debt|Technical-Debt]].
+arrives with the gem, and the configuration is the wiki-only
+reference project in [[Workstation]] — a sample, not a config
+shipped in project git.
 
 ## Examples
 
@@ -184,13 +180,13 @@ $ wile oscheck --all
 - There are no expected versions. A row reports the installed
   version, whatever it is; oscheck never says newer or older.
   Floors live only where a script hardcodes one (fish `>= 4.0`,
-  fisher `>= 4.4`) or in the gemspec (`ncal: 2019`).
+  ruby `>= 4.0`, fisher `>= 4.4`).
 - A command that exists but whose probe fails to parse a version reports
   missing with `-`, even though it's installed.
-- Wile is Linux-only. The probes assume GNU userland (`--version`
+- The probes assume GNU/Linux userland (`--version`
   semantics, `man-db`, apt-style package names above); macOS/BSD will
   report noise.
 - The task itself needs no install: from a fresh clone run
-  `ruby -Ilib bin/wile oscheck`. (Plain `./bin/wile` only works once
-  `RUBYLIB=lib` is set, which the project's `.config/fish` sets on
-  arrival.)
+  `ruby -Ilib bin/wile oscheck`. (Plain `./bin/wile` works too once
+  the project Ruby and gems are active; `bin/wile` loads `lib/`
+  with `require_relative`.)
