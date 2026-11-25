@@ -53,7 +53,9 @@ that `.version` should be the authoritative source):
 - the README's first version string equals it, *and* the README's
   `Ruby version:` line matches the running Ruby's major.minor
 
-It also checks the `.ruby-version` and `.ruby-version-floor` formats.
+It also checks the `.ruby-version` and `.ruby-version-floor` formats,
+and that the floor is no higher than the running Ruby or the pinned
+`.ruby-version`.
 
 This is the automated half of the "hygiene is automated" rule — `wile bump`
 writes the version everywhere, `tc_version` proves it.
@@ -82,7 +84,7 @@ and diffs against `.lexicon`. New symbols fail the test until accepted via
 ## tc_comments
 
 Not a style rule — a parsing guard. It fails on side comments containing
-`' " / ) \ } ]` anywhere in the comment, because a quote or bracket in
+`' " / ) } ]` anywhere in the comment, because a quote or bracket in
 the comment makes it harder to split the comment out from the Ruby code
 on that line. The boundary stays unambiguous when side comments never
 contain a character that could belong to the code's strings or brackets.
@@ -151,7 +153,8 @@ extension (`.gem`, `.gz`, `.ico`, `.jpeg`, `.jpg`, `.pdf`, `.png`)
 are skipped; any other file with binary content fails with
 "Unexpected binary content in text file". Non-ASCII lines in text
 files print in gray — unless quiet — but do not fail, and are not
-reported at all under `features/fixtures/` and `man/`.
+reported at all under `features/fixtures/` and `man/`, or on lines
+tagged `# UTF-8`.
 
 ## tc_weird_filenames
 
@@ -167,6 +170,11 @@ Shipped in the template (`cache/test/tc_tags`, identical to
 file with `ripper-tags` over `lib/**/*.rb`, `bin/*`, `test/tc_*`, and
 `test/test_helper.rb`, and reports if it changed. It never fails on a
 change; it just keeps the tags file current.
+
+## tc_tasks_test
+
+Warns — never fails — when a task in `lib/<project>/tasks/*.rb` has no
+matching `features/<project>_<task>.feature`.
 
 ## test_helper.rb
 

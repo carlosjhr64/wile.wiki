@@ -189,7 +189,7 @@ required by them, not run; `cons.gz` is data). The template ships
   is listed in `.lexicon`.
 - **`test/tc_encoding`** — git-tracked text files are valid UTF-8;
   non-ASCII lines are reported.
-- **`test/tc_comments`** — no side-comments contain `'"/)\}]`
+- **`test/tc_comments`** — no side-comments contain `'" / ) } ]`
   (Prism-based). It also checks magic/doc comment ordering, and
   warns on undeclared OS shell-outs (the OsScanner).
 - **`test/tc_dependency_scrapes`** — lints `require`,
