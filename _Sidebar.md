@@ -59,6 +59,7 @@
     - [[Test Naming Conventions|Test-Naming-Conventions]]
     - [[Wile Sysexits|Wile-Sysexits]]
   - External
+    - [[Colors in Other Tools|Colors-in-Other-Tools]]
     - [[Developers Trilemma|Developers-Trilemma]]
     - [[DRY and SRP|DRY-and-SRP]]
     - [[Exit Codes|Exit-Codes]]
