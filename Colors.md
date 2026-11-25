@@ -74,7 +74,8 @@ is not `dumb`. There is no `--color` flag; the tty gate with
 | yellow | warning, prompt, needs a decision — not a failure | warnings, `Notice: ... not in PATH`, confirm prompts, install prompts |
 | blue | heading, label, identity | section headings (`## ... ##`, `# Content`, `# Reek`), file names in listings, task names in `wile list` |
 | magenta | a difference that is not a failure | a type or method that exists but is not the expected kind — *only* in those documented scales, never as a decoration |
-| cyan | known / external, as opposed to here | stdlib methods in `wile content`, Kernel/reserved words — the `content` scale only |
+| cyan | known / external, as opposed to here | Kernel methods and reserved words (`wile content`); Object methods (`wile methods`) |
+| light_blue | confirmed to exist | methods confirmed by the `Responds` check — the `content` scale only |
 | gray / light_black | dimmed secondary matter: informational lines the user may skip | trace lines, the `#` in headings, `wile info`'s description, comments, informational lines generally |
 | bold | emphasis within a color, never color by itself | file names in headings, task names; and never `black.bold` |
 
@@ -84,10 +85,10 @@ and the *only* prompt color.
 
 ## The documented exceptions
 
-One report uses color as a *scale*, not a verdict, and one as a
-binary found-or-missing; both are kept as designed — provided
-they are gated and their meanings are stated in the task's help
-or output:
+One report uses color as a *scale*, not a verdict, one as a
+binary found-or-missing, and a third keeps a per-method scale;
+all are kept as designed — provided they are gated and their
+meanings are stated in the task's help or output:
 
 - `wile oscheck`: green for a found command, red for a missing
   one (shown only with `--all`). Two states, two colors, and the
@@ -118,11 +119,12 @@ exceptions to the vocabulary, rather than being remapped to it.
   `index` / `isolate` / `total` subcommands, `note` / `todo`
   matched lines, and `compare`'s diff lines are meant to be piped,
   copied, or pasted into source.
-- **Dumps, plain by construction.** `wile order dump` prints JSON
-  with plain headings, not blue ones — the gate alone does not fix
-  this, since a user can pipe a dump from a terminal session and
-  still get the headings. A dump is data output: headings plain,
-  or the dump goes to a file and the headings stay on the terminal.
+- **Dumps, plain by construction.** `wile order dump` prints blue
+  `'Data:'` / `'Index:'` headings around plain JSON — the gate
+  alone does not fix this, since a user can pipe a dump from a
+  terminal session and still get the headings, and `jq` fails on
+  the first line. A dump is data output: headings plain, or the
+  dump goes to a file and the headings stay on the terminal.
 - **Test-harness messages.** Assertion strings and diagnostic
   `puts` in test output are routinely piped to logs; the harness
   already reports failure in words and in its exit code. Color the
