@@ -1,34 +1,30 @@
 # Install
 
 Installing Wile is installing a *workflow*, not just a gem. Wile is
-not published to RubyGems, it runs only on Linux, and it assumes
-a project Ruby `>= 4.0` and a handful of system tools. The fish
-`>= 4.0` floor lives only in the bootstrap scripts
-(`FISH_MIN_VERSION`, `bin/bootstrap_fish:28`), which exit 69 below
-it — fish is not a Wile requirement, and fish 3.7.0 is accepted on
-this VM. The clone itself is the configuration — project structure,
-template conventions, and environment expectations are hardcoded
-into the Ruby source and the `cache/` template — so you clone it,
-provision the machine it expects, customize the clone if you want
-to, and install it locally from that clone.
+built for Linux, and its bootstrap scripts need Debian/Ubuntu. It
+assumes a project Ruby `>= 4.0` and a handful of system tools.
+
+The recommended way to use Wile is from a local git clone. Project
+structure, template conventions, and tasks live directly in the Ruby
+source and the `cache/` template, so cloning lets you customize
+Wile to fit your workflow and reinstall it locally (`wile install`)
+whenever you add or adjust a feature. The clone itself is the
+configuration — there is no configuration file to write.
 
 Two Ruby numbers, kept apart: Wile's own project Ruby is `>= 4.0`,
-but the system Ruby you run the first bootstrap script with —
-the bootstrap Ruby — has a policy floor of 3.3, distinct from
-the gemspec floors (`help_parser ~> 9.0`, `colorize ~> 1.1`). The
-rbenv script enforces no version gate, so a sub-3.3 bootstrap
-Ruby gets no warning from it; README's framing is "less than 4,
-just try it and see" (Carlos's own system Ruby is 3.1, below
-the floor). Settled 2026-11-17: a gem runs on any Ruby of the
-correct version, so a system Ruby >= 4.0 can run the gem
-directly; rbenv is workflow (`.ruby-version` switching), not a
-requirement. The bootstrap installs Ruby via rbenv as the
-helped path; without it the user installs Ruby the hard way.
-The two rbenv gates in the bootstrap scripts stand as written
-until the scripts are next touched. The sequence below is the
-documented rbenv-first path.
+but the system Ruby you run the first bootstrap script with — the
+bootstrap Ruby — has a policy floor of 3.3. A system Ruby `>= 4.0`
+can run the gem directly; rbenv is the helped path for getting a
+Ruby of the right version, not a requirement. Without rbenv you
+install Ruby the hard way.
 
-Current as of wile `05aa1c8` (2026-11-21), version `0.7.261121`.
+The workflow expects fish `>= 4.0`: the fish script enforces that
+floor, exiting 69 below it. Fish itself is not a Wile requirement
+— Wile never uses fish; it is offered for users who want fish with
+the directory-jump and arrival-hook plugins below, the way the
+workflow uses it.
+
+Current as of wile `79e2efe` (2026-11-25), version `0.8.261124`.
 The README's INSTALL block is the short form; this page is the
 long form: what each step does, why it is there, and what to do
 when it bites.
@@ -38,7 +34,7 @@ when it bites.
 From the README:
 
 ```console
-$ git clone https://github.com/carlosjhr64/wile.git
+$ git clone --depth 1 https://github.com/carlosjhr64/wile.git
 $ cd wile
 $ ./bin/bootstrap_ruby_rbenv
 $ ./bin/bootstrap_ruby_gems
@@ -88,21 +84,18 @@ as an oversight, and do not propose one where the work does not
 need it.
 
 Every script is confirm-gated, and every prompt defaults to No.
-Nothing runs without your say-so; declining aborts rather than
-forcing anything. A closed stdin (EOF) declines cleanly instead of
-hanging. Exit codes are classified by cause — see
-[[Exit Codes|Exit-Codes]] and [[Wile Sysexits|Wile-Sysexits]]:
+Nothing runs without your say-so; declining aborts the script
+rather than forcing anything. A closed stdin (EOF) declines
+cleanly instead of hanging.
 
-| Code | Meaning in a bootstrap script |
-|---|---|
-| `0` | Verified completion — not just "no error" |
-| `1` (`EX_NO`) | You declined a prompt |
-| `64` | Bad usage (unknown argument) |
-| `65` | Checksum mismatch — the neovim phase only (`EX_DATAERR`) |
-| `66` | Missing project files (run from the wrong directory) |
-| `69` | A prerequisite is unavailable |
-| `71` | A child command failed (apt, `git clone`, a download, `chsh`) |
-| `78` | Configuration state — e.g. restart your shell and re-run |
+Declining a prompt exits 2 (`EX_NO`). The one exception is the
+first script's opening prompt, which offers to install the two
+gems the scripts themselves need (`help_parser`, `colorize`) into
+the bootstrap Ruby; declining that one exits 1. A step that fails
+exits 1; a step that needs you to restart your shell and re-run
+exits 78. Exit codes are classified by cause — see
+[[Exit Codes|Exit-Codes]] and [[Wile Sysexits|Wile-Sysexits]] for
+the full vocabulary.
 
 ## Under the hood: the three mechanisms to understand
 
@@ -124,7 +117,7 @@ own `.ruby-version`, you get the global Ruby, and the `wile` gem
 is not installed there. Gems are installed per Ruby version, not
 shared across Rubies — after `wile install`, wile lives under
 something like
-`~/.rbenv/versions/4.0.7/lib/ruby/gems/4.0.0/gems/wile-0.7.261121/`,
+`~/.rbenv/versions/4.0.7/lib/ruby/gems/4.0.0/gems/wile-0.8.261124/`,
 where the `4.0.0` segment is Ruby 4.0's gem API directory, not a
 different Ruby version.
 
@@ -138,7 +131,7 @@ The practical consequences:
   `.ruby-version` in the clone, not a remembered number. This is
   a per-invocation pin, not a change to the global Ruby.
 - A system Ruby of the same version does *not* count. The gems
-  script checks that `RbConfig.ruby` sits under the resolved
+  script checks that the running Ruby sits under the resolved
   rbenv root's `versions/<expected>/` directory, because gems
   are cached per rbenv version and a run under the wrong Ruby
   builds a cache nothing will ever use.
@@ -174,36 +167,38 @@ So the workflow treats `goto` as the way into a project:
   fail, and `./bin/wile` needs `RUBYLIB=lib` set some other way
   (`ruby -Ilib bin/wile …` is the explicit form).
 
-The README's install flow says `cd wile` for everyone else; in
-Carlos's environment that step is a `goto wile`. After
-`wile install`, the same rule applies to the project you just
-created: `goto awesome`, not `cd awesome`, is what gives the new
-project its environment.
+The README's sequence says `cd wile` at the clone step; once the
+plugins are installed, `goto wile` is the form that also applies
+the clone's environment. After `wile install`, the same rule
+applies to the project you just created: `goto awesome`, not
+`cd awesome`, is what gives the new project its environment.
 
 ### 3. `wile install` installs from this clone, with guards
 
-`wile install` (`lib/wile/tasks/install.rb`) is not `gem install
-wile`. It builds the gem from the current clone
-(`gem build <project>.gemspec`), uninstalls that exact version if
-it is already installed (`gem uninstall <project> --version
-<version> --executables`), installs the freshly built gem with
-`gem install --no-document --local`, and deletes the `.gem`
-package. Only the *current* version is uninstalled; other
-installed versions stay. See [[wile install|wile-install]].
+`wile install` is not `gem install wile`. It builds the gem from
+the current clone (`gem build <project>.gemspec`), uninstalls
+that exact version if it is already installed (`gem uninstall
+<project> --version <version> --executables`), installs the
+freshly built gem with `gem install --no-document --local`, and
+deletes the `.gem` package. Only the *current* version is
+uninstalled; other installed versions stay. See
+[[wile install|wile-install]].
 
 It has two guards worth knowing before you run it:
 
-- **Clean tree.** `Git.clean!` fails if `git status --porcelain`
-  is non-empty, and `GemUtils#clean!` fails if a leftover `.gem`
-  file sits in the directory. Both are skippable with
-  `wile install -f` — but see the lockfile note in the gotchas
-  below before reaching for `-f`.
-- **Fresh gemspec.** `GemUtils#ready!` requires the gemspec to
-  have been touched within the last 5 minutes, and `-f` does
-  *not* skip this one. If you hit it, run `wile update gemspec`
-  (which regenerates the gemspec, refreshing its mtime) and
-  install promptly — that is the guard working as intended,
-  making sure you install what the gemspec currently says.
+- **Clean tree.** The install refuses unless `git status` is
+  clean and no leftover `.gem` file sits in the directory.
+  Both are skippable with `wile install -f` — but see the
+  lockfile note in the gotchas below before reaching for `-f`.
+- **Fresh gemspec.** The install requires the gemspec to have
+  been touched within the last 5 minutes. `-f` skips this one
+  too, along with the clean-tree checks — so if you install
+  with `-f`, you install exactly what is there, gemspec age
+  unchecked. Without `-f`, if you hit it, run
+  `wile update gemspec` (which regenerates the gemspec,
+  refreshing its mtime) and install promptly — that is the
+  guard working as intended, making sure you install what the
+  gemspec currently says.
 
 ## Step by step, and what each step actually does
 
@@ -244,7 +239,7 @@ page. In short, a preamble, four phases, and a postamble:
 - **Postamble.** After the phases, it checks `help_parser` and
   `colorize` in the just-installed target Ruby and, if any are
   missing, offers a confirm-gated `gem install` into that Ruby
-  (declining exits 1, an install failure exits 71), with
+  (declining exits 2, an install failure exits 71), with
   `rbenv rehash` after a successful install. This is what
   closes the clean-gem-home gap for the documented sequence —
   but only if you accept its prompt (see the gems step below).
@@ -279,7 +274,7 @@ load, so this script run standalone on a Ruby whose gem home
 lacks `colorize` dies with a LoadError before its gates run.
 In the documented sequence the rbenv postamble installs
 `colorize` into the target Ruby — but only if you accept its
-prompt. Decline that prompt (exit 1) and this LoadError is
+prompt. Decline that prompt (exit 2) and this LoadError is
 what you will meet next.
 
 No Linux gate, deliberately: everything here is Ruby-land work
@@ -305,9 +300,7 @@ write an init line for an rbenv that is not there). Then:
    (declining just skips the step; a failed `chsh` exits 71).
 
 This script deliberately does *not* install fisher or the
-plugins — that is the next phase. It was renamed from
-`bootstrap_fish_and_plugins` when the phases were split, one
-script per layer.
+plugins — that is the next phase.
 
 ### 4. `bootstrap_fisher_plugins` — the plugins
 
@@ -347,7 +340,7 @@ set with one `sudo apt-get update` and one targeted
 | Command | Tier | Why |
 |---|---|---|
 | `diff` | **required** | `wile dictionary`, `wile lexicon`, `wile compare`, and the template's `tc_dictionary`/`tc_lexicon` shell out to it (GNU diff, installed as the `diffutils` package) |
-| `pandoc` | **required** | `wile update` generates the man page from markdown through it (see `lib/wile/autoloads/manpage.rb`) |
+| `pandoc` | **required** | `wile update` generates the man page from markdown through it |
 | `tmux` | optional | Only `.bin/pane` / `.bin/panes` presume it; nothing in Wile itself invokes it |
 | `ncal` | optional | Only the calendar pane in `.bin/pane` uses it |
 
@@ -363,7 +356,9 @@ on a Debian-family Linux. For users on other Linux systems the
 table above is the *what*; translating it to their package
 manager is theirs.
 
-The base system is assumed, not installed: `bash`, `cat`, `grep`, `man`, `sort`, and friends are what any sensible Linux already has. (`diff` used to sit in this list; since `15dff42` it is a required command of this phase, installed as `diffutils` if missing.) If one is genuinely missing,
+The base system is assumed, not installed: `bash`, `cat`, `grep`,
+`man`, `sort`, and friends are what any sensible Linux already
+has. If one is genuinely missing,
 [[wile oscheck|wile-oscheck]] shows it and the
 distro's base install is the fix, not this script.
 
@@ -372,12 +367,11 @@ distro's base install is the fix, not this script.
 See [[bootstrap_install_neovim|Bootstrap-Install-Neovim]].
 `nvim` is split out of the system-commands script by design: it
 is not an apt install, and apt cannot reach the latest stable
-anyway (Debian 12 ships neovim 0.7.2, Ubuntu 24.04 ships 0.9.5;
-the current latest-stable line is v0.12.6). This script installs the **latest stable**
-prebuilt release from the upstream Neovim GitHub releases into
-`~/.local` — no pinned version, no floor-with-upgrade policy
-this iteration — with no sudo anywhere (the family's rule is
-that sudo is used only with `apt-get`).
+anyway (Debian 12 ships neovim 0.7.2, Ubuntu 24.04 ships 0.9.5).
+This script installs the **latest stable** prebuilt release
+from the upstream Neovim GitHub releases into `~/.local` — no
+pinned version — with no sudo anywhere: it installs into your
+home, and sudo is used only with `apt-get`.
 
 Gates, all exit 69: Linux (the release binary is a Linux
 build), `x86_64` only, and `curl` + `tar`. One API fetch reads
@@ -459,10 +453,9 @@ the clone first.
 
 The gems script is the exception: its HelpParser runs at load,
 before the root gate, so `bootstrap_ruby_gems --help` exits 0
-from anywhere (and `--help --bogus` exits 0 too — the known
-flags residue, kept as-is). The later, HOME-level scripts
-(fisher plugins, system commands, neovim) do not have this
-guard and work from anywhere.
+from anywhere (and `--help --bogus` exits 0 too). The later,
+HOME-level scripts (fisher plugins, system commands, neovim)
+do not have this guard and work from anywhere.
 
 ### Prompts default to No, and EOF declines
 
@@ -490,7 +483,7 @@ failing to try.
 Declining the fish install, or declining the rbenv-config edit,
 has different shapes, and both are deliberate: declining the
 apt fish install falls through to the same 69-with-instructions
-ending; declining the rbenv init edit aborts with exit 1 but
+ending; declining the rbenv init edit aborts with exit 2 but
 prints the exact init line, the config path, and "re-run
 afterwards" first, so you can do it by hand. Declining `chsh`
 just skips the default-shell change — but note that a
@@ -507,7 +500,8 @@ that is almost certainly why.
 
 Two name traps: the plugin repo is `carlosjhr64/pkg-goto`,
 not `carlosjhr64/goto` (that 404s), and `wile oscheck`
-probes it under the same key, `carlosjhr64/pkg-goto`. Fisher itself has no versioning and no lockfile:
+probes it under the same key, `carlosjhr64/pkg-goto`.
+Fisher itself has no versioning and no lockfile:
 `fish_plugins` records only slugs, and installing an
 already-installed plugin *is* Fisher's update path — it
 re-fetches HEAD every time. So re-running the fisher phase
@@ -522,14 +516,14 @@ so the tree is dirty after a version moves. That is accepted
 in the clone-is-the-configuration model — the updated lockfile
 is yours to commit. So: `git status --porcelain`, commit the
 lockfile change (and anything else you intend to keep), and
-re-run `wile install`. `wile install -f` skips the clean-tree
-and leftover-`.gem` checks, but it does *not* skip the
-fresh-gemspec check — if you reach for `-f` expecting it to
-fix everything, it will not fix that one (see "fresh gemspec"
-above). A leftover `.gem` file in the directory is the other
-common dirty-tree cause; `wile install` deletes its own `.gem`
-on success, so a leftover means a previous run failed
-mid-install — remove it or use `-f`.
+re-run `wile install`. `wile install -f` skips all three
+guards — clean tree, leftover `.gem`, and the fresh-gemspec
+check — so it installs what is there as-is. If you reach for
+`-f` expecting it to fix a stale gemspec, it will not; run
+`wile update gemspec` first. A leftover `.gem` file in the
+directory is the other common dirty-tree cause; `wile install`
+deletes its own `.gem` on success, so a leftover means a
+previous run failed mid-install — remove it or use `-f`.
 
 ### `wile oscheck` shows missing rows — which ones matter?
 
@@ -559,10 +553,9 @@ So:
   script while oscheck just reports the old version. That split
   is deferred, not a contradiction.
 
-The one row whose workflow was missing, `tmuxinator`, is closed
-(wiki `652cb46`, 2026-11-19): the gem itself is a runtime dependency
-of wile (`tmuxinator '~> 3.4', '>= 3.4.2'`, Gemfile.lock 3.4.2), and
-the configuration is the wiki-only reference project in
+The one row whose workflow was missing, `tmuxinator`, is closed:
+the gem itself is a runtime dependency of wile, and the
+configuration is the wiki-only reference project in
 [[Workstation]] — a sample, not a config shipped in project git.
 Do not "fix" it by hand-installing the gem and expecting a workflow
 to appear; the sample is the workflow.
@@ -608,7 +601,6 @@ A finished install, in order:
    project skeleton with its own environment applied.
 
 If you get stuck at a step, the step's own page — linked
-above — has the gates, exit codes, and review history in
-full. And if a bootstrap script's behaviour contradicts this
-page, the script is the source of truth; this page is
-Fluffy's summary of it, current as of the commit above.
+above — has the full detail. And if a bootstrap script's
+behaviour contradicts this page, the script is the source of
+truth.
