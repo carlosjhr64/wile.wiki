@@ -29,11 +29,9 @@ $ sudo apt install ncal
 ```
 
 `ncal` has no `--version` worth probing, so `wile oscheck` checks
-it the `:man` way — the year read off its man page
-(`data/command_version.tsv:143`); the gemspec carries the
-surviving floor as the requirement `ncal: 2019`
-(`wile.gemspec:173`). It is one of the four system commands
-[[bootstrap_system_commands|Bootstrap-System-Commands]] installs
-(landed 2026-10-23; required: `diff`, `pandoc`; optional: `tmux`,
-`ncal`), since no earlier bootstrap phase covers it. See
+it the `:man` way — the year read off its man page; the gemspec
+carries the requirement `ncal: 2019`. It is one of the four system
+commands [[bootstrap_system_commands|Bootstrap-System-Commands]]
+installs (required: `diff`, `pandoc`; optional: `tmux`, `ncal`),
+since no earlier bootstrap phase covers it. See
 [[wile oscheck|wile-oscheck]].
