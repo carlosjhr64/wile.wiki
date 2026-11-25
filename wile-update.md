@@ -1,6 +1,9 @@
 # wile update
 
-Regenerates `README.md`'s version, copyright, and console-output sections, regenerates `<project>.gemspec` from scraped dependencies, and/or regenerates the man page (`man/<project>.1` from `man/<project>.md` via pandoc) — see "Manpage update" below.
+Regenerates `README.md`'s version, copyright, and console-output sections,
+regenerates `<project>.gemspec` from scraped dependencies, and/or
+regenerates the man page (`man/<project>.1` from `man/<project>.md` via
+pandoc) — see "Manpage update" below.
 
 ## Help
 
@@ -22,7 +25,12 @@ Usage:
 
 ## How it works
 
-Requires a clean git tree unless `--force`. With no argument, updates README, gemspec, and manpage; `README`, `gemspec`, or `man` selects one. Afterwards it shows `git diff` of README and gemspec, plus `man/` when a `man/` directory exists (or `up-to-date` in green; in the diff case it also prints `verify updated changes` in red) so you can verify before committing.
+Requires a clean git tree unless `--force`. With no argument, updates
+README, gemspec, and manpage; `README`, `gemspec`, or `man` selects one.
+Afterwards it shows `git diff` of README and gemspec, plus `man/` when a
+`man/` directory exists (or `up-to-date` in green; in the diff case it
+also prints `verify updated changes` in red) so you can verify before
+committing.
 
 **README update** — `Readme#update!` rewrites three things in place:
 
@@ -53,9 +61,19 @@ Ruby-Gem-Architecture]] for the floor rules.
 written. (`Dependencies` defaults `verbose: false`, which only
 silences missing-dependency warnings.)
 The generated gemspec also contains `s.licenses = ['MIT']`,
-summary/description from the README, and `s.require_paths = ['lib']`. The gemspec is built from git-tracked files (`Gemspec#files` uses `Git.files`).
+summary/description from the README, and `s.require_paths = ['lib']`.
+The gemspec is built from git-tracked files (`Gemspec#files` uses
+`Git.files`).
 
-**Manpage update** — `Manpage#update!` regenerates `man/<project>.1` from `man/<project>.md` with `pandoc -s -f markdown -t man` (heading level shifted by −1, title/section/date/footer filled from the project). Three behaviours to know: if `man/<project>.md` does not exist the man target silently does nothing; if `pandoc` is not installed it warns and skips; if pandoc runs and fails it raises, aborting the update (exit `1`). The template ships `man/project.md.erb`, so `wile mkdir` projects start with a man source.
+**Manpage update** — `Manpage#update!` regenerates `man/<project>.1`
+from `man/<project>.md` with `pandoc -s -f markdown -t man` (heading
+level shifted by −1, title/section/date/footer filled from the
+project). Three behaviours to know: if `man/<project>.md` does not
+exist the man target silently does nothing; if `pandoc` is not
+installed it warns and skips; if pandoc runs and fails it raises,
+aborting the update (exit `1`). The template ships
+`man/project.md.erb`, so `wile mkdir` projects start with a man
+source.
 
 ## Examples
 
