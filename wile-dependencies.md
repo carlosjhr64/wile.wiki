@@ -56,8 +56,8 @@ $ wile dependencies
   in-tree occur as `# wile: require` comments (`review.rb`,
   `.bin/pane`, `test/test_helper.rb`, `test/tc_reek`,
   `test/tc_rubocop`, `test/tc_cucumber_slow`, `test/tc_tags`,
-  `test/tc_lexicon`, `.irbrc`) — a real `require` counts, `# wile: require` counts,
-  and a bare `# require` counts for nothing. See
+  `test/tc_lexicon`, `.irbrc`) — a real `require` counts, `# wile: require`
+  counts, and a bare `# require` counts for nothing. See
   [[Technical Debt|Technical-Debt]] and [[wile gemfile|wile-gemfile]].
 - The scrape is regex-based, not AST-based; unusual formatting can miss or
   misclassify.
