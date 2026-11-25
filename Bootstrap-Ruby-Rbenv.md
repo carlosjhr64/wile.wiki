@@ -14,10 +14,9 @@ Wile's own `>= 4.0` project Ruby and from the gemspec floors
 (`help_parser ~> 9.0`, `colorize ~> 1.1`). The script itself
 enforces no Ruby-version gate, so a bootstrap Ruby below 3.3 gets
 no warning from it; 3.3 is the floor the project assumes, not one
-the script checks. The follow-on phases are written in Ruby, now
-that this script guarantees the project Ruby:
-[[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]] and
-[[bootstrap_fish|Bootstrap-Fish]].
+the script checks. The follow-on scripts are written in Ruby, now
+that this script guarantees the project Ruby; see [[Install]] for
+the sequence.
 
 ## Gates (up front, in this order)
 
@@ -26,13 +25,6 @@ that this script guarantees the project Ruby:
 - **Run from a project root.** `.version` and `.ruby-version` must both
   exist and be non-empty, or it exits 66 (`EX_NOINPUT`). That means
   `--help` from outside a Wile project exits 66 too — by design.
-- **Exit codes** are classified by cause: 64 usage, 66 missing project
-  files, 69 unavailable prerequisite, 71 a command failed (apt,
-  `git clone`, `rbenv install`), 78 configuration state (unsupported
-  shell, shell not yet restarted, installed Ruby not the one this
-  shell resolves); declining a prompt exits 2 (`EX_NO`), except the
-  preamble's opening prompt, which exits 1. See
-  [[Exit Codes|Exit-Codes]] and [[Wile Sysexits|Wile-Sysexits]].
 - **Flags only.** `-v`/`--version` prints `.version`; `-h`/`--help`
   prints usage. Any other argument prints `Error: Unknown argument(s): …`
   plus usage and exits 64 (`EX_USAGE`, Wile's convention). From a
@@ -40,6 +32,19 @@ that this script guarantees the project Ruby:
   still exits 0). Outside a project root
   the root gate runs first, so `--help --bogus` there exits 66 like
   any other invocation.
+
+## Exit codes
+
+Exit codes are classified by cause: 64 usage, 66 missing project
+files, 69 unavailable prerequisite, 71 a command failed (apt,
+`git clone`, `rbenv install`), 78 configuration state (unsupported
+shell, shell not yet restarted, installed Ruby not the one this
+shell resolves). Declining a prompt usually exits 2 (`EX_NO`): the
+run stops because you said no. There are two other shapes. The
+preamble's opening prompt exits 1 on a decline. And a decline
+that only skips an optional step — the ruby-build `git pull`
+refresh — lets the script continue. See
+[[Exit Codes|Exit-Codes]] and [[Wile Sysexits|Wile-Sysexits]].
 
 ## The preamble: gems for the bootstrap Ruby
 
@@ -52,8 +57,9 @@ bootstrap Ruby, the script offers a confirm-gated
 exits 1; an install failure exits 71; after installing, each
 gem is required, and a load failure exits 69.
 
-Declining stops the script here — the phases below need those
-gems. Running the next script anyway meets the LoadError
+Declining stops the script here, before any phase runs — rbenv and
+the target Ruby are still missing too, and the phases below need
+those gems. Running the next script anyway meets the LoadError
 described in the postamble section below.
 
 Only then does the script load `lib/wile` and run the four
@@ -81,8 +87,8 @@ phases.
    and re-run: the bootstrap is not complete.
 3. **ruby-build.** Located at `$(rbenv root)/plugins/ruby-build`; cloned
    if its `.git` is absent, otherwise it offers `git pull` to refresh the
-   Ruby definitions — a failed pull just prints "proceeding anyway…" and
-   continues.
+   Ruby definitions — declining just skips the refresh, and a failed
+   pull just prints "proceeding anyway…" and continues.
 4. **The Ruby itself.** Reads the version from `.ruby-version`; if
    `rbenv versions --bare` lacks it, offers `rbenv install` plus `rehash`.
    Sanity check: `` ruby -e 'print RUBY_VERSION' `` must equal that
@@ -113,9 +119,10 @@ phase will meet that LoadError next.
 
 ## Gotchas
 
-- Nothing runs without your confirmation; the script aborts (exit 2,
-  except the preamble's opening prompt, which exits 1) rather than
-  forcing anything.
+- Nothing runs without your confirmation; declining a prompt usually
+  stops the script (exit 2, except the preamble's opening prompt,
+  which exits 1). The one prompt that only skips on a decline is
+  the ruby-build `git pull` refresh.
 - README's INSTALL block runs it as `./bin/bootstrap_ruby_rbenv` right
   after `cd wile`.
 - The full install sequence is shown in README's INSTALL
