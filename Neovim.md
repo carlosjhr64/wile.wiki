@@ -1,10 +1,11 @@
 # Neovim
 
-Carlos's Neovim tricks, as they land. This page starts with one:
-the Antigravity `#?` hook. More tricks will be added here later.
+Neovim tricks for the workflow. The first is the Antigravity `#?`
+hook: ask the CLI AI a question, or request an edit, from a
+comment in a file.
 
-See also [[Workflow]] for how Carlos, Antigravity, and Fluffy
-work together, and [[agy]] for the Antigravity CLI itself.
+See also [[Workflow]] for the programmer, CLI AI, and VM reviewer
+setup, and [[agy]] for the Antigravity CLI itself.
 
 ## The `#?` hook: ask Antigravity from a comment
 
@@ -132,10 +133,10 @@ re-adding the same wording later will send it again.
 If Neovim is running inside tmux, the hook looks for the pane
 running `agy`: it takes the first process named `agy`
 (`pgrep -x agy`), finds that process's tty with `ps`, and maps
-the tty to a pane id via `tmux list-panes -a`. In Carlos's
-session that is pane 10, where `agy -c` runs (see
-[[Workflow]]). It then sends the prompt to that pane with
-`tmux send-keys`, followed by `Enter`, and notifies
+the tty to a pane id via `tmux list-panes -a`. In the workstation
+session that is pane 10, where `agy -c` runs (see [[pane]]). It
+then sends the prompt to that pane with `tmux send-keys`,
+followed by `Enter`, and notifies
 `[Antigravity] Sent prompt from <path>`.
 
 If there is no tmux session, or no pane running `agy` is
@@ -158,11 +159,10 @@ on disk.
 ### 6. Getting the edit back into Neovim
 
 Neovim's `autoread` option is on by default, so a buffer that
-has no unsaved changes of its own is reloaded automatically
-once Neovim next checks the file's timestamp, for example when
-switching back to the Neovim pane. That is what makes the edit
-mode feel seamless: Antigravity edits the file, and the buffer
-picks the edit up.
+has no unsaved changes of its own is reloaded automatically once
+the change on disk is detected. That is what makes the edit mode
+feel seamless: Antigravity edits the file, and the buffer picks
+the edit up.
 
 The one case it does not cover is a buffer with unsaved
 changes in Neovim itself. Then `autoread` will not silently
