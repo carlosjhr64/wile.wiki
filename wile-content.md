@@ -31,7 +31,8 @@ each name:
   `/^[A-Z]\w*(?:::[A-Z]\w*)*[.#](?:\w+[!=?]?|\[\])$/` — `::` chains,
   `#` instance methods, and `?` / `!` / `[]` suffixes included; `.`
   checks `respond_to?`, `#` checks `method_defined?`)
-- **cyan** — a `Kernel` method or reserved word (`private`, `using`, `pp`, ...)
+- **cyan** — a `Kernel` method or reserved word (`private`, `using`,
+  `pp`, ...)
 - **magenta** — a constant of unknown type; also `.new` with no
   `#initialize`, and a method call on a constant of unknown type
 - **red** — unresolvable; sets a flag and `content` exits `2`
