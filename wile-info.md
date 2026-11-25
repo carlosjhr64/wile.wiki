@@ -16,19 +16,18 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/info.rb:13-21`. It gathers three sources:
+It gathers three sources:
 
-1. `Info.info` (`lib/wile/autoloads/info.rb`) — project name (directory
-   basename), version (from `.version`, the authoritative source), username
-   (from git config). Prints `# <project>`, version, author. (Email is
-   also read from git config, but it surfaces in the generated gemspec,
-   not in this header block.)
-2. `Readme` (`lib/wile/autoloads/readme.rb`) — the `## DESCRIPTION` section
-   of `README.md`. Prints `## Description`.
-3. `Gemspec` (`lib/wile/autoloads/gemspec.rb`) — the generated gemspec's file
-   list, executables, runtime gems, and development gems, each under its own
-   heading. Note the scope: both `info` and `gemfile` build `Gemspec.new`
-   with no token; both scan git-tracked files only.
+1. `Info.info` — project name (directory basename), version (from
+   `.version`, the authoritative source), username (from git config,
+   falling back to `$USER`). Prints `# <project>`, version, author.
+   (Email is also read from git config, but it surfaces in the
+   generated gemspec, not in this header block.)
+2. `Readme` — the `## DESCRIPTION` section of `README.md`. Prints
+   `## Description`.
+3. `Gemspec` — the generated gemspec's file list, executables, runtime
+   gems, and development gems, each under its own heading. Note the
+   scope: both `info` and `gemfile` scan git-tracked files only.
 
 ## Examples
 
