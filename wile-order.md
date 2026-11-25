@@ -29,34 +29,31 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/order.rb:24-35`. `CodeData`
-(`lib/wile/autoloads/code_data.rb`) parses the file's Prism AST and records,
-per method: its source lines, size, category (public/private/`# category:`
-markers), and which other methods it calls (dependencies), is called by
-(dependants), or references externally. `CodeDataValuation`
-(`lib/wile/autoloads/code_data_valuation.rb`) scores an ordering: it penalizes
-out-of-alphabetical pairs and adds the *squared* line-distance between each
-method and each dependency (measured from the actual call site via the
-dependency index). Orderings that mix categories are rejected outright
-(`Float::INFINITY`).
+`CodeData` parses the file's Prism AST and records, per method: its
+source lines, size, category (public/private/`# category:` markers),
+and which other methods it calls (dependencies), is called by
+(dependants), or references externally. `CodeDataValuation` scores an
+ordering: it penalizes out-of-alphabetical pairs and adds the *squared*
+line-distance between each method and each dependency (measured from
+the actual call site via the dependency index). Orderings that mix
+categories are rejected outright (`Float::INFINITY`).
 
-`OrderOptimizer` (`lib/wile/autoloads/order_optimizer.rb`) then hill-climbs
-from the current order with the chosen sort strategy — `bcmv` (best
-combination *move*) by default, the swap variants being methods of
-`OrderOptimizer`. `bprm` tries every permutation of each
-7-method window and is the most thorough.
+`OrderOptimizer` then hill-climbs from the current order with the
+chosen sort strategy — `bcmv` (best combination *move*) by default,
+the swap variants being methods of `OrderOptimizer`. `bprm` tries
+every permutation of each 7-method window and is the most thorough.
 
-The report (`order_report`, `order.rb:50-60`) prints the suggested order:
-methods already in place in green; moved methods in red with `↓`/`↑` arrows
-and the distance moved, next to the method that used to be there.
+The report (`report`) prints the suggested order: methods already in
+place in green; moved methods in red with `↓`/`↑` arrows and the
+distance moved, next to the method that used to be there.
 
-The second argument can also be a *special* (`CodeDataFunction`,
-`lib/wile/autoloads/code_data_function.rb`): `dump` (JSON of the raw data),
-`index` (name→dependency line indexes), `isolate` (methods with no
-dependencies or dependants), `total` (traced valuation of current order),
-`qc` (dependency/dependant symmetry and mutual-dependency checks — only
-direct mutual calls, A→B and B→A, are flagged; a longer cycle such as
-A→B→C→A passes — exits `65` (`EX_DATAERR`) on failure).
+The second argument can also be a *special* (`CodeDataFunction`):
+`dump` (JSON of the raw data), `index` (name→dependency line indexes),
+`isolate` (methods with no dependencies or dependants), `total` (traced
+valuation of current order), `qc` (dependency/dependant symmetry and
+mutual-dependency checks — only direct mutual calls, A→B and B→A, are
+flagged; a longer cycle such as A→B→C→A passes — exits `65`
+(`EX_DATAERR`) on failure).
 
 ## Examples
 
@@ -74,5 +71,5 @@ $ wile order lib/wile/tasks/order.rb dump
 - Only methods within the same category block are reordered relative to
   each other; categories never mix.
 - Method names containing regex metacharacters (notably `[]`) are safe:
-  `String#namex` (`lib/wile/wile_refinements.rb:125-139`) builds the
-  match with `Regexp.escape`, with `[]` handled specially.
+  `String#namex` builds the match with `Regexp.escape`, with `[]`
+  handled specially.
