@@ -6,7 +6,8 @@ gems. See [[Install]] for the sequence.
 ## Why it exists
 
 Everything after this phase is Ruby that assumes the gems are present:
-`bin/wile` loads `help_parser` (via the `HelpParser` autoload in `lib/wile.rb`) before anything else can happen,
+`bin/wile` loads `help_parser` (via the `HelpParser` autoload in
+`lib/wile.rb`) before anything else can happen,
 and so does [[bootstrap_fish|Bootstrap-Fish]].
 [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] guarantees the Ruby itself
 but installs none of the project's gems — and `wile install` can't fill
