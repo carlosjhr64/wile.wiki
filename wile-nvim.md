@@ -17,20 +17,19 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/nvim.rb:17-27`. The file list comes from
-`NvimFiles#nvim_files` (`lib/wile/autoloads/nvim_files.rb:14`):
-`README.md` first, then executable `bin/*` files, then `lib/**/*.rb` ranked
-by how the code requires itself — `lib/<project>.rb` first, then files in
-the order its `require_relative`/`autoload` lines pull them in
-(`nvim_ranks`, `nvim_files.rb:42`), then `lib/<project>/requires.rb`
-ordering (`more_ranks`, `nvim_files.rb:35`), then the rest sorted by depth.
-That sequence is right, but the mechanism is depth-major, not pull order:
-both rank lists end with a depth sort (`sort_by! { it.count('/') }`), and
-`more` is appended after `ranks` — so pull order survives only within the
-same depth. Live `wile nvim --list` happens to show pull order (all
-depth 2), but a deeper file pulled early would sort after a shallower
-file pulled later.
-With `--list` it prints the list; otherwise it `exec`s `nvim` with the files.
+The file list comes from `NvimFiles#nvim_files`: `README.md` first,
+then executable `bin/*` files, then `lib/**/*.rb` ranked by how the
+code requires itself — `lib/<project>.rb` first, then files in the
+order its `require_relative`/`autoload` lines pull them in
+(`nvim_ranks`), then `lib/<project>/requires.rb` ordering
+(`more_ranks`), then the rest sorted by depth. That sequence is
+right, but the mechanism is depth-major, not pull order: both rank
+lists end with a depth sort (`sort_by { it.count('/') }`), and `more`
+is appended after `ranks` — so pull order survives only within the
+same depth. Live `wile nvim --list` happens to show pull order (the
+ranked files are all at the same depth), but a deeper file pulled
+early would sort after a shallower file pulled later. With `--list`
+it prints the list; otherwise it `exec`s `nvim` with the files.
 Matchers filter the list by filename regex.
 
 ## Examples
