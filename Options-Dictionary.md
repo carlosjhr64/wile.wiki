@@ -40,10 +40,11 @@ allow-list with a deny-list behind it:
    does not parse at all. `wile list --verbose` prints
    `Unrecognized: verbose` and exits 64, because `--verbose` is
    not in the block — even though `--verbose` is arguably the most
-   common long flag in Linux (see [[Options in Other
-   Tools|Options-in-Other-Tools]]). Adding a flag to `bin/wile`
-   is what makes it *parseable*; it puts the flag on the global
-   allow-list as Reserved, it does not make it *available*.
+   common long flag in Linux
+   (see [[Options in Other Tools|Options-in-Other-Tools]]).
+   Adding a flag to `bin/wile` is what makes it *parseable*; it puts
+   the flag on the global allow-list as Reserved, it does not make
+   it *available*.
 2. **Per-task allow-list (each task's `*_USAGE` `Set`).** A task
    accepts only the options in its own `Set`. A flag that parses
    globally but is not in the task's `Set` is a usage error.
@@ -165,7 +166,7 @@ Only fourteen long names are actually accepted by any task today
 | `dump` | `content`, `gemfile` | Dump internal structure or data (`content --dump` prints the AST; `gemfile --dump` prints the generated Gemfile instead of writing it) |
 | `force` | `build`, `install`, `update`, `cp` | Bypass the clean-git gate / overwrite |
 | `format` | `list` | Output format (`list --format=dictionary`, `--format=name`) |
-| `list` | `list`, `nvim` | Print the list instead of doing the thing |
+| `list` | `nvim`, `test` | Print the list instead of doing the thing |
 | `name` | `methods` | Filter by list name (`--name=undefined`) |
 | `only` | `review` | Select only specified items (`--only=CSV`) |
 | `quiet` | `test` | Fault-only output (`test --quiet`) |
@@ -174,7 +175,7 @@ Only fourteen long names are actually accepted by any task today
 | `trace` | `cp` | Trace the cache copy (`Cache.new(trace:)`) |
 | `yes` | `dictionary`, `lexicon` | Assume yes to confirmation prompts |
 
-The other forty-four appear in no task's `Set` and are read
+The other forty-four appear in no built-in task's `Set` and are read
 by no code in `lib/`. They are a Reserved pool, listed in the
 Reserved section of the HELP block above: `config`, `detailed`,
 `output`, and `simulate` plus forty further flags for custom
@@ -318,9 +319,10 @@ one of those places is an incomplete adoption.
   because `-f` is force. `--format` is `-f` in rubocop, reek, and
   cucumber — all three tools Wile shells out to or alongside —
   and Wile cannot follow them.
-- `-l --list` — List items. `list` (the `+ task: comment`
-  lines) and `nvim` (print files instead of spawning the editor).
-  One meaning, loosely: "print the list instead of doing the thing".
+- `-l --list` — List items. `test` (print the test files instead of
+  running them) and `nvim` (print files instead of spawning the
+  editor). One meaning, loosely: "print the list instead of doing
+  the thing".
   Note the `ls -l` trap: a user who expects long format from `-l`
   will get list mode. The long name `--list` carries the meaning;
   the short is a convenience, not the definition.
@@ -338,8 +340,8 @@ one of those places is an incomplete adoption.
   not rescue it. In `review` it selects a subset of
   `AVAILABLE_CHECKS` (`content`, `order`, `reek`, `rubocop`),
   validated with "Unknown checks:" otherwise. It no longer switches
-  review to auto mode — `--all` does that now (see [[wile
-  review|wile-review]]).
+  review to auto mode — `--all` does that now
+  (see [[wile review|wile-review]]).
 - `-q --quiet` — Suppress non-essential output. `test` only
   (`test --quiet`, fault-only output). The strongest short
   consensus in the survey. The `--silent` synonym is an open
@@ -368,7 +370,8 @@ one of those places is an incomplete adoption.
 
 ## Reserved
 
-These forty-four are in `bin/wile` today and in no task's `Set`.
+These forty-four are in `bin/wile` today and in no built-in task's
+`Set`.
 All forty-four are recorded honestly as Reserved, meaning
 "parseable, not yet usable anywhere" (and being on the allow-list
 does not mean being used). Four of them are the named pool —
@@ -426,33 +429,34 @@ and `yes` gained theirs.
 
 So that the Reserved pool is not read as "everything common goes in":
 
-- `--recursive` / `-R` — Not in the HELP block. The long
-  name is consensus (`cp`, `rm`, `grep`, `diff`, `rsync`), and `-R`
-  is the only safe short (because `-r` is raw), but no Wile task
-  needs an optional-recursion flag: Wile's file walks
-  (`Project.rbfiles`, `Cache` copies, `compare`) are recursive by
-  design, not by option. Recorded here as the reserve entry to reach
-  for *if* a task ever gains a non-recursive mode — with `-R`,
+- `--recursive` / `-R` — In the HELP block as Reserved, accepted by
+  no task. The long name is consensus (`cp`, `rm`, `grep`, `diff`,
+  `rsync`), and `-R` is the only safe short (because `-r` is raw),
+  but no Wile task needs an optional-recursion flag: Wile's file
+  walks (`Project.rbfiles`, `Cache` copies, `compare`) are recursive
+  by design, not by option. Recorded here as the reserve entry to
+  reach for *if* a task ever gains a non-recursive mode — with `-R`,
   never `-r`.
-- `--interactive` / `-i` — Not added. The `cp`/`mv`/`rm`/`ln`
-  consensus (`-i` = prompt before overwrite) does not fit Wile,
-  whose prompts are already the default where they exist; an
-  `--interactive` flag that changed nothing would be decoration.
-  If Wile ever gains a non-interactive default, `--interactive`
-  (with `-i`) is the name to use — until then, `--yes` is the
-  confirmation flag, and it points the other way.
+- `--interactive` / `-i` — In the HELP block as Reserved, accepted by
+  no task. The `cp`/`mv`/`rm`/`ln` consensus (`-i` = prompt before
+  overwrite) does not fit Wile, whose prompts are already the
+  default where they exist; an `--interactive` flag that changed
+  nothing would be decoration. If Wile ever gains a non-interactive
+  default, `--interactive` (with `-i`) is the name to use — until
+  then, `--yes` is the confirmation flag, and it points the other
+  way.
 - `--silent` as a synonym for `--quiet` — Not added yet. GNU's
   table says every `--quiet` should accept `--silent`, and
   `sed`/`grep`/`head`/`tail` do. But in `help_parser`, a synonym
   is a second key a task must check (`options.quiet?` *or*
   `options.silent?`), which is plumbing cost for a synonym no Wile
   task needs today. See *Decisions*.
-- `--color` / `--no-color` — Not added here, because it belongs to
-  the Colors page. If a global `--color` / `--no-color` flag lands,
-  that flag belongs in this dictionary, long-only (no short: `-c`
-  is check), and this page should gain it then. Until then, color
-  has no flag in Wile, and this page does not pre-decide that
-  question.
+- `--color` / `--no-color` — `--color=WHEN` is in the HELP block as
+  Reserved; `--no-color` is not in the block at all. Color switching
+  belongs to the Colors page. If a global `--color` / `--no-color`
+  flag lands, it belongs in this dictionary as a live flag,
+  long-only (no short: `-c` is check). Until then, color has no live
+  flag in Wile, and this page does not pre-decide that question.
 - `--force` synonyms, `--yes` synonyms (`--assume-yes` from
   apt-get), `--check` synonyms — Not added. One spelling per
   meaning, per principle 2. Apt's `--assume-yes` is recorded only
@@ -460,7 +464,7 @@ So that the Reserved pool is not read as "everything common goes in":
 - Single-letter flags for task-specific concepts (`-b` for bump
   type, `-g` for git, and the like) — Not added. Task-specific
   selectors are positional arguments in Wile (`wile bump major`,
-  `wile dependencies git`, `wile order file dump`), not flags, and
+  `wile update gemspec`, `wile order file dump`), not flags, and
   the dictionary should stay a vocabulary of *cross-task* modifiers,
   not a second argument list.
 
