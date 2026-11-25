@@ -14,16 +14,15 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/dictionary.rb:14-40`. It runs `test/tc_dictionary
---verbose=silent`. If the test passes, prints `OK`. If it fails, it
-shows a `diff` of `.dictionary` vs the generated `tmp/.dictionary`
-(`diff --color` unless colorization is disabled, plain `diff`
-otherwise), and — unless
-`--check` — prompts `Update dictionary? [y/N]: ` and copies
-`tmp/.dictionary` over `.dictionary` on confirmation. Any other
-outcome prints `Fail` and exits `1`.
+It runs `test/tc_dictionary --verbose=silent`. If the test passes,
+prints `OK`. If it fails, it shows a `diff` of `.dictionary` vs the
+generated `tmp/.dictionary` (`diff --color` unless colorization is
+disabled, plain `diff` otherwise), and — unless `--check` — prompts
+`Update dictionary? [y/N]: ` and copies `tmp/.dictionary` over
+`.dictionary` on confirmation. Any other outcome prints `Fail` and
+exits `1`.
 
-The test (`cache/test/tc_dictionary`) extracts every word from `README.md`,
+The test (`test/tc_dictionary`) extracts every word from `README.md`,
 `bin/*`, and `lib/**/*.rb`, lowercases and dedupes them, and flags a word
 when *any* of its 3-letter chunks is absent from the compressed word list
 `test/cons.gz` (`unrecognized?` is `!each_cons(3).all? { VALID.include? }`).
@@ -49,8 +48,7 @@ $ wile dictionary --yes
 
 ## Gotchas
 
-- The prompt (`Utilities.confirm?`, `utilities.rb:76-82`) accepts
-  `Y`, `y`, `Yes`, or `yes` (`/^[Yy]([Ee][Ss])?$/`) — nothing longer.
-  `--yes` skips the prompt entirely
-  and copies `tmp/.dictionary` over `.dictionary` on a mismatch.
+- The prompt (`Utilities.confirm?`) accepts `y` or `yes` in any case
+  (`/^[Yy]([Ee][Ss])?$/`) — nothing longer. `--yes` skips the prompt
+  entirely and copies `tmp/.dictionary` over `.dictionary` on a mismatch.
 - `--check` never prompts; it reports the diff and exits `1` on mismatch.
