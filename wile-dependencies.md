@@ -17,15 +17,17 @@ Usage:
 ## How it works
 
 `Dependencies#dependencies` walks every Ruby file (`Project.rbfiles`,
-including shebang-ruby executables) and applies four scrape patterns
-(`DEPENDENCY_SCRAPES`): the `# wile: os` directive becomes OS
-dependencies; `# wile: require`, real `require` lines in non-comment
-code, and `autoload` lines become gem dependencies. Backtick / `system` /
-`spawn` scrapes are gone — OS dependencies come only from `# wile: os`
-declarations. Files matched by `.gemignore` count as development
-dependencies; the rest are runtime. Each name is resolved: `gem which`
-for gems (`gem_which`), `which` plus a version probe for commands
-(`os_which`). Unresolvable names warn in red and report as "Missing".
+including shebang-ruby executables) — and `.irbrc`, when tracked — and
+applies four scrape patterns (`DEPENDENCY_SCRAPES`): the `# wile: os`
+directive becomes OS dependencies; `# wile: require`, real `require`
+lines in non-comment code, and `autoload` lines become gem dependencies.
+Both directives accept comma-separated names. OS dependencies come only
+from `# wile: os` declarations, not from scraping shell-outs. Files
+matched by `.gemignore` count as development dependencies; the rest are
+runtime. Each name is resolved: `gem which` for gems (`gem_which`),
+`which` plus a version probe for commands (`os_which`). Unresolvable
+names are silently dropped: the resolver returns them with `type: nil`,
+and `geminfo` / `osinfo` select only `type == :gem` / `type == :os`.
 
 It always walks git-tracked files: `Project.rbfiles` is `Git.files`
 filtered to Ruby files, so an untracked `.rb` file is invisible until
@@ -58,7 +60,7 @@ $ wile dependencies
   `test/tc_rubocop`, `test/tc_cucumber_slow`, `test/tc_tags`,
   `test/tc_lexicon`, `.irbrc`) — a real `require` counts, `# wile: require`
   counts, and a bare `# require` counts for nothing. See
-  [[Technical Debt|Technical-Debt]] and [[wile gemfile|wile-gemfile]].
+  [[wile gemfile|wile-gemfile]].
 - The scrape is regex-based, not AST-based; unusual formatting can miss or
   misclassify.
 - OS commands are surfaced by the Prism `OsScanner` in `tc_comments`
