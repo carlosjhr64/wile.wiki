@@ -1,12 +1,7 @@
 # bootstrap_ruby_gems
 
-Phase 2 of the fresh-machine install story: satisfy the project's gems.
-
-**Status: landed** — upstream `a1b6e6c` (2026-10-21), preceded by
-`3e7ed65` "Bundle update", the lockfile refresh the script itself
-would produce. Current as of `05aa1c8` (2026-11-21). It is a Ruby
-script, confirm-gated, and the README's INSTALL block no longer
-carries a `# TODO` marker on its line.
+Phase 2 of the fresh-machine install story: satisfy the project's
+gems. See [[Install]] for the sequence.
 
 ## Why it exists
 
@@ -29,8 +24,7 @@ fetches nothing. This phase is the one that downloads.
    design.)
 2. **Arguments.** `-h`/`--help` prints usage, `-v`/`--version` prints
    `.version`; anything else unknown exits **64**. A recognized flag
-   anywhere wins first, so `--help --bogus` exits 0 — the known
-   bootstrap-flags residue, kept family-wide.
+   anywhere wins first, so `--help --bogus` exits 0.
 3. **`verify_rbenv!`.** `~/.rbenv/bin/rbenv` must be executable *and*
    `rbenv` must resolve in `PATH`; otherwise it exits **69**
    (`EX_UNAVAILABLE`) with run-`./bin/bootstrap_ruby_rbenv`-first and
@@ -45,23 +39,28 @@ fetches nothing. This phase is the one that downloads.
    **78** (`EX_CONFIG`), naming expected vs. found, in the
    established shape.
 
-Exit codes are classified by cause since 2026-10-22 (upstream
-`2983a35`); see [[Exit Codes|Exit-Codes]]. Declining the confirm
-prompt exits 1.
-
 No Linux gate — deliberately. This script never leaves Ruby-land:
-`gem` and `bundle` behave the same on any OS with an rbenv Ruby, and
-as a standalone script it is fine anywhere. Gates mirror what a script
-actually depends on, not family uniformity. (Carlos's decision,
-2026-10-21.)
+`gem` and `bundle` behave the same on any OS with an rbenv Ruby.
+Gates mirror what a script actually depends on, not family
+uniformity.
+
+## Exit codes
+
+Exit codes are classified by cause: 64 usage, 66 missing project
+files, 69 unavailable prerequisite (rbenv missing, or the gems
+don't load after the update), 71 a command failed (`gem update`,
+`bundle update`, `rbenv rehash`), 78 configuration state (the
+running Ruby is not the project Ruby). Declining the confirm
+prompt exits 2 (`EX_NO`). See
+[[Exit Codes|Exit-Codes]] and [[Wile Sysexits|Wile-Sysexits]].
 
 ## What it does
 
 After one confirm prompt (default No; `y`/`yes`, any case; EOF
 declines cleanly):
 
-1. `gem update bundler` — an *upgrade*, not an install: Ruby 4.0.7
-   already ships bundler as a default gem (4.0.20).
+1. `gem update bundler` — an *upgrade*, not an install: bundler
+   already ships as a default gem with the project Ruby.
 2. `bundle update --all` — not `install`: a fresh clone has no
    lockfile commitments to honour, so resolve everything to the
    newest the Gemfile allows.
@@ -81,37 +80,8 @@ load, so this script run standalone on a Ruby whose gem home
 lacks `colorize` dies with a LoadError before its gates run.
 In the documented sequence the rbenv postamble installs
 `colorize` into the target Ruby — but only if you accept its
-prompt (declining exits 1). Decline it, and this LoadError is
+prompt (declining exits 2). Decline it, and this LoadError is
 what you will meet next.
-
-Verified on the VM (2026-10-21): every gate aborts before the
-prompt when it should — wrong `.ruby-version`, right version under a
-wrong rbenv root, missing rbenv, missing project files — and a real
-end-to-end run in a copy of the repo upgraded bundler
-4.0.20 → 4.0.23, updated the bundle, and left `help_parser` loading
-under `bundle exec`.
-
-## Possible TODOs (review findings, 2026-10-21)
-
-- **No end verification — landed in `e47fd7e` (2026-10-22).** The
-  design called for proving, at the end, that the gems the next
-  phases need actually load — `help_parser` above all — following
-  the pattern [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] set with
-  its "Ruby verified" check. `verify_gems!` now does exactly that:
-  after `rbenv rehash`, it runs the resolved Ruby with
-  `-rbundler/setup -rhelp_parser` as a child, and any failure exits
-  **69** (`EX_UNAVAILABLE`) instead of printing "setup complete".
-  The nit is fixed in `c514e4b`: the child call now passes
-  `err: File::NULL` (`bin/bootstrap_ruby_gems:49`), so the failure
-  path no longer prints Bundler's `GemNotFound` backtrace to stderr.
-- **`.version` is read but not guarded — closed in `3591e3f`.**
-  `--version` does `File.read('.version')`, but `.version` was
-  not one of the project-root files checked in gate 1, so in a
-  directory with `.ruby-version` and `Gemfile` but no `.version`,
-  `--version` died with an `Errno::ENOENT` backtrace instead of
-  the clean root-directory abort. `3591e3f` added `.version` to
-  `ROOT_FILES`; verified fixed the same day (clean abort; the root
-  abort exits 66 since the 2026-10-22 exit-code pass).
 
 ## Known side effect, accepted
 
@@ -119,4 +89,4 @@ under `bundle exec`.
 whenever a version moves. That interacts with `wile install`'s
 clean-tree gate at the end of the sequence; in the
 clone-is-the-configuration model, the updated lockfile is the user's
-to commit. See [[Technical Debt|Technical-Debt]].
+to commit.
