@@ -24,9 +24,9 @@ back as the same ongoing conversation in that project — see
 
 `agy` has a registry row: the TSV reads `agy agy --version`, so
 `wile oscheck` probes it like every other row. What also exists
-is a gemspec requirement, `agy: 1.5`, scraped from `.bin/pane`'s
-`system('agy -c')` call by the dependencies scrape, with the
-version probed live at `wile update` time. Corollary: run
+is a gemspec requirement, `agy: 1.5`, declared in `.bin/pane`'s
+`# wile: os` directive, with the version probed live at
+`wile update` time. Corollary: run
 `wile update` on a machine without `agy` and the row drops out
 silently — the missing-command warning fires only under verbose
 output, which the update does not use.
