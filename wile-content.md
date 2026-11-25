@@ -24,6 +24,9 @@ and emits a normalized outline: `def Scope#name` lines for methods,
 lines for everything a method body references. `Content` then colors
 each name:
 
+- **gray** — a call on a variable, ivar, global, or other expression
+  (`var#method`, `@ivar#method`, `*#method`): skipped for resolution,
+  never red
 - **green** — defined in this file (`@mlc`, from
   `CodeStats.method_line_count`)
 - **light blue** — a `Const.method` form the pristine Ruby subprocess
