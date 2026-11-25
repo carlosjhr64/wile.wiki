@@ -116,7 +116,7 @@ still copies them.
   `.config.fish`.
   The 11-pane session it expects is not created by anything in the
   template — no tmuxinator configuration ships with it; see
-  [[Technical Debt|Technical-Debt]]. Full documentation: [[pane]].
+  [[Workstation]]. Full documentation: [[pane]].
 - **`.bin/panes`** — broadcasts a command (default: `pane <n>`) to all
   tmux panes running fish. Full documentation: [[panes]].
 
@@ -167,8 +167,8 @@ required by them, not run; `cons.gz` is data). The template ships
 [[Test Naming Conventions|Test-Naming-Conventions]] for the
 `tc_ut_*` naming form.
 
-- **`test/tc_rubocop`** — all git-tracked Ruby files pass
-  `rubocop --config .rubocop.yml`.
+- **`test/tc_rubocop`** — all git-tracked Ruby files (excluding `cache/`)
+  pass `rubocop --config .rubocop.yml`.
 - **`test/tc_reek`** — all git-tracked `.rb` files (excluding `cache/`)
   pass `reek --config .reek.yml`.
 - **`test/tc_ruby_syntax`** — all git-tracked Ruby files pass `ruby -c`.
@@ -176,7 +176,8 @@ required by them, not run; `cons.gz` is data). The template ships
   over `lib/**/*.rb`, `bin/*`, `test/tc_*`, and `test/test_helper.rb`,
   and reports if it changed. It never fails on a change.
 - **`test/tc_tasks_test`** — warns (never fails) when a task in
-  `lib/wile/tasks/` has no matching `features/wile_<task>.feature`.
+  `lib/<project>/tasks/` has no matching
+  `features/<project>_<task>.feature`.
 - **`test/tc_version`** — `.version`, the first `bin/*`
   executable's `--version`, the gemspec, and the README all agree
   with `.version`, the authoritative version source; the README's
@@ -189,7 +190,8 @@ required by them, not run; `cons.gz` is data). The template ships
 - **`test/tc_encoding`** — git-tracked text files are valid UTF-8;
   non-ASCII lines are reported.
 - **`test/tc_comments`** — no side-comments contain `'"/)\}]`
-  (Prism-based).
+  (Prism-based). It also checks magic/doc comment ordering, and
+  warns on undeclared OS shell-outs (the OsScanner).
 - **`test/tc_dependency_scrapes`** — lints `require`,
   `require_relative`, `autoload`, and `# wile: require` /
   `# wile: os` lines so the dependency scraper can read them:
@@ -218,15 +220,12 @@ required by them, not run; `cons.gz` is data). The template ships
   mock utilities. It also sets `Encoding.default_external =
   Encoding::UTF_8` and the colour gate (colour only on a tty, with
   `NO_COLOR` unset and `TERM` not `dumb`), so every runner inherits
-  both. The module inside is still named `TestModule`; only the
-  filename changed.
+  both. The module inside is `TestModule`.
 - **`test/cons.gz`** — gzipped word list backing the dictionary test.
 
 Wile's own `test/` and the template's `test/` now carry the same
 gate set: both ship `tc_tags` and `tc_lib_tests`. The root-only files
-under `test/` are the 36 custom unit tests, `test/tc_ut_*`; there is no
-`test/local/sample.rb` — the `sample.rb` fixture lives in
-`features/fixtures/`.
+under `test/` are the 36 custom unit tests, `test/tc_ut_*`.
 
 ### `features/`
 
