@@ -16,16 +16,12 @@ Usage:
 
 ## How it works
 
-`lib/wile/tasks/build.rb:15-24`. Without `--force`, `verify_build`
-(`build.rb:27-31`)
-requires a clean git tree (`Git.clean!`,
-`lib/wile/autoloads/git.rb:18-20`), no leftover `.gem` file
-(`GemUtils#clean!`, `lib/wile/autoloads/gem_utils.rb:49-51`), and a
-fresh gemspec (`GemUtils#ready!`, `gem_utils.rb:33-38`) — the gemspec
-must have been touched within the last 5 minutes, so a stale gemspec
-is never built. With `--force` the whole verify chain is skipped,
-including `ready!`. Finally `GemUtils#build!` runs
-`gem build <project>.gemspec` (`gem_utils.rb:53-56`).
+Without `--force`, `verify` requires a clean git tree (`Git.clean!`),
+no leftover `.gem` file (`GemUtils#clean!`), and a fresh gemspec
+(`GemUtils#ready!`) — the gemspec must have been touched within the
+last 5 minutes, so a stale gemspec is never built. With `--force`
+the whole verify chain is skipped, including `ready!`. Finally
+`GemUtils#build!` runs `gem build <project>.gemspec`.
 
 ## Examples
 
