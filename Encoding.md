@@ -9,22 +9,17 @@ entry point has to say UTF-8 out loud, before anything else runs.
 
 ## The line
 
-Every Wile executable carries the line, as its first statement
-after the shebang and the `# frozen_string_literal: true` magic
-comment, and before any `require`. Test runners get it
-transitively: each runner begins with
-`require_relative 'test_helper'`, and `test/test_helper.rb`
-carries the line at line 3, before any other require:
+Every Wile entry point carries the line, as its first statement,
+before any `require`:
 
 ```ruby
 Encoding.default_external = Encoding::UTF_8
 ```
 
-In `bin/wile` it sits at line 4. The placement is the whole
-point: it runs before any library is loaded, before any thread
-is spawned, and before any file or stream is opened, so the rest
-of the process behaves exactly as it would have under a UTF-8
-locale.
+The placement is the whole point: it runs before any library is
+loaded, before any thread is spawned, and before any file or
+stream is opened, so the rest of the process behaves exactly as
+it would have under a UTF-8 locale.
 
 Note what the line is *not* about. Ruby source files are
 already UTF-8 by default, so a UTF-8 literal in the source
@@ -38,7 +33,7 @@ On a desktop session, `LANG` is typically something like
 `en_US.UTF-8`, and Ruby quietly defaults to UTF-8. But Wile is
 also run where no such locale exists: minimal installs, headless
 servers, containers, systemd units, chroots, CI runners, and
-this VM, whose locale is `POSIX`. There, Ruby sets
+machines whose locale is `POSIX`. There, Ruby sets
 `Encoding.default_external` to US-ASCII.
 
 A file read under that default comes back tagged US-ASCII.
@@ -56,11 +51,10 @@ uncaught `ArgumentError` is a software error (see
 [[Wile Sysexits|Wile-Sysexits]]), so the run ends with exit code 70
 and a backtrace, for what is really a locale misconfiguration.
 
-Verified on this VM with Ruby 4.0.7: under `LC_ALL=C`,
-`Encoding.default_external` reports US-ASCII and matching a
-regex against a UTF-8 file's contents raises the error above;
-with the line in place first, it reports UTF-8 and the match
-succeeds.
+Under `LC_ALL=C`, `Encoding.default_external` reports US-ASCII
+and matching a regex against a UTF-8 file's contents raises the
+error above; with the line in place first, it reports UTF-8 and
+the match succeeds.
 
 ## Why not `-E UTF-8`?
 
@@ -93,12 +87,24 @@ because a library does not own its host process's encoding.
 
 ## Where the line lives
 
-As of Wile `35eaf60` (16 November 2026), verified by searching the tree:
+- `bin/wile`, all six `bin/bootstrap_*` install scripts, and
+  `bin/maint_generate_cons`
+- `cache/git/hooks/pre-commit`
+- Every `tc_*` test runner in `test/` and its twin in
+  `cache/test/`, transitively: each runner requires
+  `test_helper`, and `test/test_helper.rb` (and its
+  `cache/test/` twin) carries the line before any other
+  require. The template gates require it first; the unit-test
+  runners first require a stdlib helper (`tmpdir`,
+  `stringio`, `etc`, `fileutils`) and then `test_helper` —
+  stdlib loads that read no external data, so the line still
+  runs before any file is opened or any project code loads.
 
-- `bin/wile`, all six `bin/bootstrap_*` install scripts, and `bin/maint_generate_cons` (which also carries the line)
-- `cache/git/hooks/pre-commit` (line 6)
-- Every `tc_*` test runner in `test/` and its twin in `cache/test/`, transitively: each runner begins with `require_relative 'test_helper'`, and `test/test_helper.rb` (and its `cache/test/` twin) carries the line at line 3, before any other require. The shared helper is therefore `test_helper.rb` itself (the former `test_module.rb` was renamed to it in `310ad44`), not a file loaded after a runner that already set the encoding.
+Two executables do not carry it: `.bin/pane` and `.bin/panes`
+(and their `cache/.bin/` twins). The generated project's
+`bin/<project>` does not either — the template
+`cache/bin/project.erb` has no line.
 
-## Former gap, closed by test_helper.rb
-
-Three test runners once lacked the line directly — `test/tc_comments`, `test/tc_cucumber`, and the template-only `cache/test/tc_lib_tests`. Since `310ad44` (in Wile `5a1c812`) that gap is closed a different way: every `tc_*` runner begins with `require_relative 'test_helper'`, and `test/test_helper.rb` (and its `cache/test/` twin) carries the line at line 3, so every runner gets the Encoding line transitively before any other require. No runner is left without it. A failure with `invalid byte sequence in US-ASCII` from one of these runners is therefore a real encoding problem in the code or fixture under test, not a missing line.
+A failure with `invalid byte sequence in US-ASCII` from a test
+runner is therefore a real encoding problem in the code or
+fixture under test, not a missing line.
