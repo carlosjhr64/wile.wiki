@@ -24,7 +24,6 @@ floor, exiting 69 below it. Fish itself is not a Wile requirement
 the directory-jump and arrival-hook plugins below, the way the
 workflow uses it.
 
-Current as of wile `79e2efe` (2026-11-25), version `0.8.261124`.
 The README's INSTALL block is the short form; this page is the
 long form: what each step does, why it is there, and what to do
 when it bites.
@@ -44,10 +43,10 @@ $ ./bin/bootstrap_system_commands
 $ ./bin/bootstrap_install_neovim
 ```
 
-Then, in fish:
+Once `fish` is installed, start a `fish` shell (or open a terminal
+running `fish`), install `wile`, and scaffold your first project:
 
 ```console
-$ fish
 $ goto wile # takes you to the wile directory
 $ wile install
 $ cd .. # a reasonable place you might set up a new project
@@ -79,23 +78,25 @@ Each script gates only on what it actually needs to do its job
 (see [[Home]] — "The environment is part of the project"). That is
 why some scripts gate on Linux and some do not: the ones doing
 apt/dpkg/chsh work gate on Linux; the gems and fisher scripts never
-leave Ruby/fish-land and do not. Do not read a missing Linux gate
-as an oversight, and do not propose one where the work does not
-need it.
+leave Ruby/fish-land and do not.
 
 Every script is confirm-gated, and every prompt defaults to No.
 Nothing runs without your say-so; declining aborts the script
 rather than forcing anything. A closed stdin (EOF) declines
 cleanly instead of hanging.
 
-Declining a prompt exits 2 (`EX_NO`). The one exception is the
-first script's opening prompt, which offers to install the two
-gems the scripts themselves need (`help_parser`, `colorize`) into
-the bootstrap Ruby; declining that one exits 1. A step that fails
-exits 1; a step that needs you to restart your shell and re-run
-exits 78. Exit codes are classified by cause — see
-[[Exit Codes|Exit-Codes]] and [[Wile Sysexits|Wile-Sysexits]] for
-the full vocabulary.
+Declining a prompt usually exits 2 (`EX_NO`): the run stops
+because you said no. There are three other shapes. The first
+script's opening prompt — offering to install the two gems the
+scripts themselves need (`help_parser`, `colorize`) into the
+bootstrap Ruby — exits 1 on a decline. A decline that only skips
+an optional step lets the script finish, exit 0. And a decline
+that leaves a prerequisite missing ends with that prerequisite's
+code, 69. A failure exits by its cause — a missing prerequisite
+is 69, a failed child command is 71, a checksum mismatch is 65,
+a restart-and-rerun is 78 — and an unclassified error exits 1.
+See [[Exit Codes|Exit-Codes]] and [[Wile Sysexits|Wile-Sysexits]]
+for the full vocabulary.
 
 ## Under the hood: the three mechanisms to understand
 
@@ -123,7 +124,7 @@ different Ruby version.
 
 The practical consequences:
 
-- Inside the `wile` clone, `.ruby-version` (currently `4.0.7`)
+- Inside the `wile` clone, `.ruby-version` (e.g. `4.0.7`)
   selects the right Ruby automatically, once rbenv shims are on
   your PATH.
 - Outside it, pin the invocation explicitly, as the README does:
@@ -200,218 +201,90 @@ It has two guards worth knowing before you run it:
   guard working as intended, making sure you install what the
   gemspec currently says.
 
-## Step by step, and what each step actually does
+## Step by step
+
+Each script's own page has the full detail — gates, phases, and
+exit codes. The summaries below say what each step provisions
+and the one or two things that catch people out.
 
 ### 1. `bootstrap_ruby_rbenv` — the Ruby
 
-See [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]] for the full
-page. In short, a preamble, four phases, and a postamble:
-
-- **Preamble.** If `help_parser` or `colorize` is missing from
-  the running bootstrap Ruby, it offers a confirm-gated
-  `gem install --user-install` of the missing ones (declining
-  exits 1, an install failure exits 71, a load failure after
-  installing exits 69).
-1. **Build dependencies.** Checks each of the 12 packages needed
-   to compile Ruby (`autoconf`, `build-essential`, `git`, `patch`,
-   `rustc`, `libffi-dev`, `libgmp-dev`, `libncurses-dev`,
-   `libreadline-dev`, `libssl-dev`, `libyaml-dev`, `zlib1g-dev`)
-   and installs only the missing ones with
-   `sudo apt-get install` (confirm first). Without apt, it prints
-   the generic parts list and asks you to proceed on your word.
-   This is the one place in the chain where `git` is the script's
-   own requirement, not Ruby's — it clones rbenv and ruby-build
-   below.
-2. **rbenv.** If rbenv is already on PATH, it reports "rbenv
-   found" and returns at once — no clone, no config. Otherwise
-   it clones `rbenv/rbenv` into `~/.rbenv` if needed, detects
-   your shell from the parent process (falling back to
-   `$SHELL`), and runs `rbenv init <shell>`, which writes the
-   config itself.
-3. **ruby-build.** Clones or refreshes
-   `$(rbenv root)/plugins/ruby-build` — the plugin that knows how
-   to build each Ruby version. A failed `git pull` here just
-   prints "proceeding anyway…" and continues.
-4. **The Ruby itself.** Reads the version from `.ruby-version`
-   and runs `rbenv install` + `rehash` if it is missing, then
-   verifies `` ruby -e 'print RUBY_VERSION' `` equals that
-   version.
-- **Postamble.** After the phases, it checks `help_parser` and
-  `colorize` in the just-installed target Ruby and, if any are
-  missing, offers a confirm-gated `gem install` into that Ruby
-  (declining exits 2, an install failure exits 71), with
-  `rbenv rehash` after a successful install. This is what
-  closes the clean-gem-home gap for the documented sequence —
-  but only if you accept its prompt (see the gems step below).
-
-It must run from a project root: `.version` and `.ruby-version`
-must both exist and be non-empty, or it exits 66 — and that
-applies to `--help` too, by design.
+See [[bootstrap_ruby_rbenv|Bootstrap-Ruby-Rbenv]]. Provisions
+Ruby itself, via rbenv: build dependencies, rbenv, the
+ruby-build plugin, and the Ruby named in `.ruby-version`. It
+must run from a project root, and it may take two runs with a
+shell restart between them — that still counts as the one phase.
+Its preamble and postamble offer to install the two gems the
+scripts themselves need (`help_parser`, `colorize`), first into
+the bootstrap Ruby, then into the new target Ruby.
 
 ### 2. `bootstrap_ruby_gems` — the gems
 
 See [[bootstrap_ruby_gems|Bootstrap-Ruby-Gems]]. After its gates
-(project root: `.version`, `.ruby-version`, and `Gemfile` all
-present; rbenv present and initialized; running
-Ruby exactly matching `.ruby-version` under the rbenv root),
-one confirm prompt runs:
-
-1. `gem update bundler` — an *upgrade*, not an install: Ruby
-   4.0.7 already ships bundler as a default gem.
-2. `bundle update --all` — not `install`: a fresh clone has no
-   lockfile commitments to honour, so everything resolves to the
-   newest the Gemfile allows. This is the one phase that
-   downloads gems; `wile install` later installs with
-   `--local` and fetches nothing, so it cannot fill this gap.
-3. `rbenv rehash` — so the new gem executables get shims.
-4. `verify_gems!` — runs the resolved Ruby with
-   `-rbundler/setup -rhelp_parser` as a child, proving the gems
-   the next phases need actually load. A failure here exits 69
-   instead of printing "setup complete".
-
-Clean-gem-home caveat: `lib/wile.rb` requires `colorize` at
-load, so this script run standalone on a Ruby whose gem home
-lacks `colorize` dies with a LoadError before its gates run.
-In the documented sequence the rbenv postamble installs
-`colorize` into the target Ruby — but only if you accept its
-prompt. Decline that prompt (exit 2) and this LoadError is
-what you will meet next.
-
-No Linux gate, deliberately: everything here is Ruby-land work
-that behaves the same anywhere an rbenv Ruby runs.
+(project root, rbenv present and initialized, the running Ruby
+exactly matching `.ruby-version` under the rbenv root), one
+confirm prompt upgrades bundler, runs `bundle update --all`,
+rehashes, and verifies the gems load. One catch: the script
+itself needs `colorize` at load, so on a Ruby whose gem home
+lacks it, it dies with a LoadError before its gates run. In the
+documented sequence the rbenv postamble installs `colorize`
+into the target Ruby — but only if you accept its prompt.
 
 ### 3. `bootstrap_fish` — the shell
 
-See [[bootstrap_fish|Bootstrap-Fish]]. Gates: Linux, then rbenv
-present at `~/.rbenv/bin/rbenv` (the exact path the generated
-config line will point at — probing `which rbenv` would let it
-write an init line for an rbenv that is not there). Then:
-
-1. **Ensures fish `>= 4.0`.** If the installed fish qualifies,
-   it reports it and moves on. Otherwise it checks the apt
-   candidate *first*: if the distro archive's candidate is too
-   old, it skips the apt attempt entirely rather than installing
-   a fish that still fails the requirement (see gotchas).
-2. **Configures rbenv in fish.** Appends
-   `status --is-interactive; and ~/.rbenv/bin/rbenv init - --no-rehash fish | source`
-   to `~/.config/fish/config.fish` (confirm first; idempotent —
-   if the file already mentions `rbenv init`, it skips).
-3. **Offers fish as the default shell.** `chsh -s <fish>`
-   (declining just skips the step; a failed `chsh` exits 71).
-
-This script deliberately does *not* install fisher or the
-plugins — that is the next phase.
+See [[bootstrap_fish|Bootstrap-Fish]]. Ensures fish `>= 4.0`
+(checking the apt candidate first, so it never installs a fish
+that still fails the floor), appends the rbenv init line to
+`~/.config/fish/config.fish`, and offers fish as the default
+shell. It deliberately does not install fisher or the plugins —
+that is the next phase.
 
 ### 4. `bootstrap_fisher_plugins` — the plugins
 
 See [[bootstrap_fisher_plugins|Bootstrap-Fisher-Plugins]].
-Gates, in order: fish on PATH `>= 4.0`, Ruby `>= 4.0`
-(`pkg-goto`'s directory matching is an embedded Ruby script),
-and `curl` (Fisher downloads with it). Then, confirm-gated:
-
-1. **Fisher**, with the official one-liner (only when missing;
-   when present, `fisher install jorgebucaran/fisher` refreshes
-   it), re-verified afterwards at `>= 4.4`.
-2. **The plugins**, unconditionally, in this order:
-
-   ```console
-   $ fisher install carlosjhr64/pkg-goto
-   $ fisher install carlosjhr64/theme-local
-   ```
-
-Mind the names: the repo is **pkg-goto** — `carlosjhr64/goto`
-404s. The expected end state of `~/.config/fish/fish_plugins`
-is `jorgebucaran/fisher`, `carlosjhr64/theme-local`, and
+Installs Fisher, then `carlosjhr64/pkg-goto` and
+`carlosjhr64/theme-local`. If Fisher is already `>= 4.4` the
+script reports it and moves on; otherwise it runs the official
+install one-liner and re-verifies at `>= 4.4`. Mind the names:
+the repo is **pkg-goto** — `carlosjhr64/goto` 404s. The expected
+end state of `~/.config/fish/fish_plugins` is
+`jorgebucaran/fisher`, `carlosjhr64/theme-local`, and
 `carlosjhr64/pkg-goto`.
-
-No project-root guard, deliberately: this script operates on
-`$HOME`'s fish configuration, not the project tree, so it works
-from anywhere. No Linux gate either, for the same reason as the
-gems script — it is all fish-level work.
 
 ### 5. `bootstrap_system_commands` — the apt tools
 
 See [[bootstrap_system_commands|Bootstrap-System-Commands]].
-It installs only what Wile and the template actually invoke,
-checking presence per command and installing only the missing
-set with one `sudo apt-get update` and one targeted
-`sudo apt-get install -y`:
-
-| Command | Tier | Why |
-|---|---|---|
-| `diff` | **required** | `wile dictionary`, `wile lexicon`, `wile compare`, and the template's `tc_dictionary`/`tc_lexicon` shell out to it (GNU diff, installed as the `diffutils` package) |
-| `pandoc` | **required** | `wile update` generates the man page from markdown through it |
-| `tmux` | optional | Only `.bin/pane` / `.bin/panes` presume it; nothing in Wile itself invokes it |
-| `ncal` | optional | Only the calendar pane in `.bin/pane` uses it |
-
-Presence-only, no version floors — `wile oscheck` probes the
-installed version and compares it against no floor. For the
-apt four,
-presence plus a current distro is a reasonable stand-in
-meanwhile; the one command whose version genuinely matters is
-`nvim`, and it is not here. No project-root guard: it installs
-system commands and never touches the project tree. A Linux
-gate is correct here — this script's install work *is* apt work
-on a Debian-family Linux. For users on other Linux systems the
-table above is the *what*; translating it to their package
+Installs the commands Wile and the template actually invoke:
+`diff` and `pandoc` (required), `tmux` and `ncal` (optional) —
+presence-only, no version floors, one `sudo apt-get update`
+and one targeted install of just the missing set. A Linux gate
+is correct here: this script's install work *is* apt work on a
+Debian-family Linux. For users on other Linux systems the
+command list is the *what*; translating it to their package
 manager is theirs.
-
-The base system is assumed, not installed: `bash`, `cat`, `grep`,
-`man`, `sort`, and friends are what any sensible Linux already
-has. If one is genuinely missing,
-[[wile oscheck|wile-oscheck]] shows it and the
-distro's base install is the fix, not this script.
 
 ### 6. `bootstrap_install_neovim` — the editor
 
 See [[bootstrap_install_neovim|Bootstrap-Install-Neovim]].
-`nvim` is split out of the system-commands script by design: it
-is not an apt install, and apt cannot reach the latest stable
-anyway (Debian 12 ships neovim 0.7.2, Ubuntu 24.04 ships 0.9.5).
-This script installs the **latest stable** prebuilt release
-from the upstream Neovim GitHub releases into `~/.local` — no
-pinned version — with no sudo anywhere: it installs into your
-home, and sudo is used only with `apt-get`.
-
-Gates, all exit 69: Linux (the release binary is a Linux
-build), `x86_64` only, and `curl` + `tar`. One API fetch reads
-both the latest version and the tarball's SHA256 digest; the
-tarball downloads to a temp dir and is checksum-verified
-*before* anything is touched — a mismatch exits 65 and leaves
-a working older nvim fully intact. Only a verified archive
-reaches extraction, which replaces `~/.local/lib/nvim` and
-`~/.local/share/nvim/runtime` wholesale so no stale runtime
-files survive to mismatch the new binary. End verification
-re-probes the installed version against the latest, and warns
-if `~/.local/bin` is not in your PATH — the one thing the
-script cannot do for your shell.
+Installs the latest stable prebuilt Neovim release from
+upstream into `~/.local` — no pinned version, no sudo. It is
+split out because it is not an apt install, and apt cannot
+reach the latest stable (Debian 12 ships neovim 0.7.2, Ubuntu
+24.04 ships 0.9.5). The tarball is checksum-verified before
+anything is touched, so a mismatch leaves a working older
+nvim intact; extraction replaces the runtime dirs wholesale.
+End verification warns if `~/.local/bin` is not on your PATH.
 
 ### 7. `wile install`, then your first project
 
-Once the six phases are done, you are in fish, in the clone,
-with its environment applied:
-
-```console
-$ fish
-$ goto wile
-$ wile install
-```
-
-Then, from a reasonable place to put a new project, pin the
-Ruby for the one command run outside the clone, and `goto`
-into the new project so *its* environment applies:
-
-```console
-$ cd ..
-$ RBENV_VERSION=4.0.7 wile mkdir awesome
-$ goto awesome
-```
-
-`wile mkdir` scaffolds the new project from the `cache/`
-template — same directories, same test layout, same dotfiles —
-so the new project arrives with its own `.config.fish`,
-`.greeting`, and `.ruby-version`, ready for the same
-`goto`-arrival mechanism.
+The rest is the tail of the short form above: start a fish
+shell, `goto wile`, `wile install`, then scaffold your first
+project from outside the clone with the Ruby pinned to the
+clone's `.ruby-version`. `wile mkdir` scaffolds the new project
+from the `cache/` template — same directories, same test layout,
+same dotfiles — so the new project arrives with its own
+`.config.fish`, `.greeting`, and `.ruby-version`, ready for the
+same `goto`-arrival mechanism.
 
 ## Gotchas, and how to resolve them
 
@@ -537,10 +410,12 @@ so a row is either found or missing. It iterates the whole
 project Wile helps maintain, not just Wile's own requirements.
 So:
 
-- Missing on `diff`, `pandoc`, `fish`, `fisher`, `pkg-goto`,
-  `theme-local`, `nvim`, `tmux`, `ncal`, `rbenv`, `git` — act
-  on it; those are the install story above.
-- Missing on `GET`, `ripper-tags`, `stree`, `todo.sh`, `xdg-open`
+- Missing on `diff`, `pandoc`, `fish`, `jorgebucaran/fisher`,
+  `carlosjhr64/pkg-goto`, `carlosjhr64/theme-local`, `nvim`,
+  `tmux`, `ncal`, `rbenv`, `git`, `ripper-tags` — act
+  on it; those are the install story above, and the test suite
+  runs `ripper-tags`.
+- Missing on `GET`, `stree`, `todo.sh`, `xdg-open`
   — costs you nothing unless you personally use the tool; no
   Wile code ever runs them. Do not chase probe rows green
   for their own sake.
@@ -550,10 +425,9 @@ So:
 - Green from a bootstrap script is not identical to a row in
   `wile oscheck`: the system-commands script checks presence
   only, not versions, so a present-but-old `tmux` passes the
-  script while oscheck just reports the old version. That split
-  is deferred, not a contradiction.
+  script while oscheck just reports the old version.
 
-The one row whose workflow was missing, `tmuxinator`, is closed:
+The `tmuxinator` row has no install step of its own:
 the gem itself is a runtime dependency of wile, and the
 configuration is the wiki-only reference project in
 [[Workstation]] — a sample, not a config shipped in project git.
