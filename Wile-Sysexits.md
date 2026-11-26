@@ -5,8 +5,7 @@ defined in `lib/wile/sysexits.rb`. A failure that needs a specific
 code is raised as a message starting with the code's label —
 `NOINPUT: ...`, `DATAERR: ...` — and the dispatcher translates the
 label to the code. A message with no label exits 1. Companion to
-*Exit Codes* ([[Exit Codes|Exit-Codes]], the exhaustive 0–255
-reference).
+[[Exit Codes|Exit-Codes]] (the exhaustive 0–255 reference).
 
 ## 0, 1, 2: success, failed, stopped
 
