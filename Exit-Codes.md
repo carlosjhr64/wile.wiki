@@ -65,7 +65,7 @@ Patterns and ranges that are not per-code definitions:
 | 1 |  | Differences found. | GNU diff |
 | 1 |  | Uncaught exception of any class, abort, or exit(false); also a bad ruby command-line option. | Ruby (MRI) |
 | 1 |  | Generic HelpParserException. | help_parser |
-| 1 |  | RuntimeError from a task: a regular, user-facing failure. | Wile |
+| 1 |  | Unlabeled RuntimeError from a task: a regular, user-facing failure. | Wile |
 | 1 |  | Fallback in Bundler::FriendlyErrors: any error that is not a BundlerError exits 1. | Bundler |
 | 1 |  | A Thor::Error, when the CLI defines exit_on_failure? as true. | Thor |
 | 1 |  | One or more offenses found at or above the fail level. | RuboCop |
@@ -80,7 +80,7 @@ Patterns and ranges that are not per-code definitions:
 | 2 |  | Trouble (an error occurred). | GNU diff |
 | 2 |  | Abnormal termination: invalid configuration, invalid CLI options, or an internal error. | RuboCop |
 | 2 | DEFAULT_FAILURE_EXIT_CODE | Smells found (default; configurable via --failure-exit-code). | Reek |
-| 2 |  | Stopped, did not proceed: a declined prompt (`EX_NO`) or a stop requested of the caller (`EX_STOP`). | Wile |
+| 2 |  | Stopped: a declined prompt did not proceed (`EX_NO`), or a stop requested of the caller (`EX_STOP`). | Wile |
 | 2 |  | Invalid command-line option. | Cucumber |
 | 3 |  | Unimplemented feature (e.g. reload). | LSB init scripts |
 | 3 |  | Program is not running. | LSB service status |
