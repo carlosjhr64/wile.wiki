@@ -43,8 +43,8 @@ Each list is then printed under a blue heading (`DisplayLists`):
 - **Undefined** — called but never defined in this project. Standard
   library calls print magenta with a `☰` mark, `Object` methods cyan
   with a `◇` mark; the rest print uncolored. "Not defined in this
-  project" is the semantic, not a verdict — the Responds gap is
-  accepted by design.
+  project" is the semantic, not a verdict — external methods (such as
+  gem or dynamic calls) can appear here by design.
 - **Implicit** — `.new` calls on project classes with no explicit
   `initialize`.
 - **Unused** — defined but never called, including `attr_*` and
