@@ -155,5 +155,4 @@ what a screen reader reads.
 - Cross-reference liberally with `[[wiki links]]` — a fact lives on
   one page, and other pages link to it rather than repeating it.
 - Code, commands, exit codes, and file paths in backticks.
-- Dates as `YYYY-MM-DD` when a claim was verified or a decision was
-  made; a fact without a date rots silently.
+- Dates are written `YYYY-MM-DD`.
