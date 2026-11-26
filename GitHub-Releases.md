@@ -63,11 +63,12 @@ A release has a state, and the state is part of the message:
 - **Pre-release** — published, but flagged as not ready for
   production: an alpha, beta, or release candidate. Consumers that
   track "latest" should not pick it up as the stable version.
-- **Latest** — the release GitHub labels as the current one. By
-  default that label is assigned by semantic-version ordering (see
-  [[Semantic Versions|Semantic-Versions]]), not simply by which
-  release was published most recently, and a release can also be
-  explicitly marked as the latest.
+- **Latest** — the release GitHub labels as the current one. The
+  label can be set explicitly ("Set as latest release"); if it is
+  not, GitHub assigns it automatically based on semantic-version
+  ordering (see [[Semantic Versions|Semantic-Versions]] for the
+  ordering rules), not simply by which release was published most
+  recently.
 
 ## How Wile relates
 
