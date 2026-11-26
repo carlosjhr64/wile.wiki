@@ -57,6 +57,7 @@
     - [[Encoding]]
     - [[Options Dictionary|Options-Dictionary]]
     - [[Test Naming Conventions|Test-Naming-Conventions]]
+    - [[Wile Architecture|Wile-Architecture]]
     - [[Wile Sysexits|Wile-Sysexits]]
   - External
     - [[Colors in Other Tools|Colors-in-Other-Tools]]
