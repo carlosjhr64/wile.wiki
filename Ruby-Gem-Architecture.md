@@ -71,8 +71,8 @@ those concerns separate. The library should raise errors, return
 values, and know nothing about stdout, exit codes, or argument
 parsing. The executable should be thin: parse arguments, call
 the library, print human-friendly output, and translate
-exceptions into exit codes. See [[Wile Sysexits|Wile-Sysexits]]
-for one vocabulary for that translation.
+exceptions into exit codes. See [[Exit Codes|Exit-Codes]] for the
+exit-code vocabularies in use.
 
 When those layers mix, the library becomes hard to test and hard
 to reuse, and the CLI becomes hard to change without breaking

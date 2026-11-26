@@ -103,12 +103,11 @@ living template, or its own rules require something else.
   published or released yet, so it has no entries.
 - **Linux only, by design.** That is a deliberate scope
   narrowing, not a portability gap. Other platforms get the
-  generic what-to-do, not a supported path. Methods follow the
-  system Wile's author runs, Debian-family `apt-get`, rather
-  than every Linux flavour. Fish and tmux belong to the
-  author's workflow (see [[Workstation]]), not to Wile: Wile
-  never uses fish, and the tmux session is maintained outside
-  the project.
+  generic what-to-do, not a supported path. Methods follow
+  Debian-family `apt-get`, rather than every Linux flavour.
+  Fish and tmux belong to the workstation workflow (see
+  [[Workstation]]), not to Wile: Wile never uses fish, and the
+  tmux session is maintained outside the project.
 
 Notes, not design points: the gemspec has no `metadata` block,
 so no `source_code_uri`, `changelog_uri`, or `bug_tracker_uri`,
@@ -126,9 +125,11 @@ modules. Most `tc_*` runners begin with a single
 helper (`tmpdir`, `stringio`, `etc`, `fileutils`) first, then
 `test_helper` — those loads read no external data, so the
 Encoding line still runs before any file I/O or project code.
-The `require_relative` form, rather than the scaffold's plain
-`require 'test_helper'`, is Wile's: its runners are executed
+The `require_relative` form is Wile's: its runners are executed
 directly, not through a task that puts `test/` on the load path.
+Bundler's scaffold generates a plain `require 'test_helper'`
+instead, because its tests run through Rake's TestTask, which
+puts `test/` on the load path.
 
 ## The intended goal architecture
 
@@ -173,10 +174,10 @@ what is meant to be available outside the project's core, not
 about where a file happens to live.
 
 - Public: a library intended for use outside the core. In
-  Wile, `Wile::Sysexits` is the example. Its constants are a
-  vocabulary other code, including the bootstrap scripts and
-  tasks, can use, and its exit codes are observable from
-  outside the process.
+  Wile, [[Wile Sysexits|Wile-Sysexits]] is the example. Its
+  constants are a vocabulary other code, including the bootstrap
+  scripts and tasks, can use, and its exit codes are observable
+  from outside the process.
 - Internal: a library that is machinery, not meant to provide
   public access. In Wile, `Wile::Tasks` is the example. Only
   `Run` instantiates it to dispatch a command; its task
