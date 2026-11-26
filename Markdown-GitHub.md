@@ -150,7 +150,8 @@ what a screen reader reads.
 
 ## House style for this wiki
 
-- One `#` title per page, matching the page's sidebar entry or carrying a subtitle beyond it.
+- One `#` title per page, matching the page's sidebar entry or
+  carrying a subtitle beyond it.
 - Cross-reference liberally with `[[wiki links]]` — a fact lives on
   one page, and other pages link to it rather than repeating it.
 - Code, commands, exit codes, and file paths in backticks.
