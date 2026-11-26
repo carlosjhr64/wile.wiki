@@ -13,16 +13,6 @@ gets picked up; the standing labels say where an item stands:
 
 ## CLI and usage surface
 
-- **`wile gemcheck` decline exits 1, not 2 (`EX_NO`) — Open (found
-  2026-11-25).** `lib/wile/tasks/gemcheck.rb:118-119` raises plain
-  `'Aborted.'` when the user declines the install prompt, so the
-  dispatcher maps it to `EX_FAIL` and exits 1. Every bootstrap
-  confirm prompt declines with `EX_NO` (2) instead
-  (`error!(EX_NO, 'Aborted.')`), and `Wile-Sysexits.md` documents a
-  decline as 2. Possible fix: raise `'NO: Aborted.'` so the decline
-  exits 2. Found in the 2026-11-25 wiki review of
-  `Wile-Sysexits.md`; the page was corrected the same day
-  (wiki `201e3bb`) to state that a `gemcheck` decline still exits 1.
 - **`wile publish` example version is stale — Open (found
   2026-11-26).** `wile-publish.md`'s console example shows
   `$ wile publish 0.7.261121`, but `publish` verifies the

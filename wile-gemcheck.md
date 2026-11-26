@@ -36,8 +36,8 @@ Answering `y` or `yes` in any case (`/^[Yy]([Ee][Ss])?$/`,
 `Utilities.confirm?`) installs each missing gem with
 `gem install <name> -v "~> <major>"` (`install_gem`), skipping gems
 already installed at that requirement; anything else — including
-declining the prompt (`raise('Aborted.')`) and an EOF on stdin, which
-the nil-safe read handles — exits `EX_FAIL` (`1`), not `EX_NO`.
+declining the prompt (`raise('NO: Aborted.')`) and an EOF on stdin,
+which the nil-safe read handles — exits `EX_NO` (`2`).
 A failed install exits `EX_OSERR` (`71`); `69` only when the `gem`
 command itself is missing. If nothing is missing, it prints `OK` in
 green.
