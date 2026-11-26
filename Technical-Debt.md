@@ -13,15 +13,6 @@ gets picked up; the standing labels say where an item stands:
 
 ## CLI and usage surface
 
-- **`wile publish` example version is stale — Open (found
-  2026-11-26).** `wile-publish.md`'s console example shows
-  `$ wile publish 0.7.261121`, but `publish` verifies the
-  argument equals the current version
-  (`Info#verify_version!`), so the literal command fails
-  today (current version `0.8.261124`). Update the example
-  to the release version when the `0.8.*` bump lands; the
-  Wiki will then refer to `0.8`. Found in the 2026-11-26
-  review of the wiki nits.
 - **The probe registry vs. `wile oscheck` — Deferred
   (Carlos, 2026-10-22).** The probe registry
   (`data/command_version.tsv`) is not just Wile's
