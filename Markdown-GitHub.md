@@ -43,9 +43,10 @@ ones. For the complete specification, see GitHub's own docs,
 ```
 
 Leave a blank line before and after every heading, list, and code
-block. GitHub's renderer is forgiving about most things, but not
-about a heading or list that starts immediately after a paragraph
-line — it will glue them together.
+block. The blank lines are for the reader — but one case is not
+just style: `---` on the line after a paragraph is not a rule at
+all, it is a setext heading for the paragraph above it. Keep the
+blank lines and `---` stays a rule.
 
 ## Text formatting
 
