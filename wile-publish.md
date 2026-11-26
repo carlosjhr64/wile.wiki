@@ -43,6 +43,7 @@ In order:
 ```console
 $ wile bump build
 $ wile update
+$ git commit -am "Prepare release"
 $ wile publish 0.7.261121
 ```
 
