@@ -23,7 +23,7 @@ $ wile help oscheck
 Checks for system commands and reports their installed versions.
 By default, only displays found commands.
 Options:
-  --all # report all commands including missing ones (exits 1 on missing)
+  --all # report all commands including missing ones (exits 2 on missing)
 Usage:
   wile oscheck [--all] # check system command versions
 ```
@@ -46,7 +46,7 @@ returns nil on probe failure.
 
 Each found command prints green with its version. Missing commands
 print nothing by default. With `--all` they print red with `-`, and
-the task exits 1 (`EX_FAIL`) if any are missing. Without `--all`
+the task exits 2 (`EX_STOP`) if any are missing. Without `--all`
 the task always exits 0: it is a report, not a gate, unless you ask
 for the audit. See also the `OSCHECK` section of the man page.
 
