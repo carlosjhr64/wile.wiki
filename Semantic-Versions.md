@@ -47,8 +47,9 @@ Two suffixes extend the three numbers:
   runs `1.0.0-alpha < 1.0.0-alpha.1 < 1.0.0-alpha.beta <
   1.0.0-beta < 1.0.0-beta.2 < 1.0.0-beta.11 < 1.0.0-rc.1 <
   1.0.0`: numeric identifiers compare numerically, alphanumeric
-  ones lexically, and a longer pre-release wins when all preceding
-  identifiers are equal.
+  ones lexically, a numeric identifier always has lower precedence
+  than an alphanumeric one, and a longer pre-release wins when all
+  preceding identifiers are equal.
 - **Build metadata**, after a plus sign: `1.0.0+20130313144700`.
   It is ignored when determining precedence — two versions that
   differ only in build metadata are the same version for ordering
@@ -62,12 +63,12 @@ not a valid semantic version.
 Wile's own versioning is *not* Semantic Versioning, and its numbers
 should not be read as SemVer promises. `wile bump` (see
 [[wile bump|wile-bump]]) writes the build segment as today's date
-(`%y%m%d`), so `0.1.261025` is a build stamped 25 October 2026
-(example; Wile's current version at this writing is `0.7.261121`),
+(`%y%m%d`), so `0.1.261025` is a build stamped 25 October 2026,
 not the 261025th patch. Only `major` and `minor` are real version
 steps in Wile's scheme; a plain `bump` just re-stamps the date.
 That is a reasonable scheme for a tool whose releases are frequent
 and date-driven — but it means a new third segment says nothing
 about whether anything broke, and a consumer cannot reason about
 Wile upgrades the way SemVer lets consumers reason about a
-SemVer library.
+SemVer library. See [[Wile Architecture|Wile-Architecture]] for
+the full list of Wile's drifts from the conventional shape.
