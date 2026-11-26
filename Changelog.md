@@ -2,14 +2,11 @@
 
 What changed in Wile, in user-facing terms, newest first.
 
-Note: as of 2026-11-21 (re-verified: no git tags, empty
-`History.txt`, no GitHub releases listed), no version of Wile has
-been published or released yet. There are no GitHub releases and no
-RubyGems publication to record here, and no git tags in the
-repository.
-Entries will begin with the first published or released version.
-Development work before that point is recorded in git history,
-not here as releases.
+No version of Wile has been published or released yet. There are
+no GitHub releases and no RubyGems publication to record here,
+and no git tags in the repository. Entries will begin with the
+first published or released version. Development work before that
+point is recorded in git history, not here as releases.
 
 This is not `History.txt`. That file is Wile's publish record:
 one version, timestamp, and md5sum per published package, written
