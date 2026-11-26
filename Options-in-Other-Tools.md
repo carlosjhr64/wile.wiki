@@ -24,7 +24,7 @@ is the closest thing Linux has to a dictionary, and it is explicitly
 incomplete — it records usage, it does not legislate it.
 
 **The `--help` half** asks what the letters actually mean in practice.
-Checked on this VM, from the tools' own `--help` / `-h` output:
+Checked from the tools' own `--help` / `-h` output:
 GNU coreutils 9.4 (`ls`, `cp`, `mv`, `rm`, `mkdir`, `cat`, `sort`, `head`,
 `tail`, `du`, `df`, `chmod`, `chown`, `ln`), grep 3.11, diffutils 3.10,
 tar 1.35, git 2.43, curl 8.5, rsync, `sed`, `wget`, `man`, and the
