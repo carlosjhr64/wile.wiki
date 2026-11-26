@@ -53,9 +53,8 @@ email, date, file list (git files minus `.gemignore`), executables, runtime
 deps as `~> x.y, >= x.y.z`, `required_ruby_version`, and `s.requirements`
 for runtime OS commands. The `required_ruby_version` comes from
 `.ruby-version-floor` (root and `cache/`, holding `4.0.0`):
-`Gemspec#ruby_floor` reads the file and writes
-`'~> 4.0', '>= 4.0.0'` — see [[Ruby Gem Architecture|
-Ruby-Gem-Architecture]] for the floor rules.
+`Gemspec#ruby_floor` reads the file and writes `'~> 4.0', '>= 4.0.0'` —
+see [[Ruby Gem Architecture|Ruby-Gem-Architecture]] for the floor rules.
 `Gemspec` emits only runtime gems and runtime OS requirements
 (`@rungems` / `@ros`); dev gems and dev OS requirements are never
 written. (`Dependencies` defaults `verbose: false`, which only
