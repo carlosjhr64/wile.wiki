@@ -21,9 +21,9 @@ This is Ruby's own convention: a raised exception exits 1, as does
 **2 — stopped.** The run did not proceed, or it asks the caller to
 stop. The user declined (`EX_NO`), so the action did not proceed.
 Or the run completed and exits 2 as a signal to the caller
-(`EX_STOP`): pause for inspection rather than proceeding as if the
-step had completed. Like `reek`, which exits 2 when it finds
-smells: a stop, not a failure of something that ran.
+(`EX_STOP`): pause for inspection rather than continuing blindly.
+Like `reek`, which exits 2 when it finds smells: a stop, not a
+failure of something that ran.
 
 ## Principles
 
