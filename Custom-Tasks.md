@@ -39,7 +39,7 @@ module Wile
   # The method name must match the file basename (example.rb -> :example).
   class Tasks
     EXAMPLE_USAGE = [
-      'example: Accepts at most one name, and flags: detailed, limit, reverse.',
+      'Accepts at most one name, and flags: detailed, limit, reverse.',
       (0..1),
       Set['detailed', 'limit', 'reverse']
     ].freeze

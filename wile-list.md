@@ -52,9 +52,9 @@ $ wile list test --format=code
 
 ## Gotchas
 
-- No match raises "No task matched" (exit `1` — a plain `RuntimeError`,
-  so `EX_FAIL`; `70` is only for exceptions neither `UsageError` nor
-  `RuntimeError`).
+- No match raises `'STOP: No task matched'` (`EX_STOP`, exit `2` — prints
+  `No task matched` on stderr; `70` is only for exceptions neither
+  `UsageError` nor `RuntimeError`).
 - Plain `wile list` (the default `USAGE` format) is verbose, but it is
   not the README's TASKS input: that section is generated from a console
   block running `$ wile list --format=dictionary #>>`, and plain

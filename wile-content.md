@@ -59,8 +59,8 @@ $ wile content lib/wile/usage.rb --dump
 - Missing files warn (`File not found: ...`) and are skipped; with no valid
   files it raises `No files selected.` — a `RuntimeError`, so it exits `1`,
   not `70`.
-- `--dump` and `--raw` together exit 64: `content` raises
-  `UsageError, 'content: Cannot combine --dump and --raw.'` Flags must
+- `--dump` and `--raw` together exit 64: `content` calls
+  `usage.error!('Cannot combine --dump and --raw.')`. Flags must
   follow the filenames.
 - Exit 2 with the message `unresolved calls` is the `wile review`
   stop signal, not a failure: the raise prints the reason in red on
