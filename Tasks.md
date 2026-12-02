@@ -1,6 +1,6 @@
 # Tasks
 
-Wile dispatches to task files in `.tasks/` (custom tasks, first) and
+Wile dispatches to task files in `.wile/` (custom tasks, first) and
 `lib/wile/tasks/` (built-ins).
 `bin/wile` parses global options with `help_parser`, matches the task
 name by unambiguous substring, and calls the matching task method

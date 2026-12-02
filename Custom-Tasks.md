@@ -1,7 +1,7 @@
 # Custom Tasks
 
 A project can define its own tasks. Put a Ruby file in the project's
-`.tasks/` directory and it becomes a task, with no registration step:
+`.wile/` directory and it becomes a task, with no registration step:
 `wile <name>` runs it, `wile help <name>` shows its help, and
 `wile list <name>` lists it, exactly like a built-in task. Custom tasks
 take precedence over built-ins of the same name, so the user can
@@ -13,11 +13,11 @@ The root guard applies to built-in project tasks only — see
 
 ## Creating a task
 
-Create `.tasks/<name>.rb` at the project root. The file reopens
+Create `.wile/<name>.rb` at the project root. The file reopens
 `Wile::Tasks` and defines one method whose name matches the file's
 basename. The file is required, not executed, so it needs no shebang
-and the usual mode (`644`) is correct. The shipped demo, `.tasks/example.rb`
-(and its template twin `cache/.tasks/example.rb`), is the whole
+and the usual mode (`644`) is correct. The shipped demo, `.wile/example.rb`
+(and its template twin `cache/.wile/example.rb`), is the whole
 pattern — abridged here; the shipped file also defines a
 `print_details` helper for `--detailed`:
 
@@ -25,7 +25,7 @@ pattern — abridged here; the shipped file also defines a
 # frozen_string_literal: true
 
 # ## wile example ##
-# Demonstrates how to create custom project tasks in .tasks/.
+# Demonstrates how to create custom project tasks in .wile/.
 # Custom tasks dynamically extend Wile by reopening Wile::Tasks.
 #
 # Options:
@@ -67,10 +67,10 @@ ignores it.
 
 ## How dispatch works
 
-`Tasks#initialize` builds the task list from `Dir.glob('.tasks/*.rb')`
-first, then the built-ins in `lib/wile/tasks/*.rb`, taking basenames
-and deduping with `.uniq`. The custom-first order is what gives a
-custom task precedence, and the dedup is what makes an override
+`Tasks#initialize` builds the task list from `Dir.glob("#{CUSTOM}/*.rb")`
+(`CUSTOM = '.wile'`) first, then the built-ins in `lib/wile/tasks/*.rb`,
+taking basenames and deduping with `.uniq`. The custom-first order is what
+gives a custom task precedence, and the dedup is what makes an override
 findable at all: without it, a duplicated name would make `find`'s
 uniqueness check fail and the task unfindable.
 
@@ -99,7 +99,7 @@ for the demo, `wile example --bogus` is rejected globally, and
 
 ## Overriding a built-in
 
-Because custom tasks are prepended, `.tasks/todo.rb` defining
+Because custom tasks are prepended, `.wile/todo.rb` defining
 `todo` replaces the built-in `todo` task, including its help:
 `wile help todo` shows the custom header, and `wile todo` runs
 the custom method. This is supported behaviour. (There is no
@@ -112,7 +112,7 @@ and its help header should say what changed.
 ## Project root
 
 Custom tasks are context-dependent: a custom task exists only where
-a `./.tasks/` directory containing it exists. Discovery is relative
+a `./.wile/` directory containing it exists. Discovery is relative
 to the current directory, not to the project root, so from a
 subdirectory a custom task is not found at all: `wile example` from
 `lib/` gives `No tasks matched 'example'`, exit `64`. That is correct
@@ -129,20 +129,20 @@ shows no custom tasks.
 ## Compare and packaging
 
 `wile compare` treats template custom tasks like other template
-files (see [[wile compare|wile-compare]]): `.tasks/` is in
+files (see [[wile compare|wile-compare]]): `.wile/` is in
 `EXPECTED_CHANGES`, so a modified template custom task shows blue
-`Δ`, and `.tasks/` is rejected from `# Missing:`, so deleting a
+`Δ`, and `.wile/` is rejected from `# Missing:`, so deleting a
 template custom task does not warn. A custom task with no template
-counterpart — one the user created from scratch in `.tasks/` — is
+counterpart — one the user created from scratch in `.wile/` — is
 invisible to compare by design: compare only iterates template
 files, so it is neither listed, matched, nor flagged in any state.
 
-Packaging follows the same split. The root `.tasks/example.rb` is
+Packaging follows the same split. The root `.wile/example.rb` is
 excluded from the gem by `.gemignore`'s dot-file rule, while the
-template twin `cache/.tasks/example.rb` ships in the gem (in
+template twin `cache/.wile/example.rb` ships in the gem (in
 `wile.gemspec`'s `s.files`) and lands in scaffolded projects via the
 template — see [[Template Files|Template-Files]]. A project's own
-`.tasks/` files are project-local and never ship in the gem.
+`.wile/` files are project-local and never ship in the gem.
 
 ## Examples
 
@@ -152,7 +152,7 @@ Hello, World!
 $ wile help example
 
 ## wile example ##
-Demonstrates how to create custom project tasks in .tasks/.
+Demonstrates how to create custom project tasks in .wile/.
 Custom tasks dynamically extend Wile by reopening Wile::Tasks.
 Options:
   --detailed         Display options metadata

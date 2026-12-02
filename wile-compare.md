@@ -31,7 +31,7 @@ diffing (`diff_erb`), so the comparison is against what the template
 Markers and colors: `✓` green identical, `Δ` blue expected-but-changed,
 `✗` red different. The expected list is `EXPECTED_CHANGES`: README.md;
 `.ruby-version`, `.version`, `.irbrc`, `.config.fish`; anything under
-`lib/`, `bin/`, `.bin/`, `.git/`, `man/`, `.tasks/`; `Gemfile`,
+`lib/`, `bin/`, `.bin/`, `.git/`, `man/`, `.wile/`; `Gemfile`,
 `TODO.md`, `CREDITS.md`, `History.txt`; the ignore files
 (`.gemignore`, `.gitignore`, `.wileignore`); `.dictionary`,
 `.lexicon`; the rubocop/reek/cucumber configs; and

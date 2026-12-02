@@ -16,7 +16,7 @@ Usage:
 ## How it works
 
 With no arguments it shows help for `help` and `list`. Each task's help
-is scraped by `Help.scrape_help`: it checks `.tasks/<task>.rb` first and
+is scraped by `Help.scrape_help`: it checks `.wile/<task>.rb` first and
 falls back to `lib/wile/tasks/<task>.rb`, then yields every comment line
 from the first line starting `# #` down to the first non-comment line.
 The trigger is any `# #` comment, not specifically the

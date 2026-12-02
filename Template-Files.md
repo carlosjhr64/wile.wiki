@@ -120,22 +120,21 @@ still copies them.
 - **`.bin/panes`** — broadcasts a command (default: `pane <n>`) to all
   tmux panes running fish. Full documentation: [[panes]].
 
-### `.tasks/`
+### `.wile/`
 
-- **`cache/.tasks/example.rb`** → `.tasks/example.rb` — the custom-task
+- **`cache/.wile/example.rb`** → `.wile/example.rb` — the custom-task
   demo: `wile example` prints `Hello, World!` (green), with optional
   `[<name>]`, `--detailed`, `--limit=N`, and `--reverse`. It is the
-  template copy that ships in the gem; the root `.tasks/example.rb`
+  template copy that ships in the gem; the root `.wile/example.rb`
   in Wile itself is its twin,
-  excluded from the gem by `.gemignore`. A project's own `.tasks/` files
+  excluded from the gem by `.gemignore`. A project's own `.wile/` files
   are project-local. Full documentation: [[Custom Tasks|Custom-Tasks]].
 
 ### `lib/`
 
-- **`lib/project.rb.erb`** → `lib/<project>.rb` — the version constant
-  reads the authoritative source at runtime:
-  `VERSION = File.read("#{ROOT}/.version").chomp`. `tc_version` and
-  `wile bump` key off `.version`, not off the lib constant.
+- **`lib/project.rb.erb`** → `lib/<project>.rb` — renders a literal
+  `VERSION = '<%=version%>' # Must match .version` constant (updated by
+  `wile bump` and verified against `.version` by `tc_version`).
 
 ### `git/`
 
