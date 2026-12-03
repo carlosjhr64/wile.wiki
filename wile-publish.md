@@ -44,7 +44,7 @@ In order:
 $ wile bump build
 $ wile update
 $ git commit -am "Prepare release"
-$ wile publish 0.7.261121
+$ wile publish $(cat .version)
 ```
 
 ## Gotchas
