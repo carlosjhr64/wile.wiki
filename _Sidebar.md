@@ -31,6 +31,7 @@
   - [[wile order|wile-order]]
   - [[wile oscheck|wile-oscheck]]
   - [[wile publish|wile-publish]]
+  - [[wile receivers|wile-receivers]]
   - [[wile review|wile-review]]
   - [[wile ruby|wile-ruby]]
   - [[wile tc|wile-tc]]
