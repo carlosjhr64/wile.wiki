@@ -26,9 +26,6 @@ release differs from a tag.
 
 First published release (Beta), 2026-12-03.
 
-- Added: `wile receivers` — list variable and constant names by
-  receiver type. See [[wile receivers|wile-receivers]].
-
 ## Unreleased
 
 Changes since 0.9.261203, towards the next release.
