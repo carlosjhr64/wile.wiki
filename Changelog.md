@@ -2,11 +2,9 @@
 
 What changed in Wile, in user-facing terms, newest first.
 
-No version of Wile has been published or released yet. There are
-no GitHub releases and no RubyGems publication to record here,
-and no git tags in the repository. Entries will begin with the
-first published or released version. Development work before that
-point is recorded in git history, not here as releases.
+The first published release is 0.9.261203, 2026-12-03. Entries
+begin there; development work before that point is recorded in
+git history, not here as releases.
 
 This is not `History.txt`. That file is Wile's publish record:
 one version, timestamp, and md5sum per published package, written
@@ -24,7 +22,20 @@ release differs from a tag.
 
 ## Entries
 
-None yet.
+## [[0.9.261203|https://github.com/carlosjhr64/wile/releases/tag/0.9.261203]]
+
+First published release (Beta), 2026-12-03.
+
+- Added: `wile receivers` — list variable and constant names by
+  receiver type. See [[wile receivers|wile-receivers]].
+
+## Unreleased
+
+Changes since 0.9.261203, towards the next release.
+
+- Changed: project Ruby 4.0.7 -> 4.0.10 — a build change, bug
+  fixes in Ruby (including security fixes); no change to Wile's
+  behaviour.
 
 ## Entry format
 
