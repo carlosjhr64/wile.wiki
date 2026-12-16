@@ -22,19 +22,20 @@ release differs from a tag.
 
 ## Entries
 
-## Unreleased
+### Unreleased
 
 Changes since 0.10.261215, towards the next release.
 
 None yet.
 
-## [[0.10.261215|https://github.com/carlosjhr64/wile/releases/tag/0.10.261215]]
+### [0.10.261215](https://github.com/carlosjhr64/wile/releases/tag/0.10.261215)
 
 2026-12-15.
 
-- Changed: standard libraries are no longer reclassified as
-  gems on updates, so an upgraded default gem stays out of
-  Gemfile and gemspec.
+- Added: TTY and color Cucumber command steps in the template
+  (`When we run command in tty` and
+  `Then stdout/stderr is <color> "<string>"` using `colorize`'s
+  `String.color_codes`).
 - Changed: project Ruby 4.0.7 -> 4.0.10 — a build change, bug
   fixes in Ruby (including security fixes); no change to Wile's
   behaviour.
@@ -42,8 +43,18 @@ None yet.
 - Changed: the neovim gem is now assumed a development
   requirement, in Wile and in the template; other projects
   also assume wile itself.
+- Changed: [[wile compare|wile-compare]] now allows
+  `test/test_helper.rb` to differ without flagging it red.
+- Fixed: standard libraries are no longer reclassified as gems
+  on updates, so an upgraded default gem stays out of `Gemfile`
+  and gemspec.
+- Fixed: excluded top-level `pkg/` in `.gemignore` and
+  `cache/.gemignore` so `pkg/README.md` is not packaged into
+  built gems.
+- Fixed: anchored Cucumber command step regexes (`^...$`) in
+  the template to prevent ambiguous matches.
 
-## [[0.9.261203|https://github.com/carlosjhr64/wile/releases/tag/0.9.261203]]
+### [0.9.261203](https://github.com/carlosjhr64/wile/releases/tag/0.9.261203)
 
 First published release (Beta), 2026-12-03.
 
