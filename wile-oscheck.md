@@ -134,10 +134,12 @@ setup on fresh `wile mkdir` projects.
   Install: `gem install parser`.
 
 Note: `cache/Gemfile` — the template's Gemfile — declares only
-`help_parser` (runtime) and `neovim` and `wile` (development), but
-these two gems are not undeclared: both are runtime dependencies of
-Wile itself, so a generated project gets them transitively via
-`gem 'wile'`.
+`help_parser` (runtime) and `neovim` and `wile` (development):
+the presumption is that wile is a development requirement for a
+project using Wile, with neovim likewise assumed. Cucumber and
+parser are not declared there, but they are runtime
+dependencies of Wile itself, so a generated project gets them
+transitively via `gem 'wile'`.
 
 ### In the probe list, not invoked by Wile
 
