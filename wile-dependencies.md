@@ -24,7 +24,10 @@ lines in non-comment code, and `autoload` lines become gem dependencies.
 Both directives accept comma-separated names. OS dependencies come only
 from `# wile: os` declarations, not from scraping shell-outs. Files
 matched by `.gemignore` count as development dependencies; the rest are
-runtime. Each name is resolved: `gem which` for gems (`gem_which`),
+runtime. The development set is seeded with `neovim` — and with
+`wile` itself, unless the project is wile — so both are assumed
+development requirements whether or not the scrape finds them.
+Each name is resolved: `gem which` for gems (`gem_which`),
 `which` plus a version probe for commands (`os_which`). Unresolvable
 names are silently dropped: the resolver returns them with `type: nil`,
 and `geminfo` / `osinfo` select only `type == :gem` / `type == :os`.
@@ -37,7 +40,10 @@ Output is four sections: `## runtime ##`, `## development ##`,
 `## system-run ##`, `## system-dev ##`, each `name  version` — the version
 column prints `version || type`, so a found command with no version prints
 `os`. Stdlib requires are silently dropped from the sections: `geminfo`
-selects only `type == :gem`.
+selects only `type == :gem`. That includes default gems: a name
+Ruby ships as a default gem classifies as stdlib even when an
+upgraded copy is installed, so it stays out of the generated
+Gemfile and gemspec.
 
 ## Examples
 

@@ -35,7 +35,7 @@ $ gem install colora
 ```
 
 It is a runtime dependency of Wile itself (`wile.gemspec`:
-`colora ~> 1.0, >= 1.0.250401`), so the bootstrap gems phase
+`colora ~> 2.0, >= 2.0.261215`), so the bootstrap gems phase
 installs it with the bundle on a fresh machine — no separate step.
 `wile oscheck` probes it as `colora --version`; it reports the
 installed version only, there is no version floor. See

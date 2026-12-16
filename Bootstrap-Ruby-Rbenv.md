@@ -11,7 +11,7 @@ its gems aren't guaranteed to exist yet. The script itself is Ruby,
 so it runs on whatever Ruby you already have — the bootstrap Ruby.
 The policy floor for that bootstrap Ruby is 3.3: distinct from
 Wile's own `>= 4.0` project Ruby and from the gemspec floors
-(`help_parser ~> 9.0`, `colorize ~> 1.1`). The script itself
+(`help_parser ~> 10.0`, `colorize ~> 1.1`). The script itself
 enforces no Ruby-version gate, so a bootstrap Ruby below 3.3 gets
 no warning from it; 3.3 is the floor the project assumes, not one
 the script checks. The follow-on scripts are written in Ruby, now

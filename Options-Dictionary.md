@@ -549,7 +549,7 @@ on it" means in practice.
   `lib/wile/tasks/`, `lib/wile/autoloads/options_dictionary.rb`
   (the sixty long names, verified against the HELP block),
   `lib/wile/usage.rb` (the `Set` allow-list check), and
-  `help_parser` 9.0.240926 (short bundling, `=` values, and `--`
+  `help_parser` 10.0.261206 (short bundling, `=` values, and `--`
   handling; the `\w+` spec rule; the `$VERBOSE` coupling; the
   `csv` macro, split on `,` with `:strip`).
 - [[Options in Other Tools|Options-in-Other-Tools]] for the

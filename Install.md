@@ -50,7 +50,7 @@ running `fish`), install `wile`, and scaffold your first project:
 $ goto wile # takes you to the wile directory
 $ wile install
 $ cd .. # a reasonable place you might set up a new project
-$ RBENV_VERSION=4.0.7 wile mkdir awesome # use the actual .ruby-version set in wile
+$ RBENV_VERSION=4.0.10 wile mkdir awesome # the actual .ruby-version in wile
 $ goto awesome
 ```
 
@@ -118,17 +118,17 @@ own `.ruby-version`, you get the global Ruby, and the `wile` gem
 is not installed there. Gems are installed per Ruby version, not
 shared across Rubies — after `wile install`, wile lives under
 something like
-`~/.rbenv/versions/4.0.7/lib/ruby/gems/4.0.0/gems/wile-0.8.261124/`,
+`~/.rbenv/versions/4.0.10/lib/ruby/gems/4.0.0/gems/wile-0.10.261215/`,
 where the `4.0.0` segment is Ruby 4.0's gem API directory, not a
 different Ruby version.
 
 The practical consequences:
 
-- Inside the `wile` clone, `.ruby-version` (e.g. `4.0.7`)
+- Inside the `wile` clone, `.ruby-version` (e.g. `4.0.10`)
   selects the right Ruby automatically, once rbenv shims are on
   your PATH.
 - Outside it, pin the invocation explicitly, as the README does:
-  `RBENV_VERSION=4.0.7 wile mkdir awesome` — using the actual
+  `RBENV_VERSION=4.0.10 wile mkdir awesome` — using the actual
   `.ruby-version` in the clone, not a remembered number. This is
   a per-invocation pin, not a change to the global Ruby.
 - A system Ruby of the same version does *not* count. The gems
@@ -452,7 +452,7 @@ without their own `.ruby-version` get the global Ruby, where
 the `wile` gem is not installed. That is not a missing
 bootstrap script — the six scripts are complete — it is the
 install-instructions problem the README's tail solves with
-the per-invocation pin (`RBENV_VERSION=4.0.7 wile mkdir
+the per-invocation pin (`RBENV_VERSION=4.0.10 wile mkdir
 awesome`) and the `goto` flow. If `wile` is "command not
 found" outside the clone, check `RBENV_VERSION` and
 `which wile` before reinstalling anything: you are almost

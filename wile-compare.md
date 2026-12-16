@@ -34,9 +34,10 @@ Markers and colors: `✓` green identical, `Δ` blue expected-but-changed,
 `lib/`, `bin/`, `.bin/`, `.git/`, `man/`, `.wile/`; `Gemfile`,
 `TODO.md`, `CREDITS.md`, `History.txt`; the ignore files
 (`.gemignore`, `.gitignore`, `.wileignore`); `.dictionary`,
-`.lexicon`; the rubocop/reek/cucumber configs; and
+`.lexicon`; the rubocop/reek/cucumber configs;
 `features/support/env.rb` and
-`features/step_definitions/command_steps.rb`. Template custom tasks
+`features/step_definitions/command_steps.rb`; and
+`test/test_helper.rb`. Template custom tasks
 follow the same scheme: a modified one shows blue `Δ`, and a deleted
 one is rejected from `# Missing:` rather than warned about. A custom
 task with no template counterpart is invisible to compare by design —
