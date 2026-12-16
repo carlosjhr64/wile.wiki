@@ -22,17 +22,30 @@ release differs from a tag.
 
 ## Entries
 
-## [[0.9.261203|https://github.com/carlosjhr64/wile/releases/tag/0.9.261203]]
-
-First published release (Beta), 2026-12-03.
-
 ## Unreleased
 
-Changes since 0.9.261203, towards the next release.
+Changes since 0.10.261215, towards the next release.
 
+None yet.
+
+## [[0.10.261215|https://github.com/carlosjhr64/wile/releases/tag/0.10.261215]]
+
+2026-12-15.
+
+- Changed: standard libraries are no longer reclassified as
+  gems on updates, so an upgraded default gem stays out of
+  Gemfile and gemspec.
 - Changed: project Ruby 4.0.7 -> 4.0.10 — a build change, bug
   fixes in Ruby (including security fixes); no change to Wile's
   behaviour.
+- Changed: HelpParser upgraded to 10 and colora to 2.
+- Changed: the neovim gem is now assumed a development
+  requirement, in Wile and in the template; other projects
+  also assume wile itself.
+
+## [[0.9.261203|https://github.com/carlosjhr64/wile/releases/tag/0.9.261203]]
+
+First published release (Beta), 2026-12-03.
 
 ## Entry format
 
