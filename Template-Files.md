@@ -73,7 +73,7 @@ still copies them.
   from runtime dependencies (matched files count as development): dotfiles
   except `.version`, `bin/bootstrap` and `bin/maint` executables, the gemspec,
   `cucumber.*`, `examples/`, `features/`, `Gemfile`, `History.*`, `img/`,
-  `sig/`, `test/`, `tmp/`, `TODO.*`.
+  `pkg/`, `sig/`, `test/`, `tmp/`, `TODO.*`.
 - **`.gitignore`** — `TODO.*`, `*.swp`, `pkg/*.gem`, `tags`, `tmp/*`,
   `!tmp/README.md`, `.git-backup-*`, `.solargraph.yml`.
 - **`.wileignore`** — the template exclusion regex (see above); Wile's
@@ -91,8 +91,8 @@ still copies them.
   DESCRIPTION, INSTALL, SYNOPSIS, HELP, LICENSE sections with TODO markers.
   Its ```` ```console ```` blocks with `$ <project> ... #>>` markers are
   executed and refreshed by `wile update`.
-- **`Gemfile`** — seed Gemfile: `help_parser` runtime, `wile` dev.
-  Meant to be replaced by `wile gemfile` output.
+- **`Gemfile`** — seed Gemfile: `help_parser` runtime, `neovim` and `wile`
+  dev. Meant to be replaced by `wile gemfile` output.
 - **`Gemfile.lock`** — placeholder: `# TODO: use `bundle lock` to generate
   this file`.
 - **`History.txt`** — empty. `wile publish` appends `# <version> /
@@ -160,8 +160,8 @@ still copies them.
 The project test suite. Every `tc_*` file is an executable
 `test-unit` script run by `wile test` (`test_helper.rb` is
 required by them, not run; `cons.gz` is data). The template ships
-16 `tc_*` files; Wile's own `test/` has the same 16 plus 36
-`tc_ut_*` — 52 in all. See
+16 `tc_*` files; Wile's own `test/` has the same 16 plus 37
+`tc_ut_*` — 53 in all. See
 [[Project Tests|Project-Tests]] for details, and
 [[Test Naming Conventions|Test-Naming-Conventions]] for the
 `tc_ut_*` naming form.
@@ -224,7 +224,7 @@ required by them, not run; `cons.gz` is data). The template ships
 
 Wile's own `test/` and the template's `test/` now carry the same
 gate set: both ship `tc_tags` and `tc_lib_tests`. The root-only files
-under `test/` are the 36 custom unit tests, `test/tc_ut_*`.
+under `test/` are the 37 custom unit tests, `test/tc_ut_*`.
 
 ### `features/`
 
@@ -234,11 +234,12 @@ Cucumber suite, run by `tc_cucumber_slow`.
   stderr.
 - **`features/version.feature.erb`** — `--version`/`-v` exit `0`, print
   `\d+\.\d+\.\d+`.
-- **`features/support/env.rb`** — requires `open3`, `json`,
-  `digest`, and `fileutils`.
+- **`features/support/env.rb`** — requires `open3`, `pty`, `io/console`,
+  `colorize`, `json`, `digest`, and `fileutils`; defines `capture3_tty`
+  (dual raw PTYs) and `assert_colored`, and ensures `lib` is on `RUBYLIB`.
 - **`features/step_definitions/command_steps.rb`** — generic command
-  steps: run, exit status, stdout/stderr assertions, JSON and digest
-  matchers.
+  steps: run (pipe or `in tty`), exit status, stdout/stderr (including
+  `<color>` via `String.color_codes`), fixture, JSON, and digest matchers.
 
 ### `examples/`
 

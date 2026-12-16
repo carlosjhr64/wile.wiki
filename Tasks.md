@@ -71,6 +71,7 @@ User-defined tasks are documented in [[Custom Tasks|Custom-Tasks]].
 | [[wile order|wile-order]] | Suggest a method ordering. |
 | [[wile oscheck|wile-oscheck]] | Check system commands and versions. |
 | [[wile publish|wile-publish]] | Build, push, archive, commit, tag. |
+| [[wile receivers|wile-receivers]] | List names by receiver type. |
 | [[wile review|wile-review]] | Walk files through content/order/reek/rubocop. |
 | [[wile ruby|wile-ruby]] | List all Ruby files. |
 | [[wile tc|wile-tc]] | List the project's custom unit tests. |

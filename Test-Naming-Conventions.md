@@ -109,7 +109,7 @@ features/<project>_<command_or_aspect>.feature
 
 Task features verify a subcommand defined in
 `lib/<project>/tasks/<task>.rb`: `lib/wile/tasks/compare.rb` →
-`features/wile_compare.feature`, and so on for every task. All 27
+`features/wile_compare.feature`, and so on for every task. All 28
 tasks have a same-name feature today. Downstream, the same formula
 gives `lib/acme_gem/tasks/build.rb` →
 `features/acme_gem_build.feature`. The prefix is what keeps domain
@@ -139,7 +139,7 @@ task, are named by workflow concern, for example
 `features/wile_release_workflow.feature` (neither exists yet).
 
 Scope: this convention defines what a feature file is called when
-authored. All 27 tasks have a same-name feature today; the
+authored. All 28 tasks have a same-name feature today; the
 convention does not by itself deepen scenario coverage.
 
 #### Inside a feature file
@@ -179,21 +179,25 @@ Step definitions and support files follow the same template
 split:
 
 - `features/step_definitions/command_steps.rb` — universal CLI
-  steps (`Given command`, `Given option`, `When we run command`,
-  `Then exit status is`, `Then stdout/stderr ...`), tracked via
-  template parity from `cache/features/step_definitions/`. The
-  shipped file is byte-identical to its cache twin, and
-  `wile compare` shows ✓ for it.
+  steps (`Given command`, `Given option`, `When we run command` /
+  `When we run command in tty`, `Then exit status is`,
+  `Then stdout/stderr ...`, including `<color>` via
+  `String.color_codes`), tracked via template parity from
+  `cache/features/step_definitions/`. The shipped file is
+  byte-identical to its cache twin, and `wile compare` shows ✓ for
+  it.
 - `features/step_definitions/<project>_steps.rb` — project-specific
   steps, only if custom steps beyond `command_steps.rb` are
   needed; none exists in Wile today.
-- `features/support/env.rb` — requires `open3`, `json`, `digest`,
-  and `fileutils`, and sets `RUBYLIB`, tracked via template parity
-  from `cache/features/support/`. Unlike `command_steps.rb`, it is
-  expected to differ from its twin (`wile compare` shows Δ): it
-  carries the project's own additions — a ``# wile: os `git` ``
-  directive and a `Before('@local')` hook that runs local-only
-  scenarios only for the project's own git user.
+- `features/support/env.rb` — requires `open3`, `pty`, `io/console`,
+  `colorize`, `json`, `digest`, and `fileutils`, defines
+  `capture3_tty` and `assert_colored`, and sets `RUBYLIB`, tracked
+  via template parity from `cache/features/support/`. Unlike
+  `command_steps.rb`, it is expected to differ from its twin
+  (`wile compare` shows Δ): it carries the project's own additions —
+  a ``# wile: os `git` `` directive and a `Before('@local')` hook
+  that runs local-only scenarios only for the project's own git
+  user.
 
 #### Feature content: layout, lifecycle, and assertions
 

@@ -22,9 +22,10 @@ It builds a `Gemspec` object — which runs the same dependency scrape as
 [[wile dependencies|wile-dependencies]] — then writes the file
 (default `Gemfile`). `GemfileWriter` emits `source`, then
 `## runtime ##` and `## development ##` sections listing the runtime
-and development gem names (deduped, sorted; `dev -= run` removes
-*runtime* gems from the *dev* list, not the other way round).
-`--dump` prints the Gemfile to stdout instead of writing it.
+and development gem names (deduped, sorted; `dev` is seeded with `neovim`
+and — for non-wile projects — `wile`, and `dev -= run` removes *runtime*
+gems from the *dev* list, not the other way round). `--dump` prints the
+Gemfile to stdout instead of writing it.
 
 ## Declaring dependencies: real requires and `# wile: require`
 
@@ -67,13 +68,6 @@ $ wile gemfile --dump
 
 ## Gotchas
 
-- Run `wile` standalone, not under `bundle exec`. Bundler's
-  environment changes what `gem which` resolves: default gems
-  (`erb`, `json`, `prism`) resolve into `gems/<name>-<version>/`
-  paths and get counted as gem dependencies, so a `bundle exec
-  wile gemfile` dump lists three runtime gems the project never
-  requires. The standalone dump is the correct one; the
-  `bundle exec` variance is out of scope by design.
 - It always scans git-tracked files (`Project.rbfiles` over `Git.files`):
   an untracked `.rb` file is invisible until it is `git add`ed.
 - Versions are not pinned — names only. The real dependency data lives in
